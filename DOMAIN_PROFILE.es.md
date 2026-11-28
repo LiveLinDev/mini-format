@@ -225,6 +225,15 @@ reduce el tamaño y puede usar un bloque `+++`. Una columna `:r` contiene claves
 del diccionario. Para explicárselo al modelo, indica que busque en `@refs` la
 clave de cada campo `:r` y copie el texto. `loads` recupera los valores exactos.
 
+Para registros con objetos o listas anidados, usa `dumps(objeto, nested_tables=True)`
+o `encode --nested-tables`. Cuando ahorra espacio, la opción admite una tabla
+`++++` con columnas separadas por tabuladores. `direccion.ciudad` identifica
+un campo anidado y `reviews[rating,comment]` declara los campos de cada reseña
+en orden. Las cabeceras `campo=valor` fijan el valor para todas las filas.
+En `campo^["inicio","fin"]`, el valor es inicio, seguido de la celda y el fin.
+Una celda vacía indica un campo ausente. El texto vacío y el valor `null`
+se escriben como valores JSON. `loads` reconstruye los datos completos.
+
 Si haces varias preguntas sobre el mismo documento, coloca el texto de `dumps`
 al inicio de la entrada y añade cada pregunta después. Mantener ese inicio
 idéntico permite que un proveedor compatible lo reutilice desde su caché.

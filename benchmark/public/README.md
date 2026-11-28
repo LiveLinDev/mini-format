@@ -107,3 +107,8 @@ signed-in Codex CLI and the reference TOON 4.4 encoder. Use
 `run_multitable_reading.py` for the BPP, LDF, and TRON comparisons. USD estimates
 include all provider-reported input and output, including retries, divided by
 the number of exact answers. [Commands in the Spanish guide](README.es.md#generación-y-lectura-en-la-nube).
+
+`run_nested_reading.py` compares reading products, user profiles, and
+earthquake observations with BPP, Zeno AI TSON, LDF, TOON, and compact JSON.
+It also measures complete documents with `o200k_base`.
+[Commands for nested reading](README.es.md#lectura-de-datos-anidados).

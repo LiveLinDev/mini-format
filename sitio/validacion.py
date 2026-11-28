@@ -75,6 +75,9 @@ def resultados_nube(ctx):
         "mini_reused_rows": a(".mini con esquema reutilizado", ".mini with schema reuse"),
         "mini_tables": a(".mini con varias tablas", ".mini with multiple tables"),
         "mini_text_refs": a(".mini con referencias", ".mini with references"),
+        "mini_nested": a(".mini con rutas", ".mini with paths"),
+        "mini_affixed": a(".mini con tablas anidadas", ".mini with nested tables"),
+        "tson_zeno": "TSON 1.1.0 (Zeno AI)",
         "bpp_refs": a("BPP 0.4.0 con referencias", "BPP 0.4.0 with references"),
         "bpp_plain": a("BPP 0.4.0 sin referencias", "BPP 0.4.0 without references"),
         "ldf": "LDF 0.6.0", "tron": "TRON 0.1.3",
@@ -363,9 +366,53 @@ def resultados_nube(ctx):
                                "The questions look up tickets and their agents by ID using GPT-6 Luna. Each table preserves the source data. Cost includes input, output, and retries.")}</p>
       <p><a href="/source/benchmark/public/native_schema_results.json">{a("Datos por consulta", "Per-question data")}</a></p>
     </details>'''
+    anidados = ensayos["reading_nested_confirmation"]["formats"]
+    mini_anidado = anidados["mini_affixed"]
+    json_anidado = anidados["json_compact"]
+    ahorro_prompt_anidado = 100 * (1 - mini_anidado["prompt_tokens"] / json_anidado["prompt_tokens"])
+    ahorro_prompt_anidado_es = f"{ahorro_prompt_anidado:.1f}".replace(".", ",")
+    ahorro_json_anidado = 100 * (1 - costo_telemetria_por_mil(mini_anidado, tarifas, con_cache=True)
+                                 / costo_telemetria_por_mil(json_anidado, tarifas, con_cache=True))
+    ahorro_json_anidado_es = f"{ahorro_json_anidado:.1f}".replace(".", ",")
+    rep_anidados = ensayos["reading_nested_followup"]["pooled_formats"]
+    costo_anidado = costo_telemetria_por_mil(rep_anidados["mini_affixed"], tarifas, con_cache=True)
+    brechas = {nombre: 100 * (1 - costo_anidado / costo_telemetria_por_mil(rep_anidados[clave], tarifas, con_cache=True))
+               for nombre, clave in (("BPP", "bpp"), ("LDF", "ldf"))}
+    comparaciones_anidadas = []
+    for nombre, diferencia in brechas.items():
+        cifra = f"{abs(diferencia):.1f}"
+        signo_es, signo_en = ("menor", "lower") if diferencia >= 0 else ("mayor", "higher")
+        comparaciones_anidadas.append(a(f"{cifra.replace('.', ',')} % {signo_es} que {nombre}",
+                                         f"{cifra}% {signo_en} than {nombre}"))
+    titulo_anidados = a("Lectura de datos anidados", "Reading nested data")
+    titulo_rep_anidados = a("Repetición con BPP y LDF", "Follow-up with BPP and LDF")
+    titulo_piloto_anidados = a("Primer ensayo de lectura", "Initial reading run")
+    orden_anidados = ("mini_affixed", "bpp", "tson_zeno", "ldf", "toon", "json_compact")
+    prueba_anidados = f'''<details class="disclosure val-run" id="lectura-anidada"><summary>{titulo_anidados}</summary>
+      <p>{a(f".mini acertó {mini_anidado['exact']} de {mini_anidado['trials']} consultas al primer intento. Frente a JSON compacto usó {ahorro_prompt_anidado_es} % menos tokens de prompt y costó {ahorro_json_anidado_es} % menos por acierto con la caché observada.",
+             f".mini got {mini_anidado['exact']} of {mini_anidado['trials']} questions right on the first try. Compared with compact JSON, it used {ahorro_prompt_anidado:.1f}% fewer prompt tokens and cost {ahorro_json_anidado:.1f}% less per correct answer with the observed cache.")}</p>
+      {tabla_telemetria("reading_nested_confirmation", titulo_anidados, orden_anidados, lectura=True, cache=True)}
+      <p>{a(f"En {rep_anidados['mini_affixed']['trials']} consultas con la caché observada, el costo estimado por acierto de .mini fue",
+             f"Across {rep_anidados['mini_affixed']['trials']} questions with the observed cache, .mini's estimated cost per correct answer was")}
+        {comparaciones_anidadas[0]} {a("y", "and")} {comparaciones_anidadas[1]}.</p>
+      <details class="disclosure val-run"><summary>{titulo_rep_anidados}</summary>
+        {tabla_telemetria("reading_nested_followup", titulo_rep_anidados, ("mini_affixed", "bpp", "ldf"), lectura=True, cache=True)}
+        <p>{a("A tarifa sin caché, LDF costó menos en la primera confirmación.",
+               "At uncached rates, LDF cost less in the first confirmation run.")}</p>
+      </details>
+      <details class="disclosure val-run"><summary>{titulo_piloto_anidados}</summary>
+        <p>{a("En el primer ensayo algunas respuestas usaron otra posición de la reseña. Los ensayos siguientes indican el ordinal y el índice.",
+               "In the first run, some responses used the wrong review position. The later runs give the ordinal and the index.")}</p>
+        {tabla_telemetria("reading_nested_exploratory", titulo_piloto_anidados, ("mini_nested", *orden_anidados[1:]), lectura=True, cache=True)}
+      </details>
+      <p class="val-method">{a("GPT-6 Luna buscó productos, perfiles sintéticos y sismos por ID. Se comprueba el valor exacto de campos anidados y enlaces. El costo incluye entrada, salida y reintentos. En los archivos completos, BPP usó menos tokens en productos y usuarios.",
+                               "GPT-6 Luna looked up products, synthetic profiles, and earthquakes by ID. The test checks exact nested values and URLs. Cost includes input, output, and retries. Across complete files, BPP used fewer tokens on products and users.")}</p>
+      <p><a href="/source/benchmark/public/native_schema_results.json">{a("Datos por consulta y tamaños completos", "Per-question data and full-document sizes")}</a></p>
+    </details>'''
     transport = f'''<details class="disclosure val-group" id="compresion-entrada">
     <summary>{a("Tamaño de los datos en tokens", "Data size in tokens")}</summary>
     <div class="val-body prose">
+    {prueba_anidados}
     {prueba_refs}
     {prueba_competidores}
     {prueba_tablas}

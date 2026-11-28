@@ -204,3 +204,58 @@ def test_transport_cli_text_references_include_numeric_codes_after_letters():
     assert encoded.startswith(b"+++\n@refs[28] ref text\n") and b"\n 26 Clave 26 " in encoded
     decoded = subprocess.run(command + ["decode", "-"], input=encoded, check=True, capture_output=True).stdout
     assert json.loads(decoded) == source
+
+
+def test_nested_model_table_preserves_objects_arrays_and_optional_fields():
+    notes = ("", "null", None, "Café\tcon salto\r\nde línea", '"cita"', " … ")
+    rows = []
+    for i in range(22):
+        row = {"id": i, "group": "tienda", "meta": {},
+               "url": f"https://examples.test/front/detail?event={i}&format=json",
+               "reviews": [{"rating": i % 6, "comment": notes[i % len(notes)]}, {"comment": "extra", "rating": 1}]}
+        if i % 3:
+            row["meta"]["note"] = notes[i % len(notes)]
+        if i == 4:
+            row["reviews"] = []
+        if i == 7:
+            row["reviews"] = None
+        if i == 12:
+            del row["reviews"]
+        rows.append(row)
+    for doc in (rows, {"source": {"page": 2}, "products": rows, "extra": [True, False]}):
+        wire = transport.dumps(doc, nested_tables=True)
+        assert wire.startswith("++++")
+        assert "reviews[rating,comment]" in wire and 'url^["https://examples.test/front/detail?event=","&format=json"]' in wire
+        assert "group=tienda" in wire and "meta.note" in wire
+        assert len(wire) < len(transport.dumps(doc, for_model=True))
+        restored = transport.loads(wire.replace("\n", "\r\n"), domain.infer_contract([doc]))
+        assert restored == doc
+
+    literal_path = [{"id": i, "meta.note": "valor aislado"} for i in range(4)]
+    wire = transport.dumps(literal_path, nested_tables=True)
+    assert not wire.startswith("++++") and transport.loads(wire) == literal_path
+
+
+def test_nested_model_table_rejects_inconsistent_widths_and_shapes():
+    wire = ('++++{}\nproducts[2] id\tinfo\tinfo.x\titems[a,b]\turl^["inicio","fin"]\n'
+            ' 1\t{}\t\t[[10,20]]\tA\n 2\t\ttrue\t[[11,21]]\tB')
+    assert transport.loads(wire) == {"products": [
+        {"id": 1, "info": {}, "items": [{"a": 10, "b": 20}], "url": "inicioAfin"},
+        {"id": 2, "info": {"x": True}, "items": [{"a": 11, "b": 21}], "url": "inicioBfin"}]}
+    for bad in (wire.replace("products[2]", "products[3]"), wire.replace("info.x", "info"),
+                wire.replace("{}\t\t[[10,20]]", "{}\t1\t[[10,20]]"), wire.replace("items[a,b]", "items[a,a]"),
+                wire.replace("[[10,20]]", "[[10]]"), wire.replace('^["inicio","fin"]', '^"prefijo"'),
+                wire.replace("\tB", "\t40"), wire.replace("\tB", ""), wire.replace("\n 2", "\n2"), wire.replace("\tB", "\tB\tC")):
+        with pytest.raises(domain.DomainError):
+            transport.loads(bad)
+
+
+def test_nested_model_table_cli_roundtrips_documents_with_literal_url_components():
+    doc = {"items": [{"id": i, "address": {"city": "Lima", "zone": "norte"},
+                      "url": f"https://examples.test/api/tickets/{i}?format=json"} for i in range(20)]}
+    command = [sys.executable, "-m", "minifmt.transport"]
+    packed = subprocess.run(command + ["encode", "-", "--nested-tables"], input=domain._json(doc).encode(),
+                            check=True, capture_output=True).stdout
+    assert packed.startswith(b"++++{}\nitems[20] ")
+    restored = subprocess.run(command + ["decode", "-"], input=packed, check=True, capture_output=True).stdout
+    assert json.loads(restored) == doc

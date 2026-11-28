@@ -219,6 +219,15 @@ the size and can use a `+++` block. A `:r` column contains dictionary keys.
 Tell the model to look up each `:r` field in `@refs` and copy the text.
 `loads` recovers the exact values.
 
+For records with nested objects or lists, use `dumps(value, nested_tables=True)`
+or `encode --nested-tables`. When it saves space, the option can use a `++++`
+table with tab-separated columns. `address.city` identifies a nested field,
+and `reviews[rating,comment]` declares the fields of each review in order.
+`field=value` assigns the same value to each row. With `field^["start","end"]`,
+read the value as the start, followed by the cell and the end. An empty cell
+means the field is absent. Empty text and `null` are written as JSON values.
+`loads` restores the full data.
+
 For repeated questions about one document, place the `dumps` text at the start
 of the input and append each question. An identical prefix lets providers
 that support prompt caching reuse it.

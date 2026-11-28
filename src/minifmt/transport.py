@@ -25,6 +25,8 @@ _SERIES_FIELD = re.compile(rf"({_KEY.pattern})(?:=({_INTEGER.pattern}):({_INTEGE
 _TABLE_TYPES = {"s": "string", "i": "integer", "n": "number", "b": "boolean"}
 _TABLE_HEAD = re.compile(rf"({_KEY.pattern})\[(0|[1-9][0-9]*)\] (.+)")
 _TABLE_FIELD = re.compile(rf"({_KEY.pattern})(?::([sinbr]))?")
+_PATH_KEY = r"[A-Za-z_][A-Za-z_0-9-]*"
+_PATH_FIELD = re.compile(rf"({_PATH_KEY}(?:\.{_PATH_KEY})*)(?:\[({_PATH_KEY}(?:,{_PATH_KEY})*)\])?(?:([=^])(.+))?")
 
 
 def _schema_wire(node):
@@ -520,12 +522,164 @@ def _read_model_tables(metadata, body, *, with_references=False):
     return root
 
 
-def dumps(value, contract=None, *, count=None, for_model=False, text_refs=False):
-    """Encode JSON losslessly, with readable tables and optional repeated-text references."""
+def _model_paths(row, prefix=""):
+    for key, value in row.items():
+        if not re.fullmatch(_PATH_KEY, key):
+            raise ValueError("path tables require simple field names")
+        path = prefix + key
+        if isinstance(value, dict) and value:
+            yield from _model_paths(value, path + ".")
+        else:
+            yield path, value
+
+
+def _path_array_fields(values):
+    if any(value is not None and not isinstance(value, list) for value in values):
+        return None
+    items = [item for value in values if value is not None for item in value]
+    if not items or not isinstance(items[0], dict) or not items[0]:
+        return None
+    names = list(items[0])
+    if (all(re.fullmatch(_PATH_KEY, name) for name in names)
+            and all(isinstance(item, dict) and item.keys() == items[0].keys() for item in items)):
+        return names
+    return None
+
+
+def _model_path_column(path, values, cells, score):
+    options = [(path, cells)]
+    if fields := _path_array_fields(values):
+        packed = [domain._json([[item[field] for field in fields] for item in value]) if value is not None else "null"
+                  for value in values]
+        options.append((f"{path}[{','.join(fields)}]", packed))
+    if len(values) >= 2 and all(isinstance(value, str) for value in values):
+        prefix = commonprefix(values)
+        tails = [value[len(prefix):] for value in values]
+        suffix = commonprefix([tail[::-1] for tail in tails])[::-1]
+        if len(prefix) + len(suffix) >= 8:
+            options.append((path + "^" + domain._json([prefix, suffix]),
+                            [_scalar(tail.removesuffix(suffix)) for tail in tails]))
+    if len(options) == 1:
+        return options[0]
+    return min(options, key=lambda option: score(option[0] + "\n" + "\n".join(option[1])))
+
+
+def _model_path_table(name, rows, score):
+    if (not _KEY.fullmatch(name) or not isinstance(rows, list) or len(rows) < 2
+            or not all(isinstance(row, dict) for row in rows)):
+        return None
+    try:
+        flat = [dict(_model_paths(row)) for row in rows]
+    except ValueError:
+        return None
+    paths = tuple(dict.fromkeys(path for row in flat for path in row))
+    if not paths:
+        return None
+    headings, fixed, columns = [], [], {}
+    for path in paths:
+        values = [row[path] for row in flat if path in row]
+        cells = [_scalar(value) for value in values]
+        if len(values) == len(rows) and len(set(cells)) == 1 and len(paths) - len(fixed) > 1:
+            fixed.append(f"{path}={cells[0]}")
+        else:
+            heading, cells = _model_path_column(path, values, cells, score)
+            headings.append(heading)
+            columns[path] = iter(cells)
+    header = f"{name}[{len(rows)}] " + "\t".join(headings + fixed)
+    data = [" " + "\t".join(next(cells) if path in row else "" for path, cells in columns.items()) for row in flat]
+    return "\n".join((header, *data))
+
+
+def _read_path_cell(text):
+    if text.startswith(('"', "[", "{")):
+        return domain._strict_json(text)
+    return _read_scalar(text)
+
+
+def _read_path_column(label):
+    match = _PATH_FIELD.fullmatch(label)
+    if match is None:
+        raise ValueError("invalid path table column")
+    path, members, marker, rule = match.groups()
+    fields = members.split(",") if members else None
+    if fields and (marker or len(set(fields)) != len(fields)):
+        raise ValueError("invalid array column names")
+    if marker == "^":
+        rule = domain._strict_json(rule)
+        if not isinstance(rule, list) or len(rule) != 2 or not all(isinstance(part, str) for part in rule):
+            raise ValueError("invalid shared text affixes")
+    return path, fields, marker, rule
+
+
+def _restore_path_cell(text, fields, marker, rule):
+    value = _read_path_cell(text)
+    if marker == "^":
+        if not isinstance(value, str):
+            raise ValueError("expected a text fragment")
+        return rule[0] + value + rule[1]
+    if fields is not None and value is not None:
+        if not isinstance(value, list) or any(not isinstance(item, list) or len(item) != len(fields) for item in value):
+            raise ValueError("invalid nested array row")
+        return [dict(zip(fields, item)) for item in value]
+    return value
+
+
+def _restore_paths(cells):
+    row = {}
+    for path, value in cells.items():
+        target = row
+        *parents, leaf = path.split(".")
+        prefix = ""
+        for parent in parents:
+            prefix += parent
+            if prefix in cells:
+                raise ValueError("overlapping path table values")
+            prefix += "."
+            target = target.setdefault(parent, {})
+        target[leaf] = value
+    return row
+
+
+def _read_model_path_table(metadata, body):
+    header, _, data = body.replace("\r\n", "\n").removesuffix("\n").partition("\n")
+    match = _TABLE_HEAD.fullmatch(header)
+    if match is None:
+        raise ValueError("invalid path table header")
+    name, count, headings = match.groups()
+    lines = data.split("\n") if data else []
+    if count != str(len(lines)) or len(lines) < 2:
+        raise ValueError("path table row count mismatch")
+    columns = [_read_path_column(label) for label in headings.split("\t")]
+    if len({path for path, _, _, _ in columns}) != len(columns):
+        raise ValueError("duplicate path table column")
+    active = [column for column in columns if column[2] != "="]
+    fixed = [(path, rule) for path, _, marker, rule in columns if marker == "="]
+    if not active:
+        raise ValueError("expected a visible path table column")
+    rows = []
+    for line in lines:
+        cells = line[1:].split("\t")
+        if not line.startswith(" ") or "\r" in line or len(cells) != len(active):
+            raise ValueError("invalid path table row")
+        values = {path: _restore_path_cell(cell, fields, marker, rule)
+                  for (path, fields, marker, rule), cell in zip(active, cells) if cell != ""}
+        values.update((path, _read_path_cell(text)) for path, text in fixed)
+        rows.append(_restore_paths(values))
+    metadata = metadata.removesuffix("\r")
+    if metadata == "" and name == "records":
+        return rows
+    root = domain._strict_json(metadata)
+    if not isinstance(root, dict) or name in root:
+        raise ValueError("invalid path table metadata")
+    return {**root, name: rows}
+
+
+def dumps(value, contract=None, *, count=None, for_model=False, text_refs=False, nested_tables=False):
+    """Encode JSON losslessly, with optional tables for model input."""
     if count is None:
         count = lambda text: len(text.encode("utf-8"))
     contract = domain.infer_contract([value]) if contract is None else domain._contract(contract)
-    if for_model or text_refs:
+    if for_model or text_refs or nested_tables:
         domain._pack(value, contract["schema"])
         options = [domain._json(value)]
         object_root = isinstance(value, dict)
@@ -533,10 +687,15 @@ def dumps(value, contract=None, *, count=None, for_model=False, text_refs=False)
         tables = {}
         for name, rows in document.items():
             candidate = _model_table(name, rows)
+            nested = _model_path_table(name, rows, count) if nested_tables else None
+            if candidate is None and nested is None:
+                continue
+            metadata = domain._json({key: cell for key, cell in document.items() if key != name}) if object_root else ""
             if candidate is not None:
                 tables[name] = candidate
-                metadata = domain._json({key: cell for key, cell in document.items() if key != name}) if object_root else ""
                 options.append(f"+{metadata}\n{candidate}")
+            if nested is not None:
+                options.append(f"++++{metadata}\n{nested}")
         if len(tables) > 1 or (text_refs and tables):
             metadata = domain._json({key: cell for key, cell in document.items() if key not in tables}) if object_root else ""
             names = sorted(tables, key=lambda name: (len(document[name]), name))
@@ -562,6 +721,8 @@ def _decode(text):
         return _restore_rows(domain._strict_json(header[1:]), body)
     if header.startswith("^"):
         return _read_series(header[1:], body)
+    if header.startswith("++++"):
+        return _read_model_path_table(header[4:], body)
     if header.startswith("+++"):
         return _read_model_tables(header[3:].removesuffix("\r"), body, with_references=True)
     if header.startswith("++"):
@@ -605,6 +766,7 @@ def main(argv=None):
     parser.add_argument("--tokenizer", help="use an installed tokenizer instead of UTF-8 byte size")
     parser.add_argument("--for-model", action="store_true", help="encode a table with explicit IDs and row counts")
     parser.add_argument("--text-refs", action="store_true", help="allow a text dictionary in model tables")
+    parser.add_argument("--nested-tables", action="store_true", help="allow model tables with nested paths and arrays")
     args = parser.parse_args(argv)
     text = sys.stdin.buffer.read().decode("utf-8") if args.file == "-" else Path(args.file).read_bytes().decode("utf-8")
     try:
@@ -616,7 +778,8 @@ def main(argv=None):
                 if tokenizer.backend != "tiktoken":
                     raise ValueError("an exact token count requires tiktoken")
                 count = tokenizer.count
-            output = dumps(domain._strict_json(text), count=count, for_model=args.for_model, text_refs=args.text_refs)
+            output = dumps(domain._strict_json(text), count=count, for_model=args.for_model,
+                           text_refs=args.text_refs, nested_tables=args.nested_tables)
         else:
             output = domain._json(loads(text))
     except ValueError as error:

@@ -149,6 +149,29 @@ documento completo con `o200k_base` comparan también la variante `hoist` de LDF
 Se contabilizan los metadatos de origen y las declaraciones de cada formato.
 [Especificación de LDF](https://ldflabs.org/docs/spec/), [SDK de TRON](https://github.com/tron-format/tron-javascript).
 
+### Lectura de datos anidados
+
+La prueba usa extractos de productos y usuarios sintéticos de DummyJSON y
+observaciones históricas de USGS. Para las consultas de usuarios conserva los
+campos de perfil, domicilio y empresa. Se busca el mismo registro por ID, se
+copian campos anidados y se usa el mismo esquema de respuesta con cada formato.
+Algunas consultas piden copiar una URL completa. El decodificador de cada
+formato debe restaurar todos los datos del documento antes de enviarlo al modelo.
+
+```sh
+python -m pip install bpp-format==0.4.0 tson==1.1.0
+cargo build --locked --manifest-path benchmark/public/ldf_reference/Cargo.toml --target-dir output/ldf-reference
+npm install --prefix output/toon-44 --ignore-scripts @toon-format/toon@4.4.0
+python benchmark/public/run_nested_reading.py --out output/lectura-anidada --ldf-parser output/ldf-reference/debug/mini-ldf-reference --toon-module output/toon-44/node_modules/@toon-format/toon/dist/index.mjs
+python benchmark/public/run_nested_reading.py --out output/lectura-anidada-repeticion --cohort repeticion --arms mini_affixed bpp ldf --ldf-parser output/ldf-reference/debug/mini-ldf-reference
+python benchmark/public/run_nested_reading.py --out output/conteo-anidado --full-documents --ldf-parser output/ldf-reference/debug/mini-ldf-reference --toon-module output/toon-44/node_modules/@toon-format/toon/dist/index.mjs
+```
+
+En Windows, añade `.exe` a `mini-ldf-reference`. El costo estimado incluye
+entrada, salida y reintentos. La prueba sin modelo cuenta los documentos
+completos con `o200k_base`. TSON corresponde al SDK de Zeno AI.
+[Conjuntos y fuentes](sources.json), [SDK de TSON](https://github.com/zenoaihq/tson).
+
 ## Muestras nuevas
 
 `sample_coverage` prueba dos divisiones intercaladas y reproducibles: primero se
