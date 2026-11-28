@@ -17,14 +17,15 @@ export class Workflow {
     this.lastRun = null;
   }
 
-  async prompt(task, expectedRecords, lastTextField, knownRows) {
+  async prompt(task, expectedRecords, lastTextField, knownRows, fieldCodes) {
     const lang = this.lang || JSON.parse(await readFile(new URL('./setup.json', import.meta.url), 'utf8')).language;
     if (!['es', 'en'].includes(lang)) throw Error('lang must be es or en');
     if (lastTextField !== undefined) {
       const args = ['--rows-prompt', '--lang', lang, `--last-text-field=${lastTextField}`,
         '--expected-records', String(expectedRecords)];
-      if (knownRows !== undefined) args.push('--envelope');
-      const payload = knownRows === undefined ? task : JSON.stringify({ task, known_rows: knownRows });
+      const useEnvelope = knownRows !== undefined || fieldCodes !== undefined;
+      if (useEnvelope) args.push('--envelope');
+      const payload = useEnvelope ? JSON.stringify({ task, known_rows: knownRows, field_codes: fieldCodes }) : task;
       const result = await this.runParser(args, payload);
       if (result.code !== 0) throw Error(result.stderr.trim());
       return result.stdout;
@@ -56,7 +57,7 @@ export class Workflow {
     });
   }
 
-  async invoke(text, expectedRecords, correction, lastTextField, positionalJson = false, knownRows, task, native) {
+  async invoke(text, expectedRecords, correction, lastTextField, positionalJson = false, knownRows, task, native, fieldCodes) {
     const args = ['--envelope', '--report'];
     if (expectedRecords !== undefined) args.push('--expected-records', String(expectedRecords));
     if (lastTextField !== undefined) {
@@ -66,14 +67,14 @@ export class Workflow {
     if (native) args.push(`--${native.mode}-json`);
     if ((lastTextField !== undefined || positionalJson || native) && this.lang) args.push('--lang', this.lang);
     const { code, stdout, stderr } = await this.runParser(args,
-      JSON.stringify({ text, correction, known_rows: knownRows, task, ...native?.context }));
+      JSON.stringify({ text, correction, known_rows: knownRows, field_codes: fieldCodes, task, ...native?.context }));
     const report = JSON.parse(code === 0 ? stdout : stderr);
     this.lastRun = report;
     if (code !== 0) throw new WorkflowError(report);
     return report.data;
   }
 
-  async run(generate, task, { expectedRecords, maxRepairs = 1, lastTextField, knownRows } = {}) {
+  async run(generate, task, { expectedRecords, maxRepairs = 1, lastTextField, knownRows, fieldCodes } = {}) {
     if (![0, 1].includes(maxRepairs)) throw Error('maxRepairs must be 0 or 1');
     if (expectedRecords !== undefined && (!Number.isInteger(expectedRecords) || expectedRecords < 0)) throw Error('invalid expectedRecords');
     if (lastTextField !== undefined && (typeof lastTextField !== 'string' || expectedRecords === undefined)) {
@@ -82,9 +83,10 @@ export class Workflow {
     if (knownRows !== undefined && (lastTextField === undefined || !Array.isArray(knownRows))) {
       throw Error('knownRows requires compact rows and an array of known objects');
     }
-    const snapshot = knownRows === undefined ? undefined : structuredClone(knownRows);
-    const prompt = await this.prompt(task, expectedRecords, lastTextField, snapshot);
-    return this.generateAndValidate(generate, prompt, { expectedRecords, maxRepairs, lastTextField, knownRows: snapshot, task });
+    if (fieldCodes !== undefined && lastTextField === undefined) throw Error('fieldCodes requires compact rows');
+    const context = structuredClone({ knownRows, fieldCodes });
+    const prompt = await this.prompt(task, expectedRecords, lastTextField, context.knownRows, context.fieldCodes);
+    return this.generateAndValidate(generate, prompt, { expectedRecords, maxRepairs, lastTextField, task, ...context });
   }
 
   async runPositional(generate, task, { expectedRecords, maxRepairs = 1 } = {}) {
@@ -123,9 +125,10 @@ export class Workflow {
       { expectedRecords, maxRepairs, lastTextField, native: { mode, context } });
   }
 
-  async generateAndValidate(generate, prompt, { expectedRecords, maxRepairs, lastTextField, positionalJson = false, knownRows, task, native }) {
+  async generateAndValidate(generate, prompt,
+    { expectedRecords, maxRepairs, lastTextField, positionalJson = false, knownRows, task, native, fieldCodes }) {
     const text = await generate(prompt);
-    try { return await this.invoke(text, expectedRecords, undefined, lastTextField, positionalJson, knownRows, task, native); }
+    try { return await this.invoke(text, expectedRecords, undefined, lastTextField, positionalJson, knownRows, task, native, fieldCodes); }
     catch (error) {
       if (!(error instanceof WorkflowError) || maxRepairs === 0) throw error;
       const diagnostic = error.report.diagnostics;
@@ -133,7 +136,7 @@ export class Workflow {
         ? `${prompt}\n\nOriginal response:\n${error.report.mini}\n\nCORRECTION REQUEST (overrides output format for this call):\n${diagnostic.repair_prompt}`
         : `${prompt}\n${diagnostic.repair_prompt}`;
       const correction = await generate(request);
-      return this.invoke(text, expectedRecords, correction, lastTextField, positionalJson, knownRows, task, native);
+      return this.invoke(text, expectedRecords, correction, lastTextField, positionalJson, knownRows, task, native, fieldCodes);
     }
   }
 }

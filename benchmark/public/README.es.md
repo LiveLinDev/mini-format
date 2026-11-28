@@ -94,6 +94,27 @@ caché observado. Ambas cuentan todo el contexto reportado por Codex. Los
 tokens del prompt inicial de lectura cuentan la tarea, la explicación y el
 documento. Los tres formatos usan el mismo esquema de respuesta.
 
+### Generación de lotes de 20 tickets
+
+`coded_rows_results.json` guarda los intentos de GPT-6 Luna con .mini, BPP
+0.4.0, TSON de Zeno AI, CSV y JSON posicional. Todos reciben las mismas tareas y la aplicación
+reincorpora los IDs. Ambos formatos con códigos usan la misma tabla de valores.
+La confirmación incluye dos variantes del lote original y seis lotes nuevos.
+Los aciertos exigen 20 registros exactos, en orden y con los caracteres originales.
+El mismo archivo conserva un ensayo anterior de 12 lotes, con cuatro repeticiones
+del lote original.
+
+```sh
+python -m pip install -e ".[bench]" bpp-format==0.4.0 tson==1.1.0
+python benchmark/public/run_coded_rows.py --out output/tickets-con-codigos --start 4 --cases 8 --arms mini_coded mini bpp json_positional json_positional_coded csv tson_zeno
+```
+
+Se guardan dos llamadas de preparación de caché por formato por separado. El
+costo de las llamadas medidas incluye todos sus intentos y el contexto de
+Codex. El cálculo usa las tarifas públicas de GPT-6 Luna. [SDK de BPP](https://pypi.org/project/bpp-format/0.4.0/) ·
+[SDK de TSON](https://github.com/zenoaihq/tson) ·
+[Tarifas](https://developers.openai.com/api/docs/models/gpt-6-luna)
+
 En `mini_reused_rows`, el esquema es idéntico para todos los recuentos del
 ensayo. El SDK sigue validando la cantidad exacta antes de entregar el JSON.
 La medición con caché refleja los aciertos que reportó Codex en cada formato.

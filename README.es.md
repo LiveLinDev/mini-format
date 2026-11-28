@@ -7,7 +7,7 @@
 </picture>
 
 <p>
-  <a href="https://pypi.org/project/mini-format/"><img src="https://img.shields.io/badge/PyPI-mini--format%20v1.3.4-10B981?style=flat-square" alt="PyPI"></a>
+  <a href="https://mini-format.pmoluna.com/downloads/"><img src="https://img.shields.io/badge/pip-mini--format%20v1.3.4-10B981?style=flat-square" alt="Descarga con pip"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.9%2B%20solo%20stdlib-38BDF8?style=flat-square" alt="Python 3.9+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-06B6D4?style=flat-square" alt="Licencia MIT"></a>
   <a href="conformance/"><img src="https://img.shields.io/badge/Conformidad-376%20casos%20·%2014%20familias-A78BFA?style=flat-square" alt="Conformidad"></a>

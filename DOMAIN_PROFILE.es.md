@@ -148,6 +148,28 @@ pedir una fila CSV compacta. Usa las cadenas JSON separadas por espacios cuando
 la tarea incluye secuencias de escape distintas de las comillas. En ambos casos
 valida el resultado, repone los campos conocidos y guarda el documento `.mini`.
 
+### Dos categorías con valores conocidos
+
+Si quedan dos campos categóricos de texto y un texto libre, pasa `field_codes`
+para que cada fila use un código corto para ambos campos categóricos.
+
+```python
+data = flow.run(
+    generate, tarea, expected_records=20, last_text_field="titulo",
+    field_codes={
+        "categoria": {"p": "pago", "c": "cuenta"},
+        "prioridad": {"a": "alta", "b": "baja"},
+    },
+)
+```
+
+Cada código de columna es una letra o un dígito ASCII. Los valores de una
+columna son distintos. El flujo completa el prompt con una tabla y pide un
+array JSON compacto con una cadena por fila. Por ejemplo, `"pa Revisar factura"`
+representa la categoría pago, la prioridad alta y el título Revisar factura.
+El flujo recupera los valores completos, valida el resultado y, si se indicaron,
+repone los campos de `known_rows`. En el `workflow.mjs` generado usa `fieldCodes`.
+
 ### Filas posicionales con esquema del proveedor
 
 Para las mismas listas planas, `flow.run_positional(generate, tarea, expected_records=20)`

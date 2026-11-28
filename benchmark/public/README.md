@@ -116,3 +116,9 @@ It also measures complete documents with `o200k_base`.
 `run_compact_arrays.py` looks up full review dates, email addresses, and image
 URLs in the synthetic product catalog. It also measures the complete catalog
 with two tokenizers. [Commands for product arrays](README.es.md#catálogos-con-reseñas-e-imágenes).
+
+`run_coded_rows.py` compares .mini with BPP 0.4.0, Zeno AI TSON, CSV, and positional JSON in
+GPT-6 Luna generation of 20-ticket batches. It restores the same application
+IDs for every format and counts every attempt. Both coded formats get the same
+lookup table. `coded_rows_results.json` includes each measured request and reply.
+[Commands for the ticket benchmark](README.es.md#generación-de-lotes-de-20-tickets).

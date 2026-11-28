@@ -67,7 +67,8 @@ def resultados_nube(ctx):
                 f'{resumen}{tabla(encabezados, filas, titulo)}</details>')
 
     nuevo = ctx.leer_json("benchmark/public/native_schema_results.json")
-    ensayos = nuevo["runs"]
+    codigos = ctx.leer_json("benchmark/public/coded_rows_results.json")
+    ensayos = {**nuevo["runs"], "coded_tickets": codigos}
     tarifas = nuevo["price_usd_per_million"]
     nombres_nuevos = {**nombres,
         "mini_columnar": a(".mini por columnas", ".mini columnar"),
@@ -78,6 +79,8 @@ def resultados_nube(ctx):
         "mini_nested": a(".mini con rutas", ".mini with paths"),
         "mini_affixed": a(".mini con tablas anidadas", ".mini with nested tables"),
         "mini_arrays": a(".mini con listas compactas", ".mini with compact arrays"),
+        "mini_coded": a(".mini con códigos", ".mini with codes"),
+        "json_positional_coded": a("JSON posicional con códigos", "Positional JSON with codes"),
         "tokenfold_json": "Tokenfold 0.6.0 (JSON)",
         "tson_zeno": "TSON 1.1.0 (Zeno AI)",
         "bpp_refs": a("BPP 0.4.0 con referencias", "BPP 0.4.0 with references"),
@@ -88,14 +91,17 @@ def resultados_nube(ctx):
         "hedl": "HEDL 2.0.0", "gcf": "GCF 3.6.0",
     }
 
-    def tabla_telemetria(clave, titulo, orden, *, lectura=False, detalle=False, cache=False):
+    def tabla_telemetria(clave, titulo, orden, *, lectura=False, detalle=False, cache=False, aplicacion=False):
         formatos = ensayos[clave]["formats"]
+        precios_ensayo = ensayos[clave].get("price_usd_per_million", tarifas)
         mostrar_cache = detalle or cache
         encabezados = [a("Formato", "Format"), a("Aciertos", "Exact results"), a("Reintentos", "Retries")]
         if lectura:
             encabezados.append(a("Tokens del prompt inicial", "Initial prompt tokens"))
         if detalle:
             encabezados.extend((a("Entrada", "Input"), a("Salida", "Output")))
+        if aplicacion:
+            encabezados.append(a("USD/1.000 en la aplicación", "USD/1,000 in the application"))
         encabezados.append(a("USD/1.000 sin caché", "USD/1,000 without cache") if mostrar_cache
                            else a("USD/1.000 aciertos", "USD/1,000 exact results"))
         if mostrar_cache:
@@ -108,8 +114,11 @@ def resultados_nube(ctx):
                 celdas.append(numero(r["prompt_tokens"]))
             if detalle:
                 celdas.extend((numero(r["input_tokens"]), numero(r["output_tokens"])))
+            if aplicacion:
+                costo_app = costo_por_mil(r, precios_ensayo)
+                celdas.append(numero(costo_app, 4) if costo_app is not None else "—")
             for con_cache in ((False, True) if mostrar_cache else (False,)):
-                costo = costo_telemetria_por_mil(r, tarifas, con_cache=con_cache)
+                costo = costo_telemetria_por_mil(r, precios_ensayo, con_cache=con_cache)
                 celdas.append(numero(costo, 4) if costo is not None else "—")
             filas.append(f'<tr><th scope="row">{nombres_nuevos[clave_formato]}</th>'
                          + "".join(f"<td>{celda}</td>" for celda in celdas) + "</tr>")
@@ -199,6 +208,31 @@ def resultados_nube(ctx):
                                    / costo_por_mil(reparacion["mini_previous"], precios)))
     titulo_reparacion = a(f"Una fila inválida · {ahorro_reparacion} % menos costo por lote correcto",
                           f"One invalid row · {ahorro_reparacion}% lower cost per exact batch")
+    lotes_codigo = codigos["formats"]
+    filas_codigo = lotes_codigo["mini_coded"]
+    costo_codigo = costo_telemetria_por_mil(filas_codigo, codigos["price_usd_per_million"], con_cache=True)
+    costo_posicional = costo_telemetria_por_mil(lotes_codigo["json_positional"], codigos["price_usd_per_million"],
+                                              con_cache=True)
+    titulo_codigo = a("20 tickets · costo por lote correcto", "20 tickets · cost per exact batch")
+    if costo_codigo is not None and costo_posicional and costo_codigo < costo_posicional:
+        ahorro_codigo = 100 * (1 - costo_codigo / costo_posicional)
+        ahorro_codigo_es = f"{ahorro_codigo:.1f}".replace(".", ",")
+        titulo_codigo = a(f"20 tickets · {ahorro_codigo_es} % menos costo estimado que JSON posicional",
+                          f"20 tickets · {ahorro_codigo:.1f}% lower estimated cost than positional JSON")
+    orden_codigo = ("mini_coded", "bpp", "json_positional", "json_positional_coded", "csv", "tson_zeno", "mini")
+    orden_codigo = [formato for formato in orden_codigo if formato in lotes_codigo]
+    codigos_html = f'''<details class="disclosure val-run" id="lotes-codificados">
+    <summary>{titulo_codigo}</summary>
+    <p>{a(
+        f".mini acertó {filas_codigo['exact']} de {filas_codigo['trials']} lotes de 20 tickets con GPT-6 Luna. Un código corto representa dos categorías y el título se conserva completo.",
+        f".mini got {filas_codigo['exact']} of {filas_codigo['trials']} 20-ticket batches right with GPT-6 Luna. A short code represents two categories. The full title is preserved."
+    )}</p>
+    {tabla_telemetria("coded_tickets", titulo_codigo, orden_codigo, detalle=True, aplicacion=True)}
+    <p class="val-method">{a(
+        "La estimación de la aplicación suma el prompt y la salida de cada intento. Las últimas dos columnas incluyen el contexto de Codex y muestran el efecto del caché.",
+        "The application estimate adds the prompt and output of every attempt. The last two columns include Codex context and show the effect of caching."
+    )} <a href="/source/benchmark/public/coded_rows_results.json">{a("Datos por intento", "Data for each attempt")}</a></p>
+    </details>'''
     cloud = f'''<details class="disclosure val-group" id="generacion-nube">
     <summary>{a("Generación, precisión y reintentos", "Generation, accuracy and retries")}</summary>
     <div class="val-body prose">
@@ -211,6 +245,7 @@ def resultados_nube(ctx):
         "Cada formato recibió las mismas tareas sintéticas en español y las mismas columnas conocidas. El costo por resultado exacto incluye todos los tokens de entrada y salida, también los de los intentos fallidos y los reintentos.",
         "Every format got the same synthetic Spanish tasks and known columns. Cost per exact result includes all input and output tokens, including failed attempts and retries."
     )}</p>
+    {codigos_html}
     {tabla_nube("projected_text_batches", titulo_texto, ancla="lotes-texto", resumen=resumen_texto)}
     {tabla_nube("single_invalid_row_repair", titulo_reparacion, ancla="reparacion-filas")}
     <p class="val-method">{a("Cinco lotes con una falla simulada a partir de respuestas reales en la nube.",

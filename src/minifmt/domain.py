@@ -1444,6 +1444,81 @@ def _project_compact_fields(fields, known_rows, expected_records, *, keep_last=T
     return [field for field in fields if field["name"] not in known]
 
 
+def _compact_codebooks(fields, field_codes):
+    if field_codes is None:
+        return None
+    if (len(fields) != 3 or not isinstance(field_codes, dict)
+            or field_codes.keys() != {field["name"] for field in fields[:-1]}
+            or any(field["schema"]["type"] != "string" or field["schema"].get("nullable")
+                   or field["optional"] for field in fields)):
+        raise DomainError("D_COMPACT_SCHEMA", "field_codes requires two generated string columns before the final text")
+    books = []
+    for field in fields[:-1]:
+        name = field["name"]
+        book = field_codes[name]
+        if (not isinstance(book, dict) or not book
+                or any(not isinstance(code, str) or not re.fullmatch(r"[a-zA-Z0-9]", code)
+                       or not isinstance(value, str) for code, value in book.items())
+                or len(set(book.values())) != len(book)):
+            raise DomainError("D_COMPACT_SCHEMA", "use distinct text values and single ASCII letter or digit codes", name)
+        books.append(book)
+    return books
+
+
+def _reply_json_array(text):
+    try:
+        return _strict_json(text)
+    except json.JSONDecodeError as error:
+        # A complete array can be followed by a few redundant closing characters.
+        suffix = text[error.pos:].strip()
+        if (error.msg == "Extra data" and 0 < len(suffix) <= 4
+                and suffix.count('"') <= 1 and all(char in '"]}' for char in suffix)):
+            return _strict_json(text[:error.pos])
+        raise
+
+
+def _coded_row_lines(text, books):
+    try:
+        rows = _reply_json_array(text)
+    except (ValueError, RecursionError) as error:
+        raise DomainError("D_VALUE", f"expected a JSON array of row strings: {error}") from error
+    if not isinstance(rows, list):
+        raise DomainError("D_TYPE", "expected a JSON array of row strings")
+    lines = []
+    for number, row in enumerate(rows, 1):
+        if not isinstance(row, str):
+            raise DomainError("D_TYPE", "each row must be a JSON string", line=number)
+        code, space, tail = row.partition(" ")
+        if not space or len(code) != len(books) or any(char not in book for char, book in zip(code, books)):
+            raise DomainError("D_VALUE", "start each row with a two-character code from the table and a space", line=number)
+        cells = [book[char] for char, book in zip(code, books)]
+        lines.append((number, " ".join(map(_json, [*cells, tail]))))
+    return lines
+
+
+def _coded_rows_prompt(fields, books, expected_records, lang):
+    def label(text):
+        return text if re.fullmatch(r"[\w-]+", text) else _json(text)
+
+    first, second, tail = (label(field["name"]) for field in fields)
+    left, right = books
+    header = " ".join([first, *(label(value) for value in right.values())])
+    matrix = [" ".join([label(value), *(a + b for b in right)]) for a, value in left.items()]
+    example = next(iter(left)) + next(iter(right))
+    table = "\n".join([header, *matrix])
+    if lang == "es":
+        example_rows = _json([example + " Revisar cuenta", example + ' "A"\\B\n ', example + " "])
+        return (f"Array JSON compacto de {expected_records} cadenas en orden. Cada cadena contiene el código, "
+                f"un espacio y {tail} literal. "
+                f"El código sale de cruzar {first} (fila) con {second} (columna):\n{table}\n"
+                f"Ej.: {example_rows}\n")
+    example_rows = _json([example + " Review account", example + ' "A"\\B\n ', example + " "])
+    return (f"Compact JSON array of {expected_records} strings in order. Each string contains the code, "
+            f"a space, and the literal {tail}. "
+            f"Look up the code by {first} (row) and {second} (column):\n{table}\n"
+            f"Example: {example_rows}\n")
+
+
 def _bare_compact_text(value, *, is_tail=False):
     if not (isinstance(value, str) and bool(value) and value == value.strip(" \t")
             and not value.startswith(('"', "\ufeff")) and value not in ("?", "~")
@@ -1589,12 +1664,14 @@ def _decode_jsonl_pair(text, projected, known_rows, expected_records):
 
 
 def decode_rows(text, contract=None, *, last_text_field, expected_records, known_rows=None,
-                allow_nullable=False, allow_wrapped=False, compact_bools=False, csv_pair=False, jsonl_pair=False):
+                allow_nullable=False, allow_wrapped=False, compact_bools=False, csv_pair=False, jsonl_pair=False,
+                field_codes=None):
     """Validate compact model rows and restore the application JSON values."""
     contract = _contract(contract)
     fields = _compact_fields(contract, last_text_field, allow_nullable=allow_nullable, allow_wrapped=allow_wrapped)
     _compact_count(expected_records)
     projected = _project_compact_fields(fields, known_rows, expected_records)
+    books = _compact_codebooks(projected, field_codes)
     known_names = known_rows[0].keys() if known_rows else ()
     supplied = [field for field in fields if field["name"] in known_names]
     if not isinstance(text, str):
@@ -1605,10 +1682,12 @@ def decode_rows(text, contract=None, *, last_text_field, expected_records, known
         if csv_pair and expected_records == 1:
             text = _from_csv_pair(text)
     text = text.removeprefix("\ufeff").replace("\r\n", "\n").strip("\n")
-    fence = re.fullmatch(r"```(?:mini|text)?[ \t]*\n([\s\S]*?)\n```", text)
+    fence_tags = "mini|text|json" if books else "mini|text"
+    fence = re.fullmatch(rf"```(?:{fence_tags})?[ \t]*\n([\s\S]*?)\n```", text)
     if fence:
         text = fence.group(1)
-    lines = [(number, line.strip(" \t")) for number, line in enumerate(text.split("\n"), 1) if line.strip(" \t")]
+    lines = (_coded_row_lines(text, books) if books else
+             [(number, line.strip(" \t")) for number, line in enumerate(text.split("\n"), 1) if line.strip(" \t")])
     if len(lines) != expected_records:
         raise DomainError("D_EXPECTED_COUNT", f"expected {expected_records} records, received {len(lines)}")
     row_schema = _row_schema(contract)
@@ -1665,12 +1744,16 @@ def decode_rows(text, contract=None, *, last_text_field, expected_records, known
 
 
 def make_rows_prompt(contract, *, last_text_field, expected_records, lang="en", known_rows=None,
-                     allow_nullable=False, allow_wrapped=False, compact_bools=False, csv_pair=True, jsonl_pair=False):
+                     allow_nullable=False, allow_wrapped=False, compact_bools=False, csv_pair=True, jsonl_pair=False,
+                     field_codes=None):
     """Describe compact rows without sending the document header or schema JSON."""
     contract = _contract(contract)
     fields = _compact_fields(contract, last_text_field, allow_nullable=allow_nullable, allow_wrapped=allow_wrapped)
     _compact_count(expected_records)
     projected = _project_compact_fields(fields, known_rows, expected_records)
+    books = _compact_codebooks(projected, field_codes)
+    if books:
+        return _coded_rows_prompt(projected, books, expected_records, lang)
     has_projection = len(projected) != len(fields)
     scalar_labels = {"integer": "(entero)", "boolean": "(true/false)", "string": ""}
     kinds = [field["schema"]["type"] for field in projected]

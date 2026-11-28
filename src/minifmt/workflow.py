@@ -89,18 +89,21 @@ class Workflow:
         # Retain explicit JSON escaping when the task includes escape sequences other than quotes.
         return self.lang == "es" and re.search(r'\\(?!")|\t', task) is None
 
-    def _row_projection(self, task, known_rows):
+    def _row_projection(self, task, known_rows, field_codes=None):
         projection = {} if known_rows is None else {"known_rows": known_rows}
+        if field_codes is not None:
+            projection["field_codes"] = field_codes
         if hasattr(self.runtime, "_from_csv_pair"):
             projection["csv_pair"] = self._csv_pair_for_task(task)
         if self.lang == "es" and hasattr(self.runtime, "_decode_jsonl_pair"):
             projection["jsonl_pair"] = True
         return projection
 
-    def rows_prompt(self, task, *, last_text_field, expected_records, kv_cache_first=None, known_rows=None):
+    def rows_prompt(self, task, *, last_text_field, expected_records, kv_cache_first=None, known_rows=None,
+                    field_codes=None):
         format_prompt = self.runtime.make_rows_prompt(
             self.contract, last_text_field=last_text_field, expected_records=expected_records, lang=self.lang,
-            **self._row_projection(task, known_rows)
+            **self._row_projection(task, known_rows, field_codes)
         )
         return format_prompt + "\n" + task
 
@@ -112,17 +115,18 @@ class Workflow:
                                  generate=generate, task=task, max_repairs=max_repairs)
 
     def process_rows(self, text, *, last_text_field, expected_records, generate=None, task="", max_repairs=1,
-                     known_rows=None):
+                     known_rows=None, field_codes=None):
         """Validate model rows and store a canonical .mini document in the run history."""
-        projection = self._row_projection(task, known_rows)
+        projection = self._row_projection(task, known_rows, field_codes)
 
         def parse(response):
             return self.runtime.decode_rows(response, self.contract, last_text_field=last_text_field,
                                             expected_records=expected_records, **projection)
 
         def retry(correction):
+            codes = {} if field_codes is None else {"field_codes": field_codes}
             prompt = self.rows_prompt(task, last_text_field=last_text_field, expected_records=expected_records,
-                                      known_rows=known_rows)
+                                      known_rows=known_rows, **codes)
             return generate(prompt + "\n" + correction)
 
         return self._process_compact(text, parse, retry if generate is not None else None, max_repairs,
@@ -501,17 +505,22 @@ class Workflow:
             parts.append(("ajustes locales: " if es else "local fixes: ") + ", ".join(nombres.get(c, c) if es else c for c in local))
         return " · ".join(parts)
 
-    def run(self, generate, task, *, expected_records=None, max_repairs=1, last_text_field=None, known_rows=None):
+    def run(self, generate, task, *, expected_records=None, max_repairs=1, last_text_field=None, known_rows=None,
+            field_codes=None):
         if known_rows is not None and last_text_field is None:
             raise ValueError("known_rows requires compact rows with a last_text_field")
+        if field_codes is not None and last_text_field is None:
+            raise ValueError("field_codes requires compact rows with a last_text_field")
         if last_text_field is not None:
             if max_repairs not in (0, 1, 2, 3):
                 raise ValueError("max_repairs must be between 0 and 3")
             known_rows = copy.deepcopy(known_rows)
-            text = generate(self.rows_prompt(task, last_text_field=last_text_field, expected_records=expected_records,
-                                             known_rows=known_rows))
-            return self.process_rows(text, generate=generate, task=task, last_text_field=last_text_field,
-                                     expected_records=expected_records, max_repairs=max_repairs, known_rows=known_rows)
+            options = {"last_text_field": last_text_field, "expected_records": expected_records,
+                       "known_rows": known_rows}
+            if field_codes is not None:
+                options["field_codes"] = copy.deepcopy(field_codes)
+            text = generate(self.rows_prompt(task, **options))
+            return self.process_rows(text, generate=generate, task=task, max_repairs=max_repairs, **options)
         return self.process(generate(self.prompt(task, expected_records)), generate=generate, task=task,
                             expected_records=expected_records, max_repairs=max_repairs)
 
@@ -770,7 +779,8 @@ def main(argv=None):
         try:
             packet = json.loads(text) if args.envelope else {"task": text}
             print(workflow.rows_prompt(packet["task"], last_text_field=args.last_text_field,
-                                       expected_records=args.expected_records, known_rows=packet.get("known_rows")),
+                                       expected_records=args.expected_records, known_rows=packet.get("known_rows"),
+                                       field_codes=packet.get("field_codes")),
                   end="")
         except ValueError as exc:
             ap.error(str(exc))
@@ -778,17 +788,21 @@ def main(argv=None):
     correction = None
     task = ""
     known_rows = None
+    field_codes = None
     allowed_values = None
     reuse_schema = False
     if args.envelope:
         envelope = json.loads(text)
         text, correction = envelope["text"], envelope.get("correction")
         known_rows = envelope.get("known_rows")
+        field_codes = envelope.get("field_codes")
         allowed_values = envelope.get("allowed_values")
         reuse_schema = envelope.get("reuse_schema", False)
         task = envelope.get("task", "")
         if known_rows is not None and args.last_text_field is None and not args.columnar_json:
             ap.error("known_rows requires --last-text-field or --columnar-json")
+        if field_codes is not None and (args.last_text_field is None or args.native_rows_json):
+            ap.error("field_codes requires compact text rows")
     try:
         generate = (lambda _: correction) if correction is not None else None
         if args.positional_json:
@@ -804,7 +818,8 @@ def main(argv=None):
             data = workflow.process(text, generate=generate, expected_records=args.expected_records)
         else:
             data = workflow.process_rows(text, generate=generate, task=task, last_text_field=args.last_text_field,
-                                         expected_records=args.expected_records, known_rows=known_rows)
+                                         expected_records=args.expected_records, known_rows=known_rows,
+                                         field_codes=field_codes)
     except WorkflowError as exc:
         print(json.dumps(exc.report, ensure_ascii=False), file=sys.stderr)
         status = 1

@@ -280,6 +280,63 @@ console.log(JSON.stringify([data, escaped]));
     assert json.loads(node.stdout) == [[row], [row]]
 
 
+def test_coded_rows_expand_categories_and_preserve_the_text(tmp_path):
+    rows = [
+        {"id": 1, "categoria": "pago", "prioridad": "alta", "titulo": '  "Factura"\\n\r\n '},
+        {"id": 2, "categoria": "sin cuenta", "prioridad": "baja", "titulo": ""},
+        {"id": 3, "categoria": "pago", "prioridad": "alta", "titulo": "~"},
+    ]
+    known = [{"id": row["id"]} for row in rows]
+    codes = {"prioridad": {"a": "alta", "b": "baja"}, "categoria": {"p": "pago", "s": "sin cuenta"}}
+    bundle = tmp_path / "kit"
+    contract = build_bundle([rows], "ticket", bundle, lang="es")
+    flow = Workflow(bundle)
+    options = {"expected_records": len(rows), "last_text_field": "titulo", "known_rows": known, "field_codes": codes}
+    reply = json.dumps(["pa " + rows[0]["titulo"], "sb ", "pa ~"])
+    invalid = reply.replace("sb", "sx")
+    prompts = []
+
+    def generate(prompt):
+        prompts.append(prompt)
+        return invalid if len(prompts) == 1 else reply
+
+    assert flow.run(generate, "Copia los tickets.", **options) == rows
+    assert 'categoria alta baja\npago pa pb\n"sin cuenta" sa sb' in prompts[0]
+    assert "two-character code" in prompts[1]
+    assert decode(flow.last_run["mini"], contract) == rows
+    with pytest.raises(WorkflowError):
+        flow.run(lambda _: reply.replace('"sb "', '"sb"'), "Copia.", max_repairs=0, **options)
+    for suffix in ("]", "}", '"', '"]', '"}', "]}"):
+        assert flow.run(lambda _: reply + suffix, "Copia.", max_repairs=0, **options) == rows
+    for malformed in ('["pa texto"', '"pa texto"', "[null]", reply + '["pa extra"]', reply + '""'):
+        with pytest.raises(WorkflowError):
+            flow.run(lambda _: malformed, "Copia.", max_repairs=0, **options)
+    for bad_codes in ({}, {"titulo": {"a": "x"}, "categoria": codes["categoria"]},
+                      {**codes, "prioridad": {"AA": "alta"}}, {**codes, "prioridad": {"a": 42}},
+                      {**codes, "prioridad": {"a": "alta", "b": "alta"}}):
+        with pytest.raises(ValueError, match="D_COMPACT_SCHEMA"):
+            flow.rows_prompt("Copia.", **{**options, "field_codes": bad_codes})
+    assert "Look up the code" in Workflow(bundle, lang="en").rows_prompt("Copy.", **options)
+
+    script = tmp_path / "codes.mjs"
+    script.write_text(f'''import {{ Workflow }} from {json.dumps((bundle / 'workflow.mjs').as_uri())};
+const flow = new Workflow({{ lang: 'es', python: {json.dumps(sys.executable)} }});
+const fieldCodes = {json.dumps(codes)};
+let calls = 0;
+const data = await flow.run(async prompt => {{
+  if (!prompt.includes('pago pa pb')) throw Error(prompt);
+  fieldCodes.categoria.p = 'mutado';
+  return ++calls === 1 ? {json.dumps(invalid)} : {json.dumps(reply)};
+}}, 'Copia los tickets.', {{ expectedRecords: {len(rows)}, lastTextField: 'titulo',
+  knownRows: {json.dumps(known)}, fieldCodes }});
+if (calls !== 2) throw Error('expected one retry');
+console.log(JSON.stringify(data));
+''', encoding="utf-8")
+    command = subprocess.run(["node", str(script)], capture_output=True, text=True, encoding="utf-8")
+    assert command.returncode == 0, command.stderr
+    assert json.loads(command.stdout) == rows
+
+
 @pytest.mark.parametrize("count", [25, 48])
 def test_projected_text_pairs_use_exact_json_lines(tmp_path, count):
     samples = [

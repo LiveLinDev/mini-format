@@ -147,6 +147,28 @@ compact CSV row. It uses space-separated JSON strings when the task contains
 escape sequences other than quotes. Both paths validate the result, restore
 known fields, and store the `.mini` document.
 
+### Two categories with known values
+
+When two text categories and a free-text field remain, pass `field_codes` to
+represent both categories with a short code in each row.
+
+```python
+data = flow.run(
+    generate, task, expected_records=20, last_text_field="title",
+    field_codes={
+        "category": {"p": "payment", "a": "account"},
+        "priority": {"h": "high", "l": "low"},
+    },
+)
+```
+
+Use a single ASCII letter or digit per column code and distinct values within
+each column. The workflow adds a lookup table and asks for a compact JSON array
+with one string per row. For example, `"ph Review invoice"` represents the
+payment category, high priority, and the title Review invoice. The workflow
+restores the full values, validates the result, and incorporates any
+`known_rows`. Use `fieldCodes` in the generated `workflow.mjs`.
+
 ### Positional rows with a provider schema
 
 For the same flat lists, `flow.run_positional(generate, task, expected_records=20)`
