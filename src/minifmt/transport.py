@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 import sys
 
-from . import domain
+from . import _model_arrays, domain
 
 _TYPES = ("string", "integer", "number", "boolean", "json", "object", "array")
 _KEY = re.compile(r"[A-Za-z_][A-Za-z_0-9./-]*")
@@ -25,8 +25,8 @@ _SERIES_FIELD = re.compile(rf"({_KEY.pattern})(?:=({_INTEGER.pattern}):({_INTEGE
 _TABLE_TYPES = {"s": "string", "i": "integer", "n": "number", "b": "boolean"}
 _TABLE_HEAD = re.compile(rf"({_KEY.pattern})\[(0|[1-9][0-9]*)\] (.+)")
 _TABLE_FIELD = re.compile(rf"({_KEY.pattern})(?::([sinbr]))?")
-_PATH_KEY = r"[A-Za-z_][A-Za-z_0-9-]*"
-_PATH_FIELD = re.compile(rf"({_PATH_KEY}(?:\.{_PATH_KEY})*)(?:\[({_PATH_KEY}(?:,{_PATH_KEY})*)\])?(?:([=^])(.+))?")
+_PATH_KEY = _model_arrays.KEY
+_PATH_FIELD = re.compile(rf"({_PATH_KEY}(?:\.{_PATH_KEY})*)(?:\[((?:{_PATH_KEY}(?:,{_PATH_KEY})*)?)\])?(?:([=^!])(.+))?")
 
 
 def _schema_wire(node):
@@ -546,25 +546,25 @@ def _path_array_fields(values):
     return None
 
 
-def _model_path_column(path, values, cells, score):
+def _model_path_column(path, values, cells, score, compact_arrays):
     options = [(path, cells)]
-    if fields := _path_array_fields(values):
+    fields = _path_array_fields(values)
+    if fields:
         packed = [domain._json([[item[field] for field in fields] for item in value]) if value is not None else "null"
                   for value in values]
         options.append((f"{path}[{','.join(fields)}]", packed))
-    if len(values) >= 2 and all(isinstance(value, str) for value in values):
-        prefix = commonprefix(values)
-        tails = [value[len(prefix):] for value in values]
-        suffix = commonprefix([tail[::-1] for tail in tails])[::-1]
-        if len(prefix) + len(suffix) >= 8:
-            options.append((path + "^" + domain._json([prefix, suffix]),
-                            [_scalar(tail.removesuffix(suffix)) for tail in tails]))
+    if edges := _model_arrays.text_edges(values, 8):
+        prefix, suffix = edges
+        options.append((path + "^" + domain._json(edges),
+                        [_scalar(value[len(prefix):].removesuffix(suffix)) for value in values]))
+    if compact_arrays and (candidate := _model_arrays.encode_column(path, fields, values)) is not None:
+        options.append(candidate)
     if len(options) == 1:
         return options[0]
     return min(options, key=lambda option: score(option[0] + "\n" + "\n".join(option[1])))
 
 
-def _model_path_table(name, rows, score):
+def _model_path_table(name, rows, score, compact_arrays=False):
     if (not _KEY.fullmatch(name) or not isinstance(rows, list) or len(rows) < 2
             or not all(isinstance(row, dict) for row in rows)):
         return None
@@ -582,7 +582,7 @@ def _model_path_table(name, rows, score):
         if len(values) == len(rows) and len(set(cells)) == 1 and len(paths) - len(fixed) > 1:
             fixed.append(f"{path}={cells[0]}")
         else:
-            heading, cells = _model_path_column(path, values, cells, score)
+            heading, cells = _model_path_column(path, values, cells, score, compact_arrays)
             headings.append(heading)
             columns[path] = iter(cells)
     header = f"{name}[{len(rows)}] " + "\t".join(headings + fixed)
@@ -601,22 +601,27 @@ def _read_path_column(label):
     if match is None:
         raise ValueError("invalid path table column")
     path, members, marker, rule = match.groups()
-    fields = members.split(",") if members else None
-    if fields and (marker or len(set(fields)) != len(fields)):
+    fields = (members.split(",") if members else []) if members is not None else None
+    if fields and len(set(fields)) != len(fields):
         raise ValueError("invalid array column names")
     if marker == "^":
-        rule = domain._strict_json(rule)
-        if not isinstance(rule, list) or len(rule) != 2 or not all(isinstance(part, str) for part in rule):
-            raise ValueError("invalid shared text affixes")
+        if fields:
+            raise ValueError("invalid text array column")
+        rule = _model_arrays.read_edges(domain._strict_json(rule))
+    elif marker == "!":
+        rule = _model_arrays.read_group_rule(fields, domain._strict_json(rule))
+    elif fields is not None and (marker is not None or not fields):
+        raise ValueError("invalid array column names")
     return path, fields, marker, rule
 
 
 def _restore_path_cell(text, fields, marker, rule):
     value = _read_path_cell(text)
     if marker == "^":
-        if not isinstance(value, str):
-            raise ValueError("expected a text fragment")
-        return rule[0] + value + rule[1]
+        return (_model_arrays.restore_text_array(value, rule) if fields is not None
+                else _model_arrays.restore_text(value, rule))
+    if marker == "!":
+        return _model_arrays.restore_group(value, fields, rule)
     if fields is not None and value is not None:
         if not isinstance(value, list) or any(not isinstance(item, list) or len(item) != len(fields) for item in value):
             raise ValueError("invalid nested array row")
@@ -674,12 +679,12 @@ def _read_model_path_table(metadata, body):
     return {**root, name: rows}
 
 
-def dumps(value, contract=None, *, count=None, for_model=False, text_refs=False, nested_tables=False):
+def dumps(value, contract=None, *, count=None, for_model=False, text_refs=False, nested_tables=False, compact_arrays=False):
     """Encode JSON losslessly, with optional tables for model input."""
     if count is None:
         count = lambda text: len(text.encode("utf-8"))
     contract = domain.infer_contract([value]) if contract is None else domain._contract(contract)
-    if for_model or text_refs or nested_tables:
+    if for_model or text_refs or nested_tables or compact_arrays:
         domain._pack(value, contract["schema"])
         options = [domain._json(value)]
         object_root = isinstance(value, dict)
@@ -687,7 +692,7 @@ def dumps(value, contract=None, *, count=None, for_model=False, text_refs=False,
         tables = {}
         for name, rows in document.items():
             candidate = _model_table(name, rows)
-            nested = _model_path_table(name, rows, count) if nested_tables else None
+            nested = _model_path_table(name, rows, count, compact_arrays) if nested_tables or compact_arrays else None
             if candidate is None and nested is None:
                 continue
             metadata = domain._json({key: cell for key, cell in document.items() if key != name}) if object_root else ""
@@ -767,6 +772,7 @@ def main(argv=None):
     parser.add_argument("--for-model", action="store_true", help="encode a table with explicit IDs and row counts")
     parser.add_argument("--text-refs", action="store_true", help="allow a text dictionary in model tables")
     parser.add_argument("--nested-tables", action="store_true", help="allow model tables with nested paths and arrays")
+    parser.add_argument("--compact-arrays", action="store_true", help="share repeated values inside nested model arrays")
     args = parser.parse_args(argv)
     text = sys.stdin.buffer.read().decode("utf-8") if args.file == "-" else Path(args.file).read_bytes().decode("utf-8")
     try:
@@ -779,7 +785,7 @@ def main(argv=None):
                     raise ValueError("an exact token count requires tiktoken")
                 count = tokenizer.count
             output = dumps(domain._strict_json(text), count=count, for_model=args.for_model,
-                           text_refs=args.text_refs, nested_tables=args.nested_tables)
+                           text_refs=args.text_refs, nested_tables=args.nested_tables, compact_arrays=args.compact_arrays)
         else:
             output = domain._json(loads(text))
     except ValueError as error:

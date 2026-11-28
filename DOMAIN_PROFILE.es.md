@@ -234,6 +234,14 @@ En `campo^["inicio","fin"]`, el valor es inicio, seguido de la celda y el fin.
 Una celda vacía indica un campo ausente. El texto vacío y el valor `null`
 se escriben como valores JSON. `loads` reconstruye los datos completos.
 
+Para listas con valores repetidos dentro de cada registro, usa
+`dumps(objeto, compact_arrays=True)` o `encode --compact-arrays`. Una lista
+de texto puede usar `campo[]^["inicio","fin"]` para compartir el inicio y fin
+de cada elemento. En `campo[a,b]!{...}`, los valores listados en `shared`
+se escriben completos una sola vez por lista. El último arreglo de la celda
+contiene los elementos con campos `a,b` en orden. En `affix`, cada par indica
+el inicio y fin de un campo de esos elementos. `loads` repone todos los valores.
+
 Si haces varias preguntas sobre el mismo documento, coloca el texto de `dumps`
 al inicio de la entrada y añade cada pregunta después. Mantener ese inicio
 idéntico permite que un proveedor compatible lo reutilice desde su caché.

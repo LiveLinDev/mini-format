@@ -259,3 +259,65 @@ def test_nested_model_table_cli_roundtrips_documents_with_literal_url_components
     assert packed.startswith(b"++++{}\nitems[20] ")
     restored = subprocess.run(command + ["decode", "-"], input=packed, check=True, capture_output=True).stdout
     assert json.loads(restored) == doc
+
+
+def test_compact_arrays_recover_shared_values_and_full_strings_without_mutable_aliases():
+    rows = []
+    for i in range(24):
+        row = {"id": i, "images": [f"https://examples.test/store/product-{i}/{n}.webp" for n in range(3)],
+               "reviews": [{"rating": n, "date": f"2026-11-{1 + i:02d}T08:40:30.101Z",
+                            "profile": {"group": i % 3}, "email": f"síntesis-{n}-{i}@examples.test"} for n in range(3)]}
+        if i == 4:
+            row["images"] = None
+            row["reviews"] = []
+        if i == 6:
+            row["images"] = []
+            del row["reviews"]
+        if i == 9:
+            row["reviews"] = None
+            del row["images"]
+        rows.append(row)
+    for source in (rows, {"products": rows, "page": 1}):
+        regular = transport.dumps(source, nested_tables=True)
+        wire = transport.dumps(source, compact_arrays=True)
+        assert wire.startswith("++++") and len(wire) < len(regular)
+        assert "]!" not in regular and "[]^" not in regular
+        assert 'reviews[rating,email]!{"shared":["date","profile"]' in wire
+        assert '"date":[' not in wire and '"2026-11-01T08:40:30.101Z"' in wire
+        assert 'images[]^["https://examples.test/store/product-",".webp"]' in wire
+        result = transport.loads(wire.replace("\n", "\r\n"), domain.infer_contract([source]))
+        assert result == source
+        first = (result["products"] if isinstance(result, dict) else result)[0]["reviews"]
+        assert first[0]["profile"] is not first[1]["profile"]
+
+
+def test_compact_array_decoder_validates_row_widths_and_shared_fields():
+    wire = ('++++\nrecords[2] id\tlinks[]^["start/",".jpg"]\tdata[key]!{"shared":["flag"],"affix":{}}\n'
+            ' 1\t["a","b"]\t[true,[["x"],["y"]]]\n 2\tnull\t[]')
+    assert transport.loads(wire) == [
+        {"id": 1, "links": ["start/a.jpg", "start/b.jpg"], "data": [{"flag": True, "key": "x"}, {"flag": True, "key": "y"}]},
+        {"id": 2, "links": None, "data": []},
+    ]
+    for bad in (wire.replace("links[]^", "links[key]^"), wire.replace('links[]^', 'links^'),
+                wire.replace('["start/",".jpg"]', '[".jpg"]'), wire.replace('["a","b"]', '[1,"b"]'),
+                wire.replace('data[key]!', 'data!'), wire.replace('"flag"]', '"key"]'),
+                wire.replace('"flag"]', '["flag"]]'), wire.replace('"affix":{}', '"affix":{"extra":["a","b"]}'),
+                wire.replace('"affix":{}', '"affix":{"key":["a",false]}'), wire.replace('[["x"],["y"]]', '[["x",7],["y"]]'),
+                wire.replace('[true,[["x"],["y"]]]', '[true,[]]'), wire.replace('[true,[["x"],["y"]]]', 'true')):
+        with pytest.raises(domain.DomainError):
+            transport.loads(bad)
+
+    all_shared = ('++++{}\nitems[2] data[]!{"shared":["flag"],"affix":{}}\n'
+                  ' [false,[[],[]]]\n [true,[[]]]')
+    assert transport.loads(all_shared) == {"items": [{"data": [{"flag": False}, {"flag": False}]}, {"data": [{"flag": True}]}]}
+
+
+def test_compact_arrays_cli_recovers_all_urls_from_compact_cells():
+    source = {"images": [{"id": i, "urls": [f"https://examples.test/store/{i}/gallery/large-{n}.webp" for n in range(4)]}
+                         for i in range(16)]}
+    command = [sys.executable, "-m", "minifmt.transport"]
+    wire = subprocess.run(command + ["encode", "-", "--compact-arrays"], input=domain._json(source).encode(),
+                          check=True, capture_output=True).stdout
+    assert b"urls[]^" in wire
+    decoded = subprocess.run(command + ["decode", "-"], input=wire, check=True, capture_output=True).stdout
+    assert json.loads(decoded) == source

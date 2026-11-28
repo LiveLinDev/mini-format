@@ -77,6 +77,8 @@ def resultados_nube(ctx):
         "mini_text_refs": a(".mini con referencias", ".mini with references"),
         "mini_nested": a(".mini con rutas", ".mini with paths"),
         "mini_affixed": a(".mini con tablas anidadas", ".mini with nested tables"),
+        "mini_arrays": a(".mini con listas compactas", ".mini with compact arrays"),
+        "tokenfold_json": "Tokenfold 0.6.0 (JSON)",
         "tson_zeno": "TSON 1.1.0 (Zeno AI)",
         "bpp_refs": a("BPP 0.4.0 con referencias", "BPP 0.4.0 with references"),
         "bpp_plain": a("BPP 0.4.0 sin referencias", "BPP 0.4.0 without references"),
@@ -405,13 +407,54 @@ def resultados_nube(ctx):
                "In the first run, some responses used the wrong review position. The later runs give the ordinal and the index.")}</p>
         {tabla_telemetria("reading_nested_exploratory", titulo_piloto_anidados, ("mini_nested", *orden_anidados[1:]), lectura=True, cache=True)}
       </details>
-      <p class="val-method">{a("GPT-6 Luna buscó productos, perfiles sintéticos y sismos por ID. Se comprueba el valor exacto de campos anidados y enlaces. El costo incluye entrada, salida y reintentos. En los archivos completos, BPP usó menos tokens en productos y usuarios.",
-                               "GPT-6 Luna looked up products, synthetic profiles, and earthquakes by ID. The test checks exact nested values and URLs. Cost includes input, output, and retries. Across complete files, BPP used fewer tokens on products and users.")}</p>
+      <p class="val-method">{a("GPT-6 Luna buscó productos, perfiles sintéticos y sismos por ID. Se comprueba el valor exacto de campos anidados y enlaces. El costo incluye entrada, salida y reintentos. Frente a estas tablas anidadas, BPP usó menos tokens en los archivos completos de productos y usuarios.",
+                               "GPT-6 Luna looked up products, synthetic profiles, and earthquakes by ID. The test checks exact nested values and URLs. Cost includes input, output, and retries. Compared with these nested tables, BPP used fewer tokens on the complete product and user files.")}</p>
       <p><a href="/source/benchmark/public/native_schema_results.json">{a("Datos por consulta y tamaños completos", "Per-question data and full-document sizes")}</a></p>
+    </details>'''
+    catalogo = nuevo["lossless_product_arrays"]
+    tokens_catalogo = catalogo["counts"]["o200k_base"]
+    ahorro_catalogo = 100 * (1 - tokens_catalogo["mini_arrays"] / tokens_catalogo["json_compact"])
+    ahorro_bpp_catalogo = 100 * (1 - tokens_catalogo["mini_arrays"] / tokens_catalogo["bpp_refs"])
+    ahorro_catalogo_es = f"{ahorro_catalogo:.1f}".replace(".", ",")
+    ahorro_bpp_catalogo_es = f"{ahorro_bpp_catalogo:.1f}".replace(".", ",")
+    prueba_lista = ensayos["reading_array_followup"]["pooled_formats"]
+    mini_lista = prueba_lista["mini_arrays"]
+    costo_lista = costo_telemetria_por_mil(mini_lista, tarifas, con_cache=True)
+    ahorro_bpp_lista = 100 * (1 - costo_lista / costo_telemetria_por_mil(prueba_lista["bpp_plain"], tarifas, con_cache=True))
+    ahorro_bpp_lista_es = f"{abs(ahorro_bpp_lista):.1f}".replace(".", ",")
+    diferencia_lista_es, diferencia_lista_en = ("menos", "less") if ahorro_bpp_lista >= 0 else ("más", "more")
+    titulo_listas = a("Catálogos con reseñas e imágenes", "Catalogs with reviews and images")
+    titulo_catalogo = a("Tokens del catálogo completo", "Full-catalog tokens")
+    titulo_consultas_lista = a("Consultas con seis formatos", "Lookups with six formats")
+    titulo_rep_lista = a("Repetición con ambas variantes de BPP", "Follow-up with both BPP variants")
+    orden_listas = ("mini_arrays", "mini_affixed", "bpp_plain", "bpp_refs", "toon", "json_compact")
+    filas_catalogo = []
+    for formato in (*orden_listas, "tokenfold_json"):
+        celdas = "".join(f"<td>{numero(catalogo['counts'][tokenizador][formato])}</td>"
+                         for tokenizador in ("o200k_base", "cl100k_base"))
+        filas_catalogo.append(f'<tr><th scope="row">{nombres_nuevos[formato]}</th>{celdas}</tr>')
+    prueba_listas = f'''<details class="disclosure val-run" id="lectura-arreglos"><summary>{titulo_listas}</summary>
+      <p>{a(f"Al enviar los {catalogo['records']} productos, .mini usó {ahorro_catalogo_es} % menos tokens que JSON compacto y {ahorro_bpp_catalogo_es} % menos que BPP con referencias. Se contó con o200k_base.",
+             f"For the {catalogo['records']} products, .mini used {ahorro_catalogo:.1f}% fewer tokens than compact JSON and {ahorro_bpp_catalogo:.1f}% fewer than BPP with references. Counts use o200k_base.")}</p>
+      <p>{a(f"En {mini_lista['trials']} consultas, .mini acertó {mini_lista['exact']} y costó {ahorro_bpp_lista_es} % {diferencia_lista_es} por acierto que BPP sin referencias con la caché observada.",
+             f"Across {mini_lista['trials']} questions, .mini got {mini_lista['exact']} right and cost {abs(ahorro_bpp_lista):.1f}% {diferencia_lista_en} per correct answer than BPP without references with the observed cache.")}</p>
+      <details class="disclosure val-run"><summary>{titulo_consultas_lista}</summary>
+        {tabla_telemetria("reading_array_confirmation", titulo_consultas_lista, orden_listas, lectura=True, cache=True)}
+      </details>
+      <details class="disclosure val-run"><summary>{titulo_rep_lista}</summary>
+        {tabla_telemetria("reading_array_followup", titulo_rep_lista, orden_listas[:4], lectura=True, cache=True)}
+      </details>
+      <details class="disclosure val-run"><summary>{titulo_catalogo}</summary>
+        {tabla((a("Formato", "Format"), "o200k_base", "cl100k_base"), filas_catalogo, titulo_catalogo)}
+      </details>
+      <p class="val-method">{a("GPT-6 Luna buscó productos por ID y copió fechas, enlaces y correos sintéticos. El costo incluye entrada, salida y reintentos. En un ensayo previo se perdieron milisegundos al recomponer fechas. La versión publicada conserva la fecha completa una sola vez en la lista de reseñas de cada producto.",
+                               "GPT-6 Luna looked up products by ID and copied dates, URLs, and synthetic email addresses. Cost includes input, output, and retries. In an earlier run, some reconstructed dates lost the milliseconds. The published version keeps the full date once for each product's reviews.")}</p>
+      <p><a href="/source/benchmark/public/native_schema_results.json">{a("Datos y recuentos", "Data and token counts")}</a></p>
     </details>'''
     transport = f'''<details class="disclosure val-group" id="compresion-entrada">
     <summary>{a("Tamaño de los datos en tokens", "Data size in tokens")}</summary>
     <div class="val-body prose">
+    {prueba_listas}
     {prueba_anidados}
     {prueba_refs}
     {prueba_competidores}

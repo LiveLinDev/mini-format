@@ -228,6 +228,14 @@ read the value as the start, followed by the cell and the end. An empty cell
 means the field is absent. Empty text and `null` are written as JSON values.
 `loads` restores the full data.
 
+For lists with repeated values inside each record, use
+`dumps(value, compact_arrays=True)` or `encode --compact-arrays`. A text array
+can use `field[]^["start","end"]` to share the start and end of each item.
+In `field[a,b]!{...}`, the values listed in `shared` are written in full once
+per array. The final array in each cell holds the items with fields `a,b` in
+order. Each pair in `affix` gives the start and end of a field in those items.
+`loads` restores all the values.
+
 For repeated questions about one document, place the `dumps` text at the start
 of the input and append each question. An identical prefix lets providers
 that support prompt caching reuse it.

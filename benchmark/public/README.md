@@ -112,3 +112,7 @@ the number of exact answers. [Commands in the Spanish guide](README.es.md#genera
 earthquake observations with BPP, Zeno AI TSON, LDF, TOON, and compact JSON.
 It also measures complete documents with `o200k_base`.
 [Commands for nested reading](README.es.md#lectura-de-datos-anidados).
+
+`run_compact_arrays.py` looks up full review dates, email addresses, and image
+URLs in the synthetic product catalog. It also measures the complete catalog
+with two tokenizers. [Commands for product arrays](README.es.md#catálogos-con-reseñas-e-imágenes).

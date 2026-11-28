@@ -172,6 +172,27 @@ entrada, salida y reintentos. La prueba sin modelo cuenta los documentos
 completos con `o200k_base`. TSON corresponde al SDK de Zeno AI.
 [Conjuntos y fuentes](sources.json), [SDK de TSON](https://github.com/zenoaihq/tson).
 
+### Catálogos con reseñas e imágenes
+
+Las consultas por ID piden copiar fechas, enlaces y correos sintéticos completos
+con el mismo esquema de respuesta en cada formato. BPP se prueba con y sin
+referencias. Antes de enviarlo al modelo, cada formato debe restituir todo el
+documento. El conteo por separado usa el catálogo completo de 194 productos y
+los tokenizadores `o200k_base` y `cl100k_base`. [Fuente del catálogo](sources.json).
+
+```sh
+python -m pip install bpp-format==0.4.0
+npm install --prefix output/toon-44 --ignore-scripts @toon-format/toon@4.4.0
+python benchmark/public/run_compact_arrays.py --out output/lectura-arreglos --toon-module output/toon-44/node_modules/@toon-format/toon/dist/index.mjs
+python benchmark/public/run_compact_arrays.py --out output/lectura-arreglos-repeticion --cohort repeticion --arms mini_arrays mini_affixed bpp_plain bpp_refs
+python benchmark/public/run_compact_arrays.py --out output/conteo-arreglos --full-catalog --toon-module output/toon-44/node_modules/@toon-format/toon/dist/index.mjs
+```
+
+Para incluir Tokenfold en el conteo, instala `tokenfold==0.6.0` con Python 3.12
+o posterior y añade `--tokenfold`. Su modo JSON reconstruyó el catálogo y el
+modo TOON rechazó su propia salida al verificarla. El codificador ONTO 0.1.0
+del commit `ea16880` rechazó las listas de objetos. [Tokenfold](https://pypi.org/project/tokenfold/0.6.0/), [ONTO](https://github.com/harsh-aranga/onto/tree/ea168805cb9950378a1040ca6ee73daf53243bd3).
+
 ## Muestras nuevas
 
 `sample_coverage` prueba dos divisiones intercaladas y reproducibles: primero se

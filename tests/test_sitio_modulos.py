@@ -127,6 +127,7 @@ def test_validacion_publica_costos_de_nube_y_respeta_cero_aciertos():
     assert 'id="lectura-textos-repetidos"' in entrada and "BPP 0.4.0 sin referencias" in entrada
     assert 'id="lectura-ldf-tron"' in entrada and "LDF 0.6.0" in entrada and "TRON 0.1.3" in entrada
     assert 'id="lectura-anidada"' in entrada and "TSON 1.1.0 (Zeno AI)" in entrada
+    assert 'id="lectura-arreglos"' in entrada and "Tokenfold 0.6.0 (JSON)" in entrada
     assert "Tokenfold 0.6.0" in entrada and "BPP 0.4.0" in entrada
     assert 'id="transporte-adaptativo"' in entrada and "TERSE 0.1" in entrada
     assert "/source/benchmark/public/transport_results.json" in entrada
