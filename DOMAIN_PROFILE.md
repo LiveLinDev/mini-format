@@ -168,6 +168,8 @@ with one string per row. For example, `"ph Review invoice"` represents the
 payment category, high priority, and the title Review invoice. The workflow
 restores the full values, validates the result, and incorporates any
 `known_rows`. Use `fieldCodes` in the generated `workflow.mjs`.
+If a model adds redundant closing characters after a complete array, the workflow
+can recover and validate the rows without another model call.
 
 ### Positional rows with a provider schema
 

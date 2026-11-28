@@ -169,6 +169,8 @@ array JSON compacto con una cadena por fila. Por ejemplo, `"pa Revisar factura"`
 representa la categoría pago, la prioridad alta y el título Revisar factura.
 El flujo recupera los valores completos, valida el resultado y, si se indicaron,
 repone los campos de `known_rows`. En el `workflow.mjs` generado usa `fieldCodes`.
+Si el modelo agrega signos de cierre después de un array completo, el flujo
+puede recuperar y validar las filas sin hacer otra llamada.
 
 ### Filas posicionales con esquema del proveedor
 

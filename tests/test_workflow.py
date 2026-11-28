@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from minifmt.domain import DomainError, build_bundle, decode, decode_rows, encode
+from minifmt.domain import DomainError, build_bundle, decode, decode_rows, encode, make_rows_prompt
 from minifmt.integration import prepare
 from minifmt.workflow import Workflow, WorkflowError
 from test_onboarding import _wizard
@@ -304,19 +304,22 @@ def test_coded_rows_expand_categories_and_preserve_the_text(tmp_path):
     assert 'categoria alta baja\npago pa pb\n"sin cuenta" sa sb' in prompts[0]
     assert "two-character code" in prompts[1]
     assert decode(flow.last_run["mini"], contract) == rows
-    with pytest.raises(WorkflowError):
-        flow.run(lambda _: reply.replace('"sb "', '"sb"'), "Copia.", max_repairs=0, **options)
+    with pytest.raises(DomainError, match="two-character code"):
+        decode_rows(reply.replace('"sb "', '"sb"'), contract, **options)
+    with pytest.raises(DomainError, match="two-character code"):
+        decode_rows(invalid, contract, **options)
     for suffix in ("]", "}", '"', '"]', '"}', "]}"):
-        assert flow.run(lambda _: reply + suffix, "Copia.", max_repairs=0, **options) == rows
+        assert decode_rows(reply + suffix, contract, **options) == rows
     for malformed in ('["pa texto"', '"pa texto"', "[null]", reply + '["pa extra"]', reply + '""'):
-        with pytest.raises(WorkflowError):
-            flow.run(lambda _: malformed, "Copia.", max_repairs=0, **options)
+        with pytest.raises(DomainError):
+            decode_rows(malformed, contract, **options)
     for bad_codes in ({}, {"titulo": {"a": "x"}, "categoria": codes["categoria"]},
                       {**codes, "prioridad": {"AA": "alta"}}, {**codes, "prioridad": {"a": 42}},
                       {**codes, "prioridad": {"a": "alta", "b": "alta"}}):
-        with pytest.raises(ValueError, match="D_COMPACT_SCHEMA"):
-            flow.rows_prompt("Copia.", **{**options, "field_codes": bad_codes})
-    assert "Look up the code" in Workflow(bundle, lang="en").rows_prompt("Copy.", **options)
+        with pytest.raises(DomainError, match="D_COMPACT_SCHEMA"):
+            make_rows_prompt(contract, **{**options, "field_codes": bad_codes})
+    assert "Look up the code" in make_rows_prompt(contract, lang="en", **options)
+    assert "El código sale de cruzar" in make_rows_prompt(contract, lang="es", **options)
 
     script = tmp_path / "codes.mjs"
     script.write_text(f'''import {{ Workflow }} from {json.dumps((bundle / 'workflow.mjs').as_uri())};
