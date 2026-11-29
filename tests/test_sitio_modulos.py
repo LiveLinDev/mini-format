@@ -117,10 +117,11 @@ def test_validacion_publica_costos_de_nube_y_respeta_cero_aciertos():
     assert modulo.costo_por_mil(lotes["mini"], precios) == pytest.approx(0.09725)
     assert modulo.costo_por_mil(lotes["ison"], precios, con_cache=True) == pytest.approx(0.385812)
     assert modulo.costo_por_mil(lotes["csv_typed"], precios) is None
-    nube, entrada = modulo.resultados_nube(ctx)
+    esquema, nube, entrada = modulo.resultados_nube(ctx)
     assert "14 de 14 lotes exactos" in nube and "TOON 4.4 acertó 10 de 14" in nube
     assert "Sin exactas" in nube and "/source/benchmark/public/cloud_results.json" in nube
-    assert 'id="esquema-nativo"' in nube and "JSON nativo sin repetir IDs" in nube
+    assert 'id="esquema-nativo"' in esquema and "JSON nativo sin repetir IDs" in esquema
+    assert "5,1" in esquema and "39,4" in esquema
     assert 'id="reuso-esquema"' in nube and ".mini con esquema reutilizado" in nube
     assert 'id="lectura-en-nube"' in entrada and "Tokens del prompt inicial" in entrada
     assert 'id="lectura-varias-tablas"' in entrada and ".mini con varias tablas" in entrada

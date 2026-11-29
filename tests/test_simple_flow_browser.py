@@ -116,11 +116,24 @@ def test_benchmarks_show_one_comparison_and_open_the_linked_measurements(page, b
     pw.expect(page.locator(".cost-figure")).to_contain_text("Tokens para los mismos 3.630 registros")
     pw.expect(page.locator(".cost-bars li")).to_have_count(3)
     page.locator(".proof-actions > a").click()
-    pw.expect(page.locator("#esquema-nativo table").first).to_be_visible()
-    pw.expect(page.locator("#esquema-nativo table").first.locator("thead th")).to_have_count(4)
-    assert page.locator(".val-group[open]").count() == 1
+    nativo = page.locator("#esquema-nativo")
+    pw.expect(nativo.locator(".val-native-value")).to_have_text("5,1 %", use_inner_text=True)
+    pw.expect(nativo.locator("table")).to_be_hidden()
+    assert nativo.locator("details").count() == 1
+    assert page.locator("#otras-pruebas").get_attribute("open") is None
+    assert page.locator(".val-group[open]").count() == 0
+    nativo.locator("#nativo-costo").press("ArrowRight")
+    pw.expect(nativo.locator("#nativo-salida")).to_be_checked()
+    pw.expect(nativo.locator(".val-native-value")).to_have_text("39,4 %", use_inner_text=True)
+    pw.expect(nativo.locator(".cost-label strong").first).to_have_text("2.834", use_inner_text=True)
+    nativo.locator("summary").press("Enter")
+    pw.expect(nativo.locator("table")).to_be_visible()
+    pw.expect(nativo.locator("thead th")).to_have_count(4)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.goto(base_url + "/validacion/")
     assert page.locator(".val-group[open]").count() == 0
+    page.locator("#otras-pruebas > summary").click()
+    page.locator("#compresion-entrada > summary").click()
     page.locator('a[href="#transporte-adaptativo"]').click()
     pw.expect(page.locator("#transporte-adaptativo table")).to_be_visible()
     assert page.locator(".val-group[open]").count() == 1

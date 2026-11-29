@@ -16,6 +16,51 @@ import html
 from benchmarks import costo_por_mil, costo_telemetria_por_mil, resumen_costo, resumen_transporte
 
 
+def resumen_esquema(a, numero, formatos, tarifas):
+    mini, control = (formatos[clave] for clave in ("mini_columnar", "json_schema"))
+    costos = [costo_telemetria_por_mil(r, tarifas) for r in (mini, control)]
+    salidas = [r["output_tokens"] for r in (mini, control)]
+    costo_max, salida_max = max(costos), max(salidas)
+    diferencia_costo = 100 * (1 - costos[0] / costos[1])
+    diferencia_salida = 100 * (1 - salidas[0] / salidas[1])
+    costo_texto = (a("menos costo por respuesta correcta", "lower cost per correct response") if diferencia_costo >= 0
+                   else a("más costo por respuesta correcta", "higher cost per correct response"))
+    salida_texto = (a("menos tokens de salida", "fewer output tokens") if diferencia_salida >= 0
+                    else a("más tokens de salida", "more output tokens"))
+    aciertos_mini, aciertos_json = (f"{r['exact']}/{r['trials']}" for r in (mini, control))
+    aciertos = (a(f"{aciertos_mini} tareas correctas en ambos", f"{aciertos_mini} tasks correct for both")
+                if aciertos_mini == aciertos_json else f".mini {aciertos_mini} · JSON {aciertos_json}")
+    nombres = (a(".mini por columnas", ".mini columnar"), a("JSON nativo por registro", "Native JSON by record"))
+    barras = "".join(f'''<li>
+      <div class="cost-label"><span>{nombre}</span><strong>
+        <span class="val-native-cost">{numero(costo, 3)}</span><span class="val-native-output">{numero(salida)}</span>
+      </strong></div>
+      <div class="cost-track" aria-hidden="true"><span style="--cost-width:{costo / costo_max:.2%};--output-width:{salida / salida_max:.2%}"></span></div>
+    </li>''' for nombre, costo, salida in zip(nombres, costos, salidas))
+    return f'''<fieldset class="val-native-compare">
+      <legend class="sr">{a("Medida de la comparación", "Comparison metric")}</legend>
+      <input class="sr" type="radio" name="medida-nativa" id="nativo-costo" checked>
+      <input class="sr" type="radio" name="medida-nativa" id="nativo-salida">
+      <div class="val-native-intro">
+        <h2 id="esquema-nativo-titulo">{a("Generar tickets con IA", "Generate tickets with AI")}</h2>
+        <p class="val-native-value"><span class="val-native-cost">{numero(abs(diferencia_costo), 1)}&nbsp;%</span><span class="val-native-output">{numero(abs(diferencia_salida), 1)}&nbsp;%</span></p>
+        <p class="val-native-benefit"><span class="val-native-cost">{costo_texto}</span><span class="val-native-output">{salida_texto}</span></p>
+        <p class="val-native-context">{a(".mini frente a JSON con esquema nativo", ".mini vs. JSON with a native schema")}</p>
+      </div>
+      <div class="val-native-chart">
+        <div class="val-native-switch">
+          <label for="nativo-costo">{a("Costo", "Cost")}</label>
+          <label for="nativo-salida">{a("Tokens de salida", "Output tokens")}</label>
+        </div>
+        <figure class="cost-figure">
+          <figcaption><span class="val-native-cost">{a("USD por 1.000 aciertos · sin caché", "USD per 1,000 correct responses · uncached")}</span><span class="val-native-output">{a("Tokens de salida en las mismas tareas", "Output tokens on the same tasks")}</span></figcaption>
+          <ul class="cost-bars">{barras}</ul>
+        </figure>
+      </div>
+      <p class="val-native-scope"><span>{aciertos}</span><span>GPT-6 Luna</span></p>
+    </fieldset>'''
+
+
 def resultados_nube(ctx):
     a = ctx.ambos
     datos = ctx.leer_json("benchmark/public/cloud_results.json")
@@ -124,20 +169,12 @@ def resultados_nube(ctx):
                          + "".join(f"<td>{celda}</td>" for celda in celdas) + "</tr>")
         return tabla(encabezados, filas, titulo)
 
-    confirmacion = ensayos["columnar_confirmation"]["formats"]
-    costo_col = costo_telemetria_por_mil(confirmacion["mini_columnar"], tarifas)
-    costo_json = costo_telemetria_por_mil(confirmacion["json_schema"], tarifas)
-    diferencia_col = 100 * (1 - costo_col / costo_json)
-    diferencia_es = f"{diferencia_col:.1f}".replace(".", ",")
-    ahorro_salida = 100 * (1 - confirmacion["mini_columnar"]["output_tokens"] / confirmacion["json_schema"]["output_tokens"])
-    salida_es = f"{ahorro_salida:.1f}".replace(".", ",")
-    lotes_nativos = ensayos["columnar_confirmation"]["by_size"]["batch"]
+    confirmacion = ensayos["columnar_confirmation"]
+    lotes_nativos = confirmacion["by_size"]["batch"]
     ahorro_lotes = 100 * (1 - costo_telemetria_por_mil(lotes_nativos["mini_columnar"], tarifas)
                          / costo_telemetria_por_mil(lotes_nativos["json_schema"], tarifas))
     ahorro_lotes_es = f"{ahorro_lotes:.1f}".replace(".", ",")
-    exactas_col = confirmacion["mini_columnar"]["exact"]
-    total_col = confirmacion["mini_columnar"]["trials"]
-    titulo_nativo = a("JSON con esquema nativo · generación en la nube", "Native JSON Schema · cloud generation")
+    titulo_nativo = a("Generación de tickets con GPT-6 Luna", "Ticket generation with GPT-6 Luna")
     titulo_base = a("Primera prueba con filas .mini", "Initial run with .mini rows")
     titulo_tokens = a("Tokens reportados y caché", "Reported tokens and cache")
     orden_nativo = ("mini_columnar", "json_schema", "json_schema_projected", "mini")
@@ -173,23 +210,20 @@ def resultados_nube(ctx):
       <p class="val-method">{a("En el ensayo, JSON reutilizó más tokens de entrada y costó menos con la caché observada. Cada formato procesó los mismos tickets, de 1 a 32 por tarea.",
                                "In this run, JSON reused more input tokens and cost less with the observed cache. Each format processed the same tickets, 1–32 per task.")}</p>
     </details>'''
-    nativo = f'''<details class="disclosure val-run" id="esquema-nativo">
-      <summary>{titulo_nativo}</summary>
-      <p>{a(f".mini por columnas acertó {exactas_col} de {total_col} tareas. Frente a JSON nativo por registro usó {salida_es} % menos tokens de salida y costó {diferencia_es} % menos por acierto.",
-             f".mini columnar got {exactas_col} of {total_col} tasks right. Compared with native JSON by record it used {ahorro_salida:.1f}% fewer output tokens and cost {diferencia_col:.1f}% less per correct answer.")}</p>
-      {tabla_telemetria("columnar_confirmation", titulo_nativo, orden_nativo)}
-      <p>{a(f"El costo fue similar con una fila. En lotes de 8 a 32, .mini por columnas costó {ahorro_lotes_es} % menos que JSON nativo por registro.",
-             f"A single row cost about the same. In batches of 8–32 rows, .mini columnar cost {ahorro_lotes:.1f}% less than native JSON by record.")}</p>
-      <p class="val-method">{a("Mismo GPT-6 Luna en la nube, de 1 a 32 tickets por tarea y hasta dos intentos. La tabla usa la tarifa de API sin descuento de caché y cuenta todos los tokens reportados, incluido el contexto de Codex.",
-                               "Same cloud GPT-6 Luna, 1–32 tickets per task, and up to two attempts. The table uses API rates without a cache discount and includes all reported tokens, including Codex context.")}</p>
-      {filas_reuso}
-      {filas_nativas}
-      <details class="disclosure val-run"><summary>{titulo_tokens}</summary>
-        {tabla_telemetria("columnar_confirmation", titulo_tokens, orden_nativo, detalle=True)}</details>
-      <details class="disclosure val-run"><summary>{titulo_base}</summary>
-        {tabla_telemetria("compact_baseline", titulo_base, ("mini", "json_schema", "json_schema_projected"))}</details>
-      <p><a href="/source/benchmark/public/native_schema_results.json">{a("Datos por tarea, incluidos fallos", "Per-task data, including failures")}</a></p>
-    </details>'''
+    nativo = f'''<section class="val-native" id="esquema-nativo" aria-labelledby="esquema-nativo-titulo">
+      {resumen_esquema(a, numero, confirmacion["formats"], tarifas)}
+      <details class="disclosure val-native-data" id="datos-esquema-nativo">
+        <summary>{a("Ver datos y método", "See data and method")}</summary>
+        <div class="val-body prose">
+          <p>{a(f"Con un ticket, el costo fue similar. En lotes de 8 a 32, .mini por columnas costó {ahorro_lotes_es} % menos que JSON nativo por registro.",
+                 f"A single ticket cost about the same. For batches of 8–32, .mini columnar cost {ahorro_lotes:.1f}% less than native JSON by record.")}</p>
+          {tabla_telemetria("columnar_confirmation", titulo_nativo, orden_nativo)}
+          <p class="val-method">{a("Mismo modelo en la nube y hasta dos intentos. El costo se estima con la tarifa de API sin caché y suma la entrada y la salida de cada intento, incluido el contexto de Codex.",
+                                   "Same cloud model and up to two attempts. The estimate uses uncached API rates and counts input and output for every attempt, including Codex context.")}</p>
+          <p><a href="/source/benchmark/public/native_schema_results.json">{a("Datos por tarea, incluidos fallos", "Per-task data, including failures")}</a></p>
+        </div>
+      </details>
+    </section>'''
 
     lotes_medidos = [grupos[clave]["formats"] for clave in ("small_batch", "large_batch")]
     tokens_mini = sum(f["mini"]["instruction_tokens"] for f in lotes_medidos)
@@ -234,9 +268,14 @@ def resultados_nube(ctx):
     )} <a href="/source/benchmark/public/coded_rows_results.json">{a("Datos por intento", "Data for each attempt")}</a></p>
     </details>'''
     cloud = f'''<details class="disclosure val-group" id="generacion-nube">
-    <summary>{a("Generación, precisión y reintentos", "Generation, accuracy and retries")}</summary>
+    <summary>{a("Generación con IA", "AI generation")}</summary>
     <div class="val-body prose">
-    {nativo}
+    {filas_reuso}
+    {filas_nativas}
+    <details class="disclosure val-run"><summary>{titulo_tokens}</summary>
+      {tabla_telemetria("columnar_confirmation", titulo_tokens, orden_nativo, detalle=True)}</details>
+    <details class="disclosure val-run"><summary>{titulo_base}</summary>
+      {tabla_telemetria("compact_baseline", titulo_base, ("mini", "json_schema", "json_schema_projected"))}</details>
     <p>{a(
         f"Con GPT-6 Luna, .mini generó {exactas} de {lotes} lotes exactos de 2 a 24 filas al primer intento. TOON 4.4 acertó {exactas_toon} de {lotes}. La instrucción de .mini usó {ahorro} % menos tokens que el flujo anterior.",
         f"With GPT-6 Luna, .mini generated {exactas} of {lotes} exact batches of 2 to 24 rows on the first attempt. TOON 4.4 got {exactas_toon} of {lotes} right. The .mini instructions used {ahorro}% fewer tokens than the previous workflow."
@@ -294,7 +333,8 @@ def resultados_nube(ctx):
         celdas = "".join(f'<td>{numero(conteos[clave])}</td>' for clave in perfiles)
         filas_corpus.append(f'<tr><th scope="row">{titulos[conjunto]}</th>{celdas}</tr>')
     comparacion = a("1.902 registros contando contratos", "1,902 records including contracts")
-    adaptativo = ctx.leer_json("benchmark/public/transport_results.json")["datasets"]
+    datos_transporte = ctx.leer_json("benchmark/public/transport_results.json")
+    adaptativo = datos_transporte["datasets"]
     formatos_adaptativos = ("mini_previous", "mini", "csv", "toon_4_4", "terse_py", "gcf_python_2_8", "json_compact")
     titulos_adaptativos = {**titulos, "quotes": a("Citas", "Quotes"), "todos": a("Tareas", "Todos"),
                           "support": a("Tickets de soporte", "Support tickets")}
@@ -489,6 +529,10 @@ def resultados_nube(ctx):
     transport = f'''<details class="disclosure val-group" id="compresion-entrada">
     <summary>{a("Tamaño de los datos en tokens", "Data size in tokens")}</summary>
     <div class="val-body prose">
+    <div class="val-overview">
+      {resumen_transporte(datos_transporte, a)}
+      <a class="text-link" href="#transporte-adaptativo">{a("Ver el detalle de esta prueba", "See the details of this test")}</a>
+    </div>
     {prueba_listas}
     {prueba_anidados}
     {prueba_refs}
@@ -516,7 +560,7 @@ def resultados_nube(ctx):
     </details>
     </div>
   </details>'''
-    return cloud, transport
+    return nativo, cloud, transport
 
 
 def construir(ctx) -> None:
@@ -587,20 +631,18 @@ def construir(ctx) -> None:
             f'<td>{b_tot:,}</td><td>{save:+.1f}%</td><td>{a("100% Exacto", "100% Exact")}</td></tr>'
         )
 
-    cloud, transport = resultados_nube(ctx)
-    prueba = resumen_transporte(ctx.leer_json("benchmark/public/transport_results.json"), a)
+    nativo, cloud, transport = resultados_nube(ctx)
     cuerpo = f'''<div class="wrap val-wrap">
   <header class="val-heading">
     <h1>{a("Resultados de .mini", ".mini benchmark results")}</h1>
-    <p class="lead">{a("Costo por acierto, precisión y tokens. Abre una prueba para ver cómo se midió.",
-                       "Cost per correct response, accuracy, and tokens. Open a test to see how it was measured.")}</p>
   </header>
-  <section class="val-overview">
-    {prueba}
-    <a class="text-link" href="#transporte-adaptativo">{a("Ver el detalle de esta prueba", "See the details of this test")}</a>
-  </section>
+  {nativo}
 
-  <div class="val-groups">
+  <details class="disclosure val-explore" id="otras-pruebas">
+    <summary>{a("Explorar otras pruebas", "Explore other benchmarks")}</summary>
+    <div class="val-groups">
+    {cloud}
+    {transport}
     <details class="disclosure val-group" id="criterios">
       <summary>{a("Cómo se midió", "How we measured it")}</summary>
       <div class="val-body prose">
@@ -616,8 +658,6 @@ def construir(ctx) -> None:
            <a href="/source/benchmark/public/">{a("Datos y scripts reproducibles", "Reproducible data and scripts")}</a></p>
       </div>
     </details>
-    {cloud}
-    {transport}
   <details class="disclosure val-group" id="serializacion-publica">
     <summary>{a("Comparación de 16 formatos", "Comparison of 16 formats")}</summary>
     <div class="val-body prose">
@@ -699,12 +739,12 @@ def construir(ctx) -> None:
       </ul>
     </div>
   </details>
-  </div>
-
-  <p class="wip-links">
-    <a class="btn btn-ghost" href="/economia/">{a("Calculadora de costos LLM", "LLM Cost Simulator")}</a>
-    <a class="btn btn-ghost" href="/source/benchmark/public/competitors_results.json">{a("Resultados completos (JSON)", "Full benchmark results (JSON)")}</a>
-  </p>
+    </div>
+    <p class="wip-links">
+      <a class="btn btn-ghost" href="/economia/">{a("Calculadora de costos LLM", "LLM Cost Simulator")}</a>
+      <a class="btn btn-ghost" href="/source/benchmark/public/competitors_results.json">{a("Resultados completos (JSON)", "Full benchmark results (JSON)")}</a>
+    </p>
+  </details>
 </div>'''
     html_out = ctx.pagina("validacion", "Resultados de .mini", ".mini benchmark results", cuerpo)
     html_out = ctx.recursos(html_out, css=("/validacion.css",))

@@ -3,9 +3,109 @@
   padding-block:clamp(2.6rem, 5vw, 4rem) clamp(3.5rem, 7vw, 6rem);
 }
 .val-heading h1{ font-size:clamp(2.55rem, 5vw, 4rem) }
-.val-heading .lead{ margin-top:1rem; max-width:62ch }
+.val-native{
+  margin-top:clamp(1.35rem, 4vw, 2.35rem);
+  border:1px solid rgb(var(--line));
+  border-radius:var(--r-panel);
+  background:rgb(var(--raised));
+}
+.val-native-compare{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items:center;
+  gap:1.45rem clamp(1.5rem, 5vw, 4rem);
+  min-inline-size:0;
+  margin:0;
+  padding:clamp(1.1rem, 4.2vw, 2.75rem);
+  border:0;
+  border-radius:var(--r-panel) var(--r-panel) 0 0;
+  background:linear-gradient(135deg, rgb(var(--accent-soft) / .6), transparent 56%);
+}
+.val-native-intro h2{ font-size:clamp(1.4rem, 2.5vw, 2rem); line-height:1.17 }
+.val-native-value{
+  margin-block:.75rem .25rem;
+  color:rgb(var(--accent-strong));
+  font:var(--w-display) clamp(3.5rem, 7.6vw, 6rem)/.96 var(--f-display);
+  letter-spacing:-.07em;
+  font-variant-numeric:tabular-nums;
+}
+.val-native-benefit{ font-weight:700; font-size:clamp(1rem, 1.7vw, 1.25rem); line-height:1.35 }
+.val-native-context{ margin-top:.35rem; color:rgb(var(--fg-muted)); font-size:.9rem }
+.val-native-chart{ min-width:0; display:grid; gap:.8rem }
+.val-native-switch{
+  justify-self:start;
+  display:flex;
+  padding:.2rem;
+  gap:.2rem;
+  border:1px solid rgb(var(--line));
+  border-radius:var(--r-lg);
+  background:rgb(var(--subtle));
+}
+.val-native-switch label{
+  display:grid;
+  place-items:center;
+  min-height:2.75rem;
+  padding:.25rem .85rem;
+  border-radius:var(--r);
+  cursor:pointer;
+  color:rgb(var(--fg-muted));
+  font-size:.85rem;
+  font-weight:650;
+}
+.val-native-switch label:hover{ color:rgb(var(--fg)) }
+#nativo-costo:checked ~ .val-native-chart [for="nativo-costo"],
+#nativo-salida:checked ~ .val-native-chart [for="nativo-salida"]{
+  color:rgb(var(--accent-strong));
+  background:rgb(var(--raised));
+  box-shadow:0 1px 3px rgb(var(--fg) / .13);
+}
+#nativo-costo:focus-visible ~ .val-native-chart [for="nativo-costo"],
+#nativo-salida:focus-visible ~ .val-native-chart [for="nativo-salida"]{ box-shadow:var(--ring) }
+.val-native-output,
+#nativo-salida:checked ~ * .val-native-cost{ display:none }
+#nativo-salida:checked ~ * .val-native-output{ display:inline }
+.val-native-chart .cost-track span{ width:var(--cost-width) }
+#nativo-salida:checked ~ .val-native-chart .cost-track span{ width:var(--output-width) }
+.val-native-scope{
+  grid-column:1 / -1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.25rem 1rem;
+  color:rgb(var(--fg-muted));
+  font-size:.84rem;
+}
+.val-native-scope > span:first-child{ color:rgb(var(--fg)); font-weight:650 }
+.val-native-data{
+  border:0;
+  border-top:1px solid rgb(var(--line));
+  border-radius:0 0 var(--r-panel) var(--r-panel);
+}
+.val-native-data > summary{
+  padding-inline:clamp(1.1rem, 4.2vw, 2.75rem);
+  color:rgb(var(--accent-strong));
+  font-size:.92rem;
+}
+.val-native-data > .val-body{ padding:0 clamp(1.1rem, 4.2vw, 2.75rem) 1.35rem }
+.val-native-data .val-method{ margin-top:.75rem }
+@media (prefers-reduced-motion:no-preference){
+  .val-native-chart .cost-track span{ transition:width 280ms var(--ease) }
+  .val-native-data > summary::after{ transition:transform var(--d-fast) var(--ease) }
+}
+@media (max-width:720px){
+  .val-native-compare{ grid-template-columns:minmax(0, 1fr) }
+}
+.val-explore{
+  margin-top:clamp(1.4rem, 3.5vw, 2.45rem);
+  border:0;
+  border-block:1px solid rgb(var(--line));
+  border-radius:0;
+  background:transparent;
+}
+.val-explore > summary{ padding-inline:.2rem }
 .val-overview{
-  margin-block:clamp(1.6rem,4vw,2.8rem);
+  margin-block:.6rem 1.4rem;
   padding:clamp(1.1rem, 4vw, 2.5rem);
   border:1px solid rgb(var(--line));
   border-radius:var(--r-xl);
@@ -13,10 +113,11 @@
 }
 .val-overview > a{ margin-top:1.25rem }
 .val-cloud-overview{ padding:1rem }
-.val-groups{ display:grid; gap:.65rem }
+.val-groups{ display:grid; border-top:1px solid rgb(var(--line)) }
+.val-group{ border:0; border-bottom:1px solid rgb(var(--line)); border-radius:0; background:transparent }
 .val-group > summary{
-  padding:clamp(.9rem, 2.3vw, 1.2rem) clamp(.95rem, 3vw, 1.5rem);
-  font-size:clamp(1rem, 1.8vw, 1.16rem);
+  padding:.75rem .2rem;
+  font-size:1rem;
 }
 .val-group[open] > summary{ color:rgb(var(--accent-strong)) }
 .val-body{ padding:0 clamp(.9rem, 3vw, 1.5rem) 1.2rem; min-width:0 }
