@@ -1,0 +1,53 @@
+WEBVTT
+
+1
+00:00:00.630 --> 00:00:06.724
+Prueba .mini en Windows con los veinte tickets de muestra que
+vienen en el paquete.
+
+2
+00:00:08.830 --> 00:00:12.428
+En la portada, haz clic en Instalar.
+
+3
+00:00:12.818 --> 00:00:18.456
+Luego pulsa Descargar .mini. Guarda el archivo ZIP.
+
+4
+00:00:20.830 --> 00:00:27.284
+Extrae el ZIP y abre PowerShell en la carpeta que contiene el
+archivo de instalación.
+
+5
+00:00:27.674 --> 00:00:34.656
+Ejecuta el comando de la pantalla para comprobar que tienes
+Python 3.9 o posterior.
+
+6
+00:00:36.430 --> 00:00:40.172
+Crea un entorno separado para esta prueba.
+
+7
+00:00:40.562 --> 00:00:48.288
+Copia el comando de instalación que está debajo del video. Usa
+el instalador que viene en el ZIP.
+
+8
+00:00:52.230 --> 00:01:02.860
+Ejecuta el ejemplo de soporte con el tercer comando. Esta
+prueba usa respuestas incluidas, así que no necesitas una
+clave de IA.
+
+9
+00:01:03.250 --> 00:01:07.928
+Cuando veas OK y veinte tickets, la prueba terminó.
+
+10
+00:01:09.730 --> 00:01:18.248
+Abre el archivo result.json, en la carpeta output, soporte.
+Aquí está el primer ticket.
+
+11
+00:01:18.638 --> 00:01:24.108
+Para probar con tus datos, puedes abrir el asistente con mini
+setup.

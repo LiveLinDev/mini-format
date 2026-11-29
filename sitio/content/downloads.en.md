@@ -2,7 +2,27 @@
 
 The toolkit includes everything needed to build your own format from a data file or by defining fields in the interactive guide. MIT licensed; no account or private repository access required.
 
-Recommended download: [complete .zip package](/downloads/mini-format-1.3.4.zip). Includes the installer, a 20-ticket example with history and a local form. Then run `mini setup`.
+[Download the complete package (.zip)](/downloads/mini-format-1.3.4.zip). It includes the installer and a test with 20 sample tickets.
+
+## First run
+
+<video class="guide-video" controls playsinline preload="none" width="1920" height="1080" poster="/assets/primera-prueba.webp" aria-label="First run of .mini on Windows">
+  <source src="/assets/primera-prueba.mp4" type="video/mp4">
+  <track kind="subtitles" label="English" srclang="en" src="/assets/primera-prueba.en.vtt" default>
+  <track kind="captions" label="Español" srclang="es" src="/assets/primera-prueba.es.vtt">
+  <a href="/assets/primera-prueba.mp4">Watch the first-run video</a>
+</video>
+
+The video has Spanish narration and English subtitles. On Windows, [install Python](https://www.python.org/downloads/windows/) if needed. Use version 3.9 or later. Extract the ZIP and open PowerShell in the folder that contains `INSTALL.txt`.
+
+<div class="guide-commands">
+  <button class="guide-copy" type="button" data-copied="Commands copied" aria-live="polite" hidden>Copy the 3 commands</button>
+  <pre><code class="language-powershell">py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index .\mini_format-1.3.4-py3-none-any.whl
+.\.venv\Scripts\python.exe .\examples\flujo-soporte\run.py</code></pre>
+</div>
+
+When you see `OK: 20 tickets`, open `output/soporte/result.json`. The test replays bundled answers and runs without an AI key.
 
 <details><summary>Other packages and technical reference</summary>
 

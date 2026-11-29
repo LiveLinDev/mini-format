@@ -40,6 +40,22 @@
 .prose thead th{ border-top:0; border-bottom:1px solid rgb(var(--line)); font-family:var(--f-mono); font-size:var(--fs-fine); text-transform:uppercase; letter-spacing:.06em; color:rgb(var(--fg-muted)) }
 .prose hr{ border:0; border-top:1px solid rgb(var(--line)); margin:2.5rem 0 }
 .prose img{ border:1px solid rgb(var(--line)); border-radius:var(--r-lg) }
+.prose .guide-video{
+  width:100%; height:auto; aspect-ratio:16 / 9;
+  border:1px solid rgb(var(--line)); border-radius:var(--r-lg);
+  background:rgb(var(--slab));
+}
+.prose .guide-commands{
+  background:rgb(var(--slab)); color:rgb(var(--on-slab));
+  border-radius:var(--r-lg); padding-top:.6rem;
+}
+.prose .guide-commands pre{ margin:0; white-space:pre-wrap; overflow-wrap:anywhere }
+.guide-copy{
+  display:block; margin:0 .8rem 0 auto; padding:.32rem .65rem;
+  border:1px solid rgb(255 255 255 / .28); border-radius:var(--r-sm);
+  background:transparent; color:inherit; font-size:.83rem; cursor:pointer;
+}
+.guide-copy:hover{ background:rgb(255 255 255 / .1) }
 .prose .badges{ display:flex; gap:.5rem; flex-wrap:wrap } .prose .badges img{ border:0; border-radius:0 }
 .errbox{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:.5rem 1rem; font-size:.95rem; border:1px solid rgb(var(--line)); border-radius:var(--r-lg); padding:1rem 1.2rem; margin:1.5rem 0 }
 .errbox dt{ font-family:var(--f-mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:rgb(var(--fg-faint)); padding-top:.2rem }

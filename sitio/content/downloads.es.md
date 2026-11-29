@@ -2,7 +2,27 @@
 
 El toolkit incluye todo lo necesario para crear un formato propio desde un archivo de datos o definiendo campos en el asistente. Licencia MIT; sin cuenta ni conexión a un repositorio privado.
 
-Descarga recomendada: [paquete completo .zip](/downloads/mini-format-1.3.4.zip). Incluye el instalador, un ejemplo de 20 tickets con historial y un formulario local. Después ejecuta `mini setup`.
+[Descarga el paquete completo (.zip)](/downloads/mini-format-1.3.4.zip). Incluye el instalador y una prueba con 20 tickets de muestra.
+
+## Primera prueba
+
+<video class="guide-video" controls playsinline preload="none" width="1920" height="1080" poster="/assets/primera-prueba.webp" aria-label="Primera prueba de .mini en Windows">
+  <source src="/assets/primera-prueba.mp4" type="video/mp4">
+  <track kind="captions" label="Español" srclang="es" src="/assets/primera-prueba.es.vtt">
+  <track kind="subtitles" label="English" srclang="en" src="/assets/primera-prueba.en.vtt">
+  <a href="/assets/primera-prueba.mp4">Ver el video de la primera prueba</a>
+</video>
+
+En Windows, [instala Python](https://www.python.org/downloads/windows/) si aún no lo tienes. Necesitas la versión 3.9 o posterior. Extrae el ZIP y abre PowerShell en la carpeta que contiene `INSTALL.txt`.
+
+<div class="guide-commands">
+  <button class="guide-copy" type="button" data-copied="Comandos copiados" aria-live="polite" hidden>Copiar los 3 comandos</button>
+  <pre><code class="language-powershell">py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index .\mini_format-1.3.4-py3-none-any.whl
+.\.venv\Scripts\python.exe .\examples\flujo-soporte\run.py</code></pre>
+</div>
+
+Si ves `OK: 20 tickets`, abre `output/soporte/result.json`. La prueba usa respuestas incluidas en el paquete y funciona sin clave de IA.
 
 <details><summary>Otros paquetes y referencia técnica</summary>
 

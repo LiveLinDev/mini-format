@@ -51,6 +51,23 @@
   window.addEventListener("hashchange", revealFragment);
   revealFragment();
 
+  if (navigator.clipboard) {
+    document.querySelectorAll(".guide-copy").forEach(function (button) {
+      var code = button.parentElement.querySelector("code");
+      if (!code) return;
+      var label = button.textContent;
+      var reset;
+      button.hidden = false;
+      button.addEventListener("click", function () {
+        navigator.clipboard.writeText(code.textContent.trim()).then(function () {
+          button.textContent = button.dataset.copied;
+          clearTimeout(reset);
+          reset = setTimeout(function () { button.textContent = label; }, 1800);
+        }).catch(function () {});
+      });
+    });
+  }
+
   /* ---- idioma ---- */
   var KEY = "mini-lang";
   var SESION = "mini-lang-sesion";
