@@ -357,6 +357,7 @@ sakuga-button.example-next::part(button){
 .run-label small{ color:rgb(var(--fg-muted)); font-size:.81rem; font-weight:500 }
 .recorded-workflow{ padding:0 clamp(.65rem,2vw,1.1rem) 1rem }
 .recorded-workflow .text-link{ margin-top:.85rem }
+.proof-method:not([open]) > p,#flujo-animado:not([open]) > .recorded-workflow{ display:none }
 
 .landing-install{ background:rgb(var(--home-night)); border-color:rgb(var(--home-line)) }
 .install-grid{ align-items:center }
