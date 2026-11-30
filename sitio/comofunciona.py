@@ -46,14 +46,13 @@ def inyectar_portada(html, ctx):
     campos = "".join(f'<li><code>{a(es, en)}</code><span>{a("Texto", "Text")}</span></li>'
                      for es, en in zip(campos_es, campos_en))
 
-    cuerpo = f'''<section class="wrap workbench-wrap" id="como-funciona">
+    cuerpo = f'''<div class="workbench-wrap" id="como-funciona">
   <figure class="workbench" id="por-que" aria-labelledby="example-caption">
     <figcaption class="workbench-header" id="example-caption">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>
       {a("Dos tickets de soporte", "Two support tickets")}
     </figcaption>
-    <fieldset class="example-format">
-      <legend class="sr">{a("Etapa del recorrido", "Workflow step")}</legend>
+    <fieldset class="example-format" aria-labelledby="example-caption">
       <input type="radio" name="example-format" id="view-mini" aria-controls="example-mini" checked>
       <input type="radio" name="example-format" id="view-schema" aria-controls="example-schema">
       <input type="radio" name="example-format" id="view-json" aria-controls="example-json">
@@ -99,10 +98,9 @@ def inyectar_portada(html, ctx):
           <span class="next-schema">{a("Ver validación", "See validation")}</span>
           <span class="next-json">{a("Ver JSON", "See JSON")}</span>
           <span class="next-mini">{a("Volver a .mini", "Back to .mini")}</span>
-          <span aria-hidden="true">→</span>
         </button>
       </div>
     </fieldset>
   </figure>
-</section>'''
+</div>'''
     return ctx.region(html, "COMO FUNCIONA", cuerpo)

@@ -107,6 +107,24 @@ def test_landing_mobile_has_no_overflow_and_installation_is_copyable(page, base_
     page.screenshot(path=str(OUTPUT / 'landing-simple-mobile.png'), full_page=True)
 
 
+def test_home_sample_uses_sakuga_with_a_native_reduced_motion_control(page, base_url):
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(base_url + "/")
+    try_button = page.locator('.hero a[href="/playground/"]')
+    try_button.focus()
+    pw.expect(try_button).to_have_css("outline-width", "2px")
+    animated = page.locator("sakuga-button[data-example-next]")
+    animated.get_by_role("button", name="Ver validación").click()
+    pw.expect(page.locator(".example-schema")).to_be_visible()
+    pw.expect(page.locator("canvas.sakuga-fx")).to_have_count(1)
+
+    page.emulate_media(reduced_motion="reduce")
+    native = page.locator("button[data-example-next]")
+    native.press("Enter")
+    pw.expect(page.locator(".example-json")).to_be_visible()
+    pw.expect(animated).to_have_count(0)
+
+
 def test_benchmarks_show_one_comparison_and_open_the_linked_measurements(page, base_url):
     page.set_viewport_size({"width": 375, "height": 844})
     page.emulate_media(reduced_motion="reduce")

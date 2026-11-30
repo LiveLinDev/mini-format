@@ -1,27 +1,77 @@
-/* mini-format — comportamiento de la portada. Sin dependencias; todo es progresivo. */
+/* mini-format — controles de la portada y animación progresiva con Sakuga VFX. */
 (function () {
   "use strict";
-  var sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var preferenciaMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var sinMovimiento = preferenciaMovimiento.matches;
+  var efectos = window.SakugaFX;
+  preferenciaMovimiento.addEventListener?.("change", function (event) { sinMovimiento = event.matches; });
 
   var nextExample = document.querySelector("[data-example-next]");
   if (nextExample) {
-    var stages = Array.from(nextExample.closest("fieldset").querySelectorAll('input[type="radio"]'));
-    nextExample.hidden = false;
-    nextExample.addEventListener("click", function () {
+    var example = nextExample.closest("fieldset");
+    var stages = Array.from(example.querySelectorAll('input[name="example-format"]'));
+    var animatedNext = window.customElements?.get("sakuga-button") ? document.createElement("sakuga-button") : null;
+    var activeNext = nextExample;
+
+    function advanceExample(event) {
       var current = stages.findIndex(function (stage) { return stage.checked; });
-      stages[(current + 1) % stages.length].click();
+      var following = stages[(current + 1) % stages.length];
+      following.click();
+      if (following.id === "view-json") event.currentTarget.done?.();
+    }
+
+    function showExampleButton() {
+      var button = !sinMovimiento && animatedNext ? animatedNext : nextExample;
+      button.hidden = false;
+      if (button !== activeNext) {
+        var transferFocus = document.activeElement === activeNext;
+        button.append(...activeNext.childNodes);
+        activeNext.replaceWith(button);
+        activeNext = button;
+        if (transferFocus) button.focus();
+      }
+    }
+
+    nextExample.addEventListener("click", advanceExample);
+    if (animatedNext) {
+      animatedNext.className = nextExample.className;
+      animatedNext.dataset.exampleNext = "";
+      animatedNext.addEventListener("click", advanceExample);
+    }
+    showExampleButton();
+    preferenciaMovimiento.addEventListener?.("change", showExampleButton);
+
+    example.addEventListener("change", function (event) {
+      if (!efectos || sinMovimiento || event.target.name !== "example-format") return;
+      var label = example.querySelector('label[for="' + event.target.id + '"]');
+      var point = efectos.at(label, .78, .12);
+      efectos.ticks(point.x, point.y, { n:3, r:4, len:12, dir:-.95, life:.34 });
     });
   }
 
   /* copiar al portapapeles */
   document.querySelectorAll(".cmd .copy").forEach(function (btn) {
+    var reset;
     btn.addEventListener("click", function () {
       var code = btn.parentElement.querySelector("code");
-      if (!code) return;
+      if (!code || !navigator.clipboard) return;
       navigator.clipboard.writeText(code.textContent.trim()).then(function () {
         btn.dataset.done = "1";
-        setTimeout(function () { delete btn.dataset.done; }, 1600);
+        clearTimeout(reset);
+        reset = setTimeout(function () { delete btn.dataset.done; }, 1600);
+        if (efectos && !sinMovimiento) {
+          var point = efectos.at(btn, .72, .24);
+          efectos.kira(point.x, point.y, { r:11, life:.45 });
+        }
       }).catch(function () {});
+    });
+  });
+
+  document.querySelectorAll("#flujo-animado > summary, #prueba-tokens > summary").forEach(function (summary) {
+    summary.addEventListener("click", function () {
+      if (!efectos || sinMovimiento || summary.parentElement.open) return;
+      var point = efectos.at(summary.querySelector(".run-play") || summary, .12, .35);
+      efectos.ticks(point.x, point.y, { n:3, r:4, len:15, dir:-1.05, life:.42 });
     });
   });
 
@@ -258,7 +308,7 @@
     function dvPintarReloj() {
       var e = dvTranscurrido();
       dvTiempo.textContent = dvFormato(e) + " / " + dvFormato(dvTotal);
-      dvFill.style.width = (100 * e / dvTotal).toFixed(1) + "%";
+      dvFill.style.transform = "scaleX(" + e / dvTotal + ")";
     }
     function dvPintarLinea(frags) {
       frags.forEach(function (t) {
@@ -422,7 +472,7 @@
     function pintarReloj() {
       var e = transcurrido();
       tiempo.textContent = formato(e) + " / " + formato(total);
-      fill.style.width = (100 * e / total).toFixed(1) + "%";
+      fill.style.transform = "scaleX(" + e / total + ")";
     }
     function pintarLinea(frags) {
       frags.forEach(function (t) {
