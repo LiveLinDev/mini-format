@@ -261,5 +261,20 @@
   "Tras instalar el paquete Python, te pregunta por tus datos, el nombre y la carpeta. La guía te acompaña después.": "After installing the Python package, it asks about your data, name and folder. The guide helps with the next steps.",
   "Copiar mini setup": "Copy mini setup",
   "mini-format — menos tokens de IA, el mismo JSON para tu aplicación": "mini-format — fewer AI tokens, the same JSON for your app",
-  "mini-format 1.3.4 · de tu IA a tu aplicación, paso a paso": "mini-format 1.3.4 · from AI to your app, step by step"
+  "mini-format 1.3.4 · de tu IA a tu aplicación, paso a paso": "mini-format 1.3.4 · from AI to your app, step by step",
+  "Versión y licencia": "Version and license",
+  "Elegir conjunto de datos": "Choose dataset",
+  "Flujo animado de .mini: contrato, compresión, validación con Repair y JSON exacto": "Animated .mini pipeline: contract, compression, Repair validation, and exact JSON",
+  "Etapas de la arquitectura": "Architecture stages",
+  "Desglose del costo total": "Total cost breakdown",
+  "Garantías técnicas verificadas": "Verified technical guarantees",
+  "Elegir integración": "Choose integration",
+  "Resumen de ejecución de 20 tickets": "20-ticket run summary",
+  "Contenido del paquete": "Package contents",
+  "Elegir método de instalación": "Choose installation method",
+  "Copiar comando pip": "Copy pip command",
+  "Copiar comando npm": "Copy npm command",
+  "01 CONTRATO": "01 CONTRACT",
+  "02 IA .MINI": "02 AI .MINI",
+  "03 VALIDAR": "03 VALIDATE"
 }

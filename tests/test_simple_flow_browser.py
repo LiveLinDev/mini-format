@@ -181,3 +181,49 @@ def test_benchmark_selection_has_a_spring_and_respects_reduced_motion(page, base
     page.locator('label[for="nativo-costo"]').click()
     pw.expect(page.locator("#nativo-costo")).to_be_checked()
     assert indicator.evaluate("el => el.getAnimations().length") == 0
+
+
+def test_landing_interactive_labs_download_and_tabs(page, base_url):
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base_url + "/")
+    hero_dl = page.locator('.hero a[download][href^="/downloads/mini-format-"]')
+    pw.expect(hero_dl).to_be_visible()
+    assert hero_dl.get_attribute("href").endswith(".zip")
+
+    # Token X-Ray compactor
+    xray_count = page.locator("[data-xray-count]")
+    pw.expect(xray_count).to_have_text("443")
+    page.locator("#xray-toggle").click()
+    pw.expect(xray_count).to_have_text("182")
+    pw.expect(page.locator("[data-xray-mini]")).to_be_visible()
+    page.locator('[data-xray-preset="users"]').click()
+    pw.expect(xray_count).to_have_text("38.442")
+
+    # max_tokens cutoff simulator
+    cutoff = page.locator("#cutoff-range")
+    cutoff.fill("65")
+    cutoff.dispatch_event("input")
+    pw.expect(page.locator("#cutoff-pct")).to_have_text("65%")
+    pw.expect(page.locator("#cutoff-json-stat")).to_have_text("0 / 20")
+    pw.expect(page.locator("#cutoff-mini-stat")).to_have_text("13 / 20")
+
+    # Line-art pipeline station buttons
+    page.locator('[data-pipe-stage="2"]').click()
+    pw.expect(page.locator("#pipe-detail")).to_contain_text("repair.py")
+
+    # Integration & install tabs via keyboard
+    stack_first = page.locator('.stack-tabs [role="tab"]').first
+    stack_first.focus()
+    stack_first.press("ArrowRight")
+    pw.expect(page.locator("#stack-cli")).to_be_visible()
+    inst_first = page.locator('.install-tabs [role="tab"]').first
+    inst_first.focus()
+    inst_first.press("ArrowRight")
+    pw.expect(page.locator("#inst-pip")).to_be_visible()
+
+    # Mobile 360px zero overflow in ES & EN
+    for route in ("/", "/en/"):
+        page.set_viewport_size({"width": 360, "height": 800})
+        page.goto(base_url + route)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), route
+

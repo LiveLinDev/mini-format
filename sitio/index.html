@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-title-es="mini-format — menos tokens de IA, el mismo JSON para tu aplicación" data-title-en="mini-format — fewer AI tokens, the same JSON for your application">
+<html data-title-es="mini-format — menos tokens de IA, el mismo JSON para tu aplicación" data-title-en="mini-format — fewer AI tokens, the same JSON for your application" lang="es" data-localized-routes="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,9 +7,17 @@
 <title>mini-format — menos tokens de IA, el mismo JSON para tu aplicación</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/base.css">
-<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,600;1,9..144,700&family=Martian+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/base.css?v=99418a2daa35b1fe">
+<link rel="stylesheet" href="/landing.css?v=f4d32c2f62557e4a">
+<link rel="icon" href="/favicon.svg?v=1496ea04e852d75e" type="image/svg+xml">
+<meta name="description" content="Crea tu toolkit .mini desde muestras JSON: contrato, prompt, parser, validador y reparación. Descarga el paquete y mide el ahorro con tus datos.">
+<link rel="canonical" href="https://mini-format.pmoluna.com/">
+<link rel="alternate" hreflang="es" href="https://mini-format.pmoluna.com/">
+<link rel="alternate" hreflang="en" href="https://mini-format.pmoluna.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://mini-format.pmoluna.com/">
+<meta property="og:type" content="website"><meta property="og:title" content="mini-format — menos tokens de IA, el mismo JSON para tu aplicación"><meta property="og:description" content="Crea tu toolkit .mini desde muestras JSON: contrato, prompt, parser, validador y reparación. Descarga el paquete y mide el ahorro con tus datos."><meta property="og:url" content="https://mini-format.pmoluna.com/"><meta property="og:locale" content="es_ES">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "mini-format", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "1.3.4", "license": "https://opensource.org/license/mit", "downloadUrl": "https://mini-format.pmoluna.com/downloads/mini-format-1.3.4.zip", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "es", "description": "Crea tu toolkit .mini desde muestras JSON: contrato, prompt, parser, validador y reparación. Descarga el paquete y mide el ahorro con tus datos."}</script>
 </head>
 <body class="landing">
 <a class="skip" href="#main"><span data-lang="es">Saltar al contenido</span><span data-lang="en" hidden>Skip to content</span></a>
@@ -26,25 +34,371 @@
 <!-- ═══════════ /CABECERA ═══════════ -->
 
 <main id="main">
+  <!-- ═══════════ BAND 1: HERO ═══════════ -->
   <section class="hero" aria-labelledby="hero-title">
+    <canvas class="drafting-grid" id="hero-grid" aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <h1 id="hero-title"><span data-lang="es"><span>Menos tokens.</span> <strong>El mismo JSON.</strong></span><span data-lang="en" hidden><span>Fewer tokens.</span> <strong>Same JSON.</strong></span></h1>
-        <p class="lead"><span data-lang="es">Tu modelo responde en .mini. Tu aplicación recibe JSON validado.</span><span data-lang="en" hidden>Your model responds in .mini. Your app receives validated JSON.</span></p>
+        <div class="hero-stamp" aria-label="Versión y licencia">
+          <span class="stamp-dot" aria-hidden="true"></span>
+          <code>v1.3.4 · SPEC 1.1 · MIT · 0 deps</code>
+        </div>
+        <h1 id="hero-title">
+          <span data-lang="es"><span>Menos tokens.</span> <strong>El mismo JSON.</strong></span>
+          <span data-lang="en" hidden><span>Fewer tokens.</span> <strong>Same JSON.</strong></span>
+        </h1>
+        <p class="lead">
+          <span data-lang="es">Tu modelo responde sin repetir llaves ni claves. Tu app recibe <mark class="hl-ink">JSON validado</mark> sin cambiar de proveedor.</span>
+          <span data-lang="en" hidden>Your model replies without repeating braces or keys. Your app gets <mark class="hl-ink">validated JSON</mark> with your current provider.</span>
+        </p>
         <div class="landing-actions">
-          <a class="btn btn-solid btn-lg" href="/playground/"><span data-lang="es">Probar .mini</span><span data-lang="en" hidden>Try .mini</span></a>
-          <a class="btn btn-ghost btn-lg" href="/flujo/"><span data-lang="es">Ver la integración</span><span data-lang="en" hidden>See the integration</span></a>
+          <a class="btn btn-download btn-lg" href="/downloads/mini-format-1.3.4.zip" download data-download-fx>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
+            <span data-lang="es">Descargar .mini 1.3.4</span><span data-lang="en" hidden>Download .mini 1.3.4</span>
+            <small class="btn-meta">ZIP · 1,0 MB</small>
+          </a>
+          <a class="btn btn-paper btn-lg" href="/playground/">
+            <span data-lang="es">Probar en navegador</span><span data-lang="en" hidden>Try in browser</span>
+          </a>
+        </div>
+        <div class="hero-install-bar">
+          <div class="cmd hero-cmd">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>python -m pip install mini-format --index-url https://mini-format.pmoluna.com/simple/</code>
+            <button class="copy" type="button"><span class="sr"><span data-lang="es">Copiar comando de instalación</span><span data-lang="en" hidden>Copy install command</span></span><svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></button>
+          </div>
+          <div class="hero-sublinks">
+            <a class="text-link" href="/flujo/"><span data-lang="es">Ver cómo se integra</span><span data-lang="en" hidden>See how it integrates</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+            <a class="text-link muted-link" href="/downloads/"><span data-lang="es">Python .whl, Node .tgz y SHA-256</span><span data-lang="en" hidden>Python .whl, Node .tgz &amp; SHA-256</span></a>
+          </div>
         </div>
       </div>
       <!-- ═══════════ COMO FUNCIONA ═══════════ -->
-      <!-- ═══════════ /COMO FUNCIONA ═══════════ -->
+<div class="workbench-wrap" id="como-funciona">
+  <div class="wb-folder-tabs" aria-hidden="true">
+    <span class="wb-tab-pin"><span data-lang="es">Muestra real · 2 tickets</span><span data-lang="en" hidden>Live sample · 2 tickets</span></span>
+    <span class="wb-tab-delta"><span data-lang="es">63 B .mini vs 147 B JSON (−57 %)</span><span data-lang="en" hidden>58 B .mini vs 136 B JSON (-57%)</span></span>
+  </div>
+  <figure class="workbench" id="por-que" aria-labelledby="example-caption">
+    <figcaption class="workbench-header" id="example-caption">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>
+      <span><span data-lang="es">Dos tickets de soporte</span><span data-lang="en" hidden>Two support tickets</span></span>
+      <span class="wb-header-tag"><span data-lang="es">Ida y vuelta sin pérdida</span><span data-lang="en" hidden>Lossless round-trip</span></span>
+    </figcaption>
+    <fieldset class="example-format" aria-labelledby="example-caption">
+      <input type="radio" name="example-format" id="view-mini" aria-controls="example-mini" checked>
+      <input type="radio" name="example-format" id="view-schema" aria-controls="example-schema">
+      <input type="radio" name="example-format" id="view-json" aria-controls="example-json">
+      <div class="flow-canvas">
+        <div class="flow-nodes">
+          <span class="flow-indicator" aria-hidden="true"></span>
+          <label class="flow-node" for="view-mini">
+            <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/><circle cx="19" cy="17" r="2.5"/></svg></span>
+            <span class="flow-node-name"><span data-lang="es">Modelo</span><span data-lang="en" hidden>Model</span></span>
+            <span class="flow-node-type">.mini</span>
+          </label>
+          <span class="flow-edge flow-edge-schema" aria-hidden="true"></span>
+          <label class="flow-node" for="view-schema">
+            <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-3 7-9.5V5l-7-3-7 3v7.5C5 19 12 22 12 22Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="flow-node-name"><span data-lang="es">Validación</span><span data-lang="en" hidden>Validation</span></span>
+            <span class="flow-node-type"><span data-lang="es">Contrato</span><span data-lang="en" hidden>Contract</span></span>
+          </label>
+          <span class="flow-edge flow-edge-json" aria-hidden="true"></span>
+          <label class="flow-node" for="view-json">
+            <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H8a2 2 0 0 0-2 2v3a3 3 0 0 1-3 3 3 3 0 0 1 3 3v3a2 2 0 0 0 2 2h2m4-16h2a2 2 0 0 1 2 2v3a3 3 0 0 0 3 3 3 3 0 0 0-3 3v3a2 2 0 0 1-2 2h-2"/></svg></span>
+            <span class="flow-node-name"><span data-lang="es">Tu app</span><span data-lang="en" hidden>Your app</span></span>
+            <span class="flow-node-type">JSON</span>
+          </label>
+        </div>
+      </div>
+      <div class="example-editor">
+        <div class="example-panel example-mini" id="example-mini">
+          <div class="editor-tab">
+            <code><span data-lang="es">respuesta.mini</span><span data-lang="en" hidden>response.mini</span></code>
+            <span class="editor-badge"><span data-lang="es">63 bytes · sin claves</span><span data-lang="en" hidden>58 bytes · key-free</span></span>
+          </div>
+          <pre><code><span data-lang="es"><span class="key">cuenta</span> <span class="priority">alta</span> Error al iniciar sesión
+<span class="key">pago</span> <span class="priority">media</span> Cobro duplicado</span><span data-lang="en" hidden><span class="key">account</span> <span class="priority">high</span> Sign-in error
+<span class="key">payment</span> <span class="priority">medium</span> Duplicate charge</span></code></pre>
+          <p><span data-lang="es">La IA escribe una fila por ticket. Sin repetir claves ni comillas.</span><span data-lang="en" hidden>AI writes one row per ticket. No repeated keys or quotes.</span></p>
+        </div>
+        <div class="example-panel example-schema" id="example-schema">
+          <div class="editor-tab">
+            <code><span data-lang="es">contract.json · orden y tipos</span><span data-lang="en" hidden>contract.json · order & types</span></code>
+            <span class="editor-badge"><span data-lang="es">3 campos</span><span data-lang="en" hidden>3 fields</span></span>
+          </div>
+          <ol class="editor-fields"><li><code><span data-lang="es">categoria</span><span data-lang="en" hidden>category</span></code><span><span data-lang="es">Texto</span><span data-lang="en" hidden>Text</span></span></li><li><code><span data-lang="es">prioridad</span><span data-lang="en" hidden>priority</span></code><span><span data-lang="es">Texto</span><span data-lang="en" hidden>Text</span></span></li><li><code><span data-lang="es">titulo</span><span data-lang="en" hidden>title</span></code><span><span data-lang="es">Texto</span><span data-lang="en" hidden>Text</span></span></li></ol>
+          <p><span data-lang="es">.mini valida orden, tipos y recuento fila por fila antes de entregar.</span><span data-lang="en" hidden>.mini checks field order, types, and row count line by line.</span></p>
+        </div>
+        <div class="example-panel example-json" id="example-json">
+          <div class="editor-tab">
+            <code>tickets.json</code>
+            <span class="editor-badge is-ok"><span data-lang="es">147 bytes · exacto</span><span data-lang="en" hidden>136 bytes · exact</span></span>
+          </div>
+          <pre><code><span data-lang="es">[
+  {<span class="key">&quot;categoria&quot;</span>:<span class="string">&quot;cuenta&quot;</span>, <span class="key">&quot;prioridad&quot;</span>:<span class="string">&quot;alta&quot;</span>,
+   <span class="key">&quot;titulo&quot;</span>:<span class="string">&quot;Error al iniciar sesión&quot;</span>},
+  {<span class="key">&quot;categoria&quot;</span>:<span class="string">&quot;pago&quot;</span>, <span class="key">&quot;prioridad&quot;</span>:<span class="string">&quot;media&quot;</span>,
+   <span class="key">&quot;titulo&quot;</span>:<span class="string">&quot;Cobro duplicado&quot;</span>}
+]</span><span data-lang="en" hidden>[
+  {<span class="key">&quot;category&quot;</span>:<span class="string">&quot;account&quot;</span>, <span class="key">&quot;priority&quot;</span>:<span class="string">&quot;high&quot;</span>,
+   <span class="key">&quot;title&quot;</span>:<span class="string">&quot;Sign-in error&quot;</span>},
+  {<span class="key">&quot;category&quot;</span>:<span class="string">&quot;payment&quot;</span>, <span class="key">&quot;priority&quot;</span>:<span class="string">&quot;medium&quot;</span>,
+   <span class="key">&quot;title&quot;</span>:<span class="string">&quot;Duplicate charge&quot;</span>}
+]</span></code></pre>
+          <p class="example-output"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span data-lang="es">2 tickets validados y restaurados a JSON sin cambios en tu código.</span><span data-lang="en" hidden>2 tickets validated and restored to JSON with zero app changes.</span></p>
+        </div>
+        <button class="example-next" type="button" data-example-next hidden>
+          <span class="next-schema"><span data-lang="es">Ver validación</span><span data-lang="en" hidden>See validation</span></span>
+          <span class="next-json"><span data-lang="es">Ver JSON</span><span data-lang="en" hidden>See JSON</span></span>
+          <span class="next-mini"><span data-lang="es">Volver a .mini</span><span data-lang="en" hidden>Back to .mini</span></span>
+        </button>
+      </div>
+    </fieldset>
+  </figure>
+</div>
+<!-- ═══════════ /COMO FUNCIONA ═══════════ -->
     </div>
   </section>
 
-  <section class="landing-section landing-proof" id="comparar">
+  <!-- ═══════════ BAND 2: VISUAL DUAL LAB (X-RAY + CUTOFF) ═══════════ -->
+  <section class="landing-section landing-labs" id="porque" aria-labelledby="labs-title">
     <div class="wrap">
+      <div class="section-head-editorial">
+        <div>
+          <span class="loose-index" aria-hidden="true">01</span>
+          <h2 id="labs-title">
+            <span data-lang="es">Por qué JSON cuesta <em>el doble</em> y falla entero.</span>
+            <span data-lang="en" hidden>Why JSON costs <em>twice as much</em> and fails whole.</span>
+          </h2>
+        </div>
+        <p class="section-aside">
+          <span data-lang="es">Dos pruebas interactivas sobre datos reales: qué estás pagando en tokens y qué pasa cuando <code>max_tokens</code> corta una respuesta.</span>
+          <span data-lang="en" hidden>Two live checks on real data: what you pay for in tokens, and what happens when <code>max_tokens</code> cuts a response short.</span>
+        </p>
+      </div>
+
+      <div class="labs-grid">
+        <!-- LAB A: TOKEN X-RAY COMPACTOR -->
+        <article class="lab-card lab-xray" id="lab-xray" aria-labelledby="xray-title">
+          <span class="sticky-tab is-emerald" aria-hidden="true"><span data-lang="es">Radiografía BPE</span><span data-lang="en" hidden>BPE X-Ray</span></span>
+          <header class="lab-head">
+            <div>
+              <h3 id="xray-title"><span data-lang="es">Lo que cobra tu API en cada fila</span><span data-lang="en" hidden>What your API bills on every row</span></h3>
+              <p class="lab-sub"><span data-lang="es">En rojo, llaves, comillas y claves repetidas.</span><span data-lang="en" hidden>In vermilion, repeated braces, quotes, and keys.</span></p>
+            </div>
+            <div class="xray-presets" role="group" aria-label="Elegir conjunto de datos">
+              <span class="spring-pill" aria-hidden="true"></span>
+              <button type="button" class="is-active" data-xray-preset="tickets" aria-pressed="true"><span data-lang="es">20 tickets</span><span data-lang="en" hidden>20 tickets</span></button>
+              <button type="button" data-xray-preset="products" aria-pressed="false"><span data-lang="es">194 productos</span><span data-lang="en" hidden>194 products</span></button>
+              <button type="button" data-xray-preset="users" aria-pressed="false"><span data-lang="es">208 usuarios</span><span data-lang="en" hidden>208 users</span></button>
+            </div>
+          </header>
+
+          <div class="xray-stage" data-xray-mode="json">
+            <div class="xray-metrics">
+              <div class="xray-counter">
+                <span class="xray-label" data-xray-label><span data-lang="es">JSON compacto</span><span data-lang="en" hidden>Compact JSON</span></span>
+                <strong class="xray-num" data-xray-count>443</strong>
+                <span class="xray-unit">tokens · <code>o200k_base</code></span>
+              </div>
+              <div class="xray-delta" data-xray-delta>
+                <span class="delta-badge is-noise" data-xray-badge><span data-lang="es">Claves repetidas ×20</span><span data-lang="en" hidden>Repeated keys ×20</span></span>
+              </div>
+            </div>
+
+            <div class="xray-code-box">
+              <div class="xray-view xray-json" data-xray-json>
+                <pre><code><span class="xn">[</span>
+  <span class="xn">{"</span><span class="xk">id</span><span class="xn">":</span>1<span class="xn">,"</span><span class="xk">categoria</span><span class="xn">":"</span>acceso<span class="xn">","</span><span class="xk">prioridad</span><span class="xn">":"</span>alta<span class="xn">","</span><span class="xk">titulo</span><span class="xn">":"</span>Error al iniciar sesión<span class="xn">"},</span>
+  <span class="xn">{"</span><span class="xk">id</span><span class="xn">":</span>2<span class="xn">,"</span><span class="xk">categoria</span><span class="xn">":"</span>facturacion<span class="xn">","</span><span class="xk">prioridad</span><span class="xn">":"</span>alta<span class="xn">","</span><span class="xk">titulo</span><span class="xn">":"</span>Cobro duplicado<span class="xn">"}</span>
+<span class="xn">]</span></code></pre>
+              </div>
+              <div class="xray-view xray-mini" data-xray-mini hidden>
+                <pre><code><span class="xm-val">1</span> <span class="xm-enum">alta</span> <span class="xm-key">acceso</span> Error al iniciar sesión
+<span class="xm-val">2</span> <span class="xm-enum">alta</span> <span class="xm-key">facturacion</span> Cobro duplicado</code></pre>
+              </div>
+            </div>
+
+            <div class="xray-controls">
+              <button type="button" class="btn btn-compact-toggle" id="xray-toggle" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h6m0 0-3-3m3 3-3 3M20 12h-6m0 0 3-3m-3 3 3 3"/></svg>
+                <span class="toggle-to-mini"><span data-lang="es">Compactar a .mini</span><span data-lang="en" hidden>Compact to .mini</span></span>
+                <span class="toggle-to-json" hidden><span data-lang="es">Ver JSON crudo</span><span data-lang="en" hidden>View raw JSON</span></span>
+              </button>
+              <span class="xray-scope" data-xray-scope><span data-lang="es">Solo salida (182 tok en .mini rows; 185 con cabecera).</span><span data-lang="en" hidden>Output only (182 tok in .mini rows; 185 with header).</span></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- LAB B: MAX_TOKENS CUTOFF SIMULATOR -->
+        <article class="lab-card lab-cutoff" id="lab-cutoff" aria-labelledby="cutoff-title">
+          <span class="sticky-tab is-vermilion" aria-hidden="true"><span data-lang="es">Cortes max_tokens</span><span data-lang="en" hidden>max_tokens cuts</span></span>
+          <header class="lab-head">
+            <div>
+              <h3 id="cutoff-title"><span data-lang="es">Qué sobrevive si la respuesta se corta</span><span data-lang="en" hidden>What survives when output is truncated</span></h3>
+              <p class="lab-sub"><span data-lang="es">Arrastra el límite de generación sobre 20 tickets.</span><span data-lang="en" hidden>Drag the generation limit across 20 tickets.</span></p>
+            </div>
+            <div class="cutoff-readout" aria-live="polite">
+              <code id="cutoff-pct">80%</code>
+            </div>
+          </header>
+
+          <div class="cutoff-slider-row">
+            <label class="sr" for="cutoff-range"><span data-lang="es">Porcentaje completado antes del corte</span><span data-lang="en" hidden>Completion percentage before truncation</span></label>
+            <input type="range" id="cutoff-range" min="30" max="100" step="5" value="80">
+            <div class="cutoff-ticks" aria-hidden="true"><span>30%</span><span>50%</span><span>80%</span><span>100%</span></div>
+          </div>
+
+          <div class="cutoff-compare">
+            <div class="cutoff-lane is-json">
+              <div class="lane-top">
+                <strong><code>json.loads()</code></strong>
+                <span class="lane-stat is-bad" id="cutoff-json-stat">0 / 20</span>
+              </div>
+              <div class="ticket-strip" id="cutoff-json-strip" aria-hidden="true"></div>
+              <p class="lane-note" id="cutoff-json-note"><span data-lang="es">SyntaxError al final: pierdes los 16 válidos.</span><span data-lang="en" hidden>SyntaxError at tail: all 16 valid records lost.</span></p>
+            </div>
+            <div class="cutoff-lane is-mini">
+              <div class="lane-top">
+                <strong><code>.mini Workflow</code></strong>
+                <span class="lane-stat is-good" id="cutoff-mini-stat">16 / 20</span>
+              </div>
+              <div class="ticket-strip" id="cutoff-mini-strip" aria-hidden="true"></div>
+              <p class="lane-note" id="cutoff-mini-note"><span data-lang="es">Conserva 16; pide solo 4 faltantes.</span><span data-lang="en" hidden>Keeps 16; requests only 4 missing.</span></p>
+            </div>
+          </div>
+
+          <p class="cutoff-evidence">
+            <span data-lang="es">Medido en 180 cortes reales: <strong>99,8 %</strong> recuperado (1.705/1.708) vs <strong>0,0 %</strong> en JSON (0/1.724).</span>
+            <span data-lang="en" hidden>Measured across 180 real cuts: <strong>99.8%</strong> recovered (1,705/1,708) vs <strong>0.0%</strong> for JSON (0/1,724).</span>
+            <a href="/validacion/#otras-pruebas"><span data-lang="es">Ver tabla</span><span data-lang="en" hidden>See table</span></a>
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ BAND 3: LIVING LINE-ART ARCHITECTURE ═══════════ -->
+  <section class="landing-section landing-pipeline" aria-labelledby="pipe-title">
+    <div class="wrap">
+      <div class="section-head-editorial">
+        <div>
+          <span class="loose-index" aria-hidden="true">02</span>
+          <h2 id="pipe-title">
+            <span data-lang="es">Sin cambiar de modelo <em>ni de esquema.</em></span>
+            <span data-lang="en" hidden>Keep your model <em>and your schema.</em></span>
+          </h2>
+        </div>
+        <p class="section-aside">
+          <span data-lang="es">Un contrato generado una vez gobierna el prompt, el parser tolerante, Repair y la salida JSON exacta.</span>
+          <span data-lang="en" hidden>One generated contract drives the prompt, lenient parser, Repair, and exact JSON output.</span>
+        </p>
+      </div>
+
+      <div class="pipeline-sheet">
+        <svg id="pipeline-lineart" viewBox="0 0 920 212" fill="none" role="img" aria-label="Flujo animado de .mini: contrato, compresión, validación con Repair y JSON exacto">
+          <!-- Drafting rail baselines -->
+          <path class="la-rail" d="M130 92 H795"/>
+          <path class="la-bypass" d="M540 92 C568 166, 682 166, 710 92"/>
+          <text x="625" y="188" text-anchor="middle" class="la-bypass-lbl">REPAIR (E01-E21)</text>
+
+          <!-- Animated packets & ejected syntax chips -->
+          <g id="pipe-packets"></g>
+          <g id="pipe-chips"></g>
+
+          <!-- Station 0: Contract / Setup -->
+          <g class="la-station is-active" data-svg-stage="0">
+            <rect x="28" y="42" width="112" height="98" rx="10" class="la-box"/>
+            <path d="M46 66h46M46 80h68M46 94h54" class="la-ink"/>
+            <g id="pipe-stamp-arm">
+              <rect x="88" y="54" width="32" height="22" rx="4" class="la-accent-fill"/>
+              <path d="M96 65l5 5 11-10" class="la-white-stroke"/>
+            </g>
+            <text x="84" y="124" text-anchor="middle" class="la-label">01 CONTRATO</text>
+          </g>
+
+          <!-- Station 1: Compressor (.mini) -->
+          <g class="la-station" data-svg-stage="1">
+            <rect x="296" y="34" width="118" height="114" rx="12" class="la-box is-emerald"/>
+            <path d="M316 56l14 14-14 14M394 56l-14 14 14 14" class="la-emerald-stroke"/>
+            <path d="M336 92h38" class="la-emerald-stroke"/>
+            <text x="355" y="130" text-anchor="middle" class="la-label">02 IA .MINI</text>
+          </g>
+
+          <!-- Station 2: Validator + Damped Pendulum Needle -->
+          <g class="la-station" data-svg-stage="2">
+            <rect x="562" y="34" width="126" height="114" rx="12" class="la-box"/>
+            <path d="M594 60a32 32 0 0 1 62 0" class="la-arc"/>
+            <g id="pipe-pendulum">
+              <line x1="625" y1="60" x2="625" y2="96" class="la-needle"/>
+              <circle cx="625" cy="96" r="5" class="la-needle-bob"/>
+            </g>
+            <circle cx="625" cy="60" r="3.5" class="la-pivot"/>
+            <text x="625" y="130" text-anchor="middle" class="la-label">03 VALIDAR</text>
+          </g>
+
+          <!-- Station 3: App JSON -->
+          <g class="la-station" data-svg-stage="3">
+            <rect x="780" y="42" width="112" height="98" rx="10" class="la-box is-emerald"/>
+            <path d="M812 70c-6 0-8 4-8 10s-4 10-8 10c4 0 8 4 8 10s2 10 8 10M860 70c6 0 8 4 8 10s4 10 8 10c-4 0-8 4-8 10s-2 10-8 10" class="la-emerald-stroke"/>
+            <text x="836" y="124" text-anchor="middle" class="la-label">04 JSON</text>
+          </g>
+        </svg>
+
+        <div class="pipe-stations" role="group" aria-label="Etapas de la arquitectura">
+          <button type="button" class="pipe-btn is-active" data-pipe-stage="0" aria-pressed="true">
+            <span class="pipe-num">01</span>
+            <strong><span data-lang="es">Contrato</span><span data-lang="en" hidden>Contract</span></strong>
+            <small><code>mini setup</code></small>
+          </button>
+          <button type="button" class="pipe-btn" data-pipe-stage="1" aria-pressed="false">
+            <span class="pipe-num">02</span>
+            <strong><span data-lang="es">Prompt + .mini</span><span data-lang="en" hidden>Prompt + .mini</span></strong>
+            <small><code>68–100 tok</code></small>
+          </button>
+          <button type="button" class="pipe-btn" data-pipe-stage="2" aria-pressed="false">
+            <span class="pipe-num">03</span>
+            <strong><span data-lang="es">Repair selectivo</span><span data-lang="en" hidden>Selective repair</span></strong>
+            <small><code>E01–E21</code></small>
+          </button>
+          <button type="button" class="pipe-btn" data-pipe-stage="3" aria-pressed="false">
+            <span class="pipe-num">04</span>
+            <strong><span data-lang="es">JSON exacto</span><span data-lang="en" hidden>Exact JSON</span></strong>
+            <small><code>to_canonical()</code></small>
+          </button>
+        </div>
+        <p class="pipe-detail" id="pipe-detail" aria-live="polite">
+          <span data-lang="es">contract.json + schema.json: infiere tipos, enums y orden desde tus muestras JSON o Pydantic.</span>
+          <span data-lang="en" hidden>contract.json + schema.json: infers types, enums, and field order from JSON samples or Pydantic.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ BAND 4: EVIDENCE & HONEST SKEPTIC PROOF ═══════════ -->
+  <section class="landing-section landing-proof" id="comparar" aria-labelledby="proof-title">
+    <div class="wrap">
+      <div class="proof-kicker">
+        <span class="loose-index" aria-hidden="true">03</span>
+        <span id="proof-title" class="kicker-text">
+          <span data-lang="es">Evidencia reproducible y límites honestos</span>
+          <span data-lang="en" hidden>Reproducible evidence &amp; honest limits</span>
+        </span>
+      </div>
+
       <!-- ═══════════ RESUMEN DE COSTO ═══════════ -->
-      <!-- ═══════════ /RESUMEN DE COSTO ═══════════ -->
+<div class="cost-overview transport-overview"><div class="cost-intro">
+      <p class="cost-value">46,6&nbsp;%</p><h2>Menos tokens que JSON compacto al enviar datos</h2><p>26,7&nbsp;% menos que TOON 4.4</p></div>
+      <figure class="cost-figure"><figcaption>Tokens para los mismos 3.630 registros</figcaption>
+        <ul class="cost-bars"><li><div class="cost-label"><span>.mini</span><strong>278.540</strong></div>
+          <div class="cost-track" aria-hidden="true"><span style="--width:53.40%"></span></div></li><li><div class="cost-label"><span>TOON 4.4</span><strong>380.174</strong></div>
+          <div class="cost-track" aria-hidden="true"><span style="--width:72.88%"></span></div></li><li><div class="cost-label"><span>JSON compacto</span><strong>521.659</strong></div>
+          <div class="cost-track" aria-hidden="true"><span style="--width:100.00%"></span></div></li></ul>
+        <p class="cost-scope">Incluye esquemas y metadatos · o200k_base</p></figure></div>
+<!-- ═══════════ /RESUMEN DE COSTO ═══════════ -->
+
       <div class="proof-actions">
         <details class="disclosure proof-method" id="prueba-tokens">
           <summary><span data-lang="es">Cómo se midió</span><span data-lang="en" hidden>How we measured it</span></summary>
@@ -52,56 +406,232 @@
         </details>
         <a class="text-link" href="/validacion/#esquema-nativo"><span data-lang="es">Ver costo por respuesta correcta</span><span data-lang="en" hidden>See cost per correct answer</span></a>
       </div>
-    </div>
-  </section>
 
-  <section class="landing-section landing-examples" aria-labelledby="run-title">
-    <div class="wrap run-grid">
-      <div class="run-copy">
-        <h2 id="run-title"><span data-lang="es">De respuesta a resultado.</span><span data-lang="en" hidden>From response to result.</span></h2>
-        <p><span data-lang="es">Sigue la validación, la reparación y la entrega del JSON a tu aplicación.</span><span data-lang="en" hidden>Follow validation, repair and delivery of the JSON to your app.</span></p>
-      </div>
-      <details class="disclosure" id="flujo-animado">
-        <summary>
-          <span class="run-play" aria-hidden="true"></span>
-          <span class="run-label"><span data-lang="es">Ver la ejecución de 20 tickets</span><span data-lang="en" hidden>See the 20-ticket run</span><small><span data-lang="es">Grabación interactiva</span><span data-lang="en" hidden>Interactive replay</span></small></span>
-        </summary>
-        <div class="recorded-workflow">
-          <div class="demo-video workflow-demo" id="demo-playground">
-            <div class="dv-screen">
-              <div class="dv-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-dv-title>20 tickets · .mini → JSON</span><span class="dv-time" data-dv-time>0:00 / 0:36</span></div>
-              <pre class="dv-body" data-dv-body></pre>
-              <p class="dv-cap" data-dv-cap></p>
-              <div class="dv-progress" aria-hidden="true"><span data-dv-fill></span></div>
+      <!-- Skeptic Clarity Trio (no tables, high visual clarity) -->
+      <div class="skeptic-grid">
+        <article class="honest-card spotlight-card">
+          <span class="card-tag"><span data-lang="es">Costo total vs tokens de salida</span><span data-lang="en" hidden>Total cost vs output tokens</span></span>
+          <h3><span data-lang="es">Un prompt más largo puede anular el ahorro.</span><span data-lang="en" hidden>A bloated prompt can erase output savings.</span></h3>
+          <div class="formula-strip" aria-label="Desglose del costo total">
+            <span><span data-lang="es">Prompt + KV-cache</span><span data-lang="en" hidden>Prompt + KV-cache</span></span>
+            <span class="op">+</span>
+            <span><span data-lang="es">Salida</span><span data-lang="en" hidden>Output</span></span>
+            <span class="op">+</span>
+            <span><span data-lang="es">Reintentos</span><span data-lang="en" hidden>Retries</span></span>
+            <span class="op">=</span>
+            <strong><span data-lang="es">Costo real</span><span data-lang="en" hidden>Real bill</span></strong>
+          </div>
+          <p class="honest-copy">
+            <span data-lang="es">Por eso <code>prompt_style="lean"</code> (68–100 tokens) poda reglas inútiles y pone el prefijo en el byte 0 para caché. En <code>GPT-6 Luna</code> (1–32 tickets), la salida bajó <strong>39,4 %</strong> y el costo por acierto <strong>5,1 %</strong> sin caché; en <code>Claude Opus 5.5</code> el ahorro medido fue <strong>45,9 %</strong> ($0,506 vs $0,934 / 1k registros).</span>
+            <span data-lang="en" hidden>That is why <code>prompt_style="lean"</code> (68–100 tokens) prunes unused rules and places the prefix at byte 0 for caching. On <code>GPT-6 Luna</code> (1–32 tickets), output fell <strong>39.4%</strong> and uncached cost per exact result fell <strong>5.1%</strong>; on <code>Claude Opus 5.5</code>, measured cost dropped <strong>45.9%</strong> ($0.506 vs $0.934 / 1k records).</span>
+          </p>
+          <a class="text-link" href="/economia/"><span data-lang="es">Simular con tus llamadas mensuales</span><span data-lang="en" hidden>Simulate with your monthly calls</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </article>
+
+        <article class="honest-card spotlight-card">
+          <span class="card-tag is-amber"><span data-lang="es">Criterio de adopción</span><span data-lang="en" hidden>Adoption guide</span></span>
+          <h3><span data-lang="es">Cuándo usar .mini y cuándo quedarte con JSON.</span><span data-lang="en" hidden>When to use .mini and when to keep JSON.</span></h3>
+          <div class="fit-split">
+            <div class="fit-col is-yes">
+              <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-lang="es">Conviene</span><span data-lang="en" hidden>Strong fit</span></h4>
+              <ul>
+                <li><span data-lang="es">Lotes de registros, tablas y extracción repetitiva.</span><span data-lang="en" hidden>Record batches, tables, and repeated extraction.</span></li>
+                <li><span data-lang="es">Respuestas largas cerca del límite <code>max_tokens</code>.</span><span data-lang="en" hidden>Long responses near <code>max_tokens</code> limits.</span></li>
+                <li><span data-lang="es">Pipelines con validación estricta por código y línea.</span><span data-lang="en" hidden>Pipelines needing code-and-line validation.</span></li>
+              </ul>
             </div>
-            <div class="dv-controls">
-              <button type="button" class="dv-btn" data-dv-toggle aria-label="Reproducir el vídeo"><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-              <div class="dv-dots" role="group" aria-label="Saltar a un paso del vídeo"><button type="button" data-dv-goto="0" aria-label="Paso 1: generar">1</button><button type="button" data-dv-goto="1" aria-label="Paso 2: validar">2</button><button type="button" data-dv-goto="2" aria-label="Paso 3: reparar">3</button><button type="button" data-dv-goto="3" aria-label="Paso 4: corregir">4</button><button type="button" data-dv-goto="4" aria-label="Paso 5: volver a validar">5</button><button type="button" data-dv-goto="5" aria-label="Paso 6: entregar JSON">6</button></div>
-              <button type="button" class="dv-btn" data-dv-restart aria-label="Reiniciar el vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+            <div class="fit-col is-no">
+              <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><span data-lang="es">Quédate con JSON</span><span data-lang="en" hidden>Keep JSON</span></h4>
+              <ul>
+                <li><span data-lang="es">Un solo objeto pequeño (<code>n=1</code>) sin caché de entrada.</span><span data-lang="en" hidden>Single tiny objects (<code>n=1</code>) without input caching.</span></li>
+                <li><span data-lang="es">Razonadores pequeños con prompts de reglas largas sin <code>lean</code>.</span><span data-lang="en" hidden>Small reasoning models without <code>lean</code> prompts.</span></li>
+              </ul>
             </div>
           </div>
-          <a class="text-link" href="/flujo/"><span data-lang="es">Inspeccionar el flujo paso a paso</span><span data-lang="en" hidden>Inspect the workflow step by step</span></a>
-        </div>
-      </details>
+        </article>
+      </div>
+
+      <!-- Stamped Engineering Seals -->
+      <div class="seal-strip" role="list" aria-label="Garantías técnicas verificadas">
+        <a class="seal-item" role="listitem" href="/docs/conformance/">
+          <strong>376 / 376</strong>
+          <span><span data-lang="es">Casos de conformidad Python, JS y TS</span><span data-lang="en" hidden>Conformance cases across Python, JS &amp; TS</span></span>
+        </a>
+        <a class="seal-item" role="listitem" href="/docs/errors/">
+          <strong>15 · E01–E21</strong>
+          <span><span data-lang="es">Códigos de error estables con línea y campo</span><span data-lang="en" hidden>Stable error codes with line &amp; field</span></span>
+        </a>
+        <a class="seal-item" role="listitem" href="/docs/python/">
+          <strong>0 deps</strong>
+          <span><span data-lang="es">Solo biblioteca estándar en Python y Node</span><span data-lang="en" hidden>Zero runtime dependencies in Python &amp; Node</span></span>
+        </a>
+        <a class="seal-item" role="listitem" href="/docs/forks/">
+          <strong>GBNF · Lark</strong>
+          <span><span data-lang="es">Compilador de gramáticas y 14 familias</span><span data-lang="en" hidden>Grammar compiler &amp; 14 sample families</span></span>
+        </a>
+      </div>
     </div>
   </section>
 
+  <!-- ═══════════ BAND 5: DROP-IN INTEGRATION & RECORDED RUN ═══════════ -->
+  <section class="landing-section landing-examples" aria-labelledby="run-title">
+    <div class="wrap run-grid">
+      <div class="integrate-col">
+        <div class="run-copy">
+          <span class="loose-index" aria-hidden="true">04</span>
+          <h2 id="run-title"><span data-lang="es">Tres líneas en tu código actual.</span><span data-lang="en" hidden>Three lines in your existing code.</span></h2>
+          <p><span data-lang="es">Tu proveedor, tus credenciales y tus tipos JSON siguen intactos.</span><span data-lang="en" hidden>Your provider, credentials, and JSON types stay untouched.</span></p>
+        </div>
+
+        <div class="stack-tabs" role="tablist" aria-label="Elegir integración">
+          <span class="spring-pill" aria-hidden="true"></span>
+          <button type="button" role="tab" aria-selected="true" data-panel="stack-py">Python SDK</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="stack-cli">CLI</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="stack-ts">Node / TS</button>
+        </div>
+
+        <div class="tilted-code-card">
+          <div id="stack-py" class="stack-panel" role="tabpanel">
+            <pre><code><span class="ck">from</span> minifmt.workflow <span class="ck">import</span> Workflow
+
+flow = Workflow(<span class="cs">".mini"</span>, lang=<span class="cs">"es"</span>,
+    prompt_style=<span class="cs">"lean"</span>, kv_cache_first=<span class="ck">True</span>)
+tickets = flow.run_compact(
+    tu_modelo, <span class="cs">"Clasifica los 20 tickets"</span>,
+    last_text_field=<span class="cs">"titulo"</span>, expected_records=<span class="cn">20</span>,
+)</code></pre>
+          </div>
+          <div id="stack-cli" class="stack-panel" role="tabpanel" hidden>
+            <pre><code><span class="cc"># 1. Crea tu contrato desde una muestra JSON o JSON Schema</span>
+mini build muestra.json --prefix ticket --out .mini
+<span class="cc"># 2. Conecta tu archivo Python existente con respaldo previo</span>
+mini integrate app.py --bundle .mini --apply</code></pre>
+          </div>
+          <div id="stack-ts" class="stack-panel" role="tabpanel" hidden>
+            <pre><code><span class="ck">import</span> { Contract, parse, specBlock } <span class="ck">from</span> <span class="cs">"@mini-format/core"</span>;
+
+<span class="ck">const</span> doc = parse(reply, contract, { strict: <span class="ck">false</span> });
+<span class="cc">// doc.records -> JSON tipado · doc.errors -> líneas a corregir</span></code></pre>
+          </div>
+          <div class="stack-card-links">
+            <a class="text-link" href="/docs/build/"><span data-lang="es">Guía de integración</span><span data-lang="en" hidden>Integration guide</span></a>
+            <a class="text-link" href="/docs/typescript/"><span data-lang="es">Docs TypeScript</span><span data-lang="en" hidden>TypeScript docs</span></a>
+            <a class="text-link" href="/demo/"><span data-lang="es">Probar con API propia</span><span data-lang="en" hidden>Test with your API key</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="replay-col">
+        <div class="trace-summary" aria-label="Resumen de ejecución de 20 tickets">
+          <div class="trace-head">
+            <strong><span data-lang="es">De respuesta a resultado</span><span data-lang="en" hidden>From response to result</span></strong>
+            <span>20 tickets</span>
+          </div>
+          <ol class="trace-pills">
+            <li><span class="tp-idx">1</span><span data-lang="es">La IA emite <code>.mini</code></span><span data-lang="en" hidden>AI emits <code>.mini</code></span></li>
+            <li><span class="tp-idx">2</span><span data-lang="es">Repair limpia <code>```mini</code></span><span data-lang="en" hidden>Repair strips fences</span></li>
+            <li><span class="tp-idx is-warn">3</span><span data-lang="es">Solo corrige línea 4</span><span data-lang="en" hidden>Fixes only line 4</span></li>
+            <li><span class="tp-idx is-ok">4</span><span data-lang="es">Entrega 20 / 20 JSON</span><span data-lang="en" hidden>Delivers 20 / 20 JSON</span></li>
+          </ol>
+        </div>
+
+        <details class="disclosure" id="flujo-animado">
+          <summary>
+            <span class="run-play" aria-hidden="true"></span>
+            <span class="run-label"><span data-lang="es">Ver la ejecución de 20 tickets</span><span data-lang="en" hidden>See the 20-ticket run</span><small><span data-lang="es">Grabación interactiva</span><span data-lang="en" hidden>Interactive replay</span></small></span>
+          </summary>
+          <div class="recorded-workflow">
+            <div class="demo-video workflow-demo" id="demo-playground">
+              <div class="dv-screen">
+                <div class="dv-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-dv-title>20 tickets · .mini → JSON</span><span class="dv-time" data-dv-time>0:00 / 0:36</span></div>
+                <pre class="dv-body" data-dv-body></pre>
+                <p class="dv-cap" data-dv-cap></p>
+                <div class="dv-progress" aria-hidden="true"><span data-dv-fill></span></div>
+              </div>
+              <div class="dv-controls">
+                <button type="button" class="dv-btn" data-dv-toggle aria-label="Reproducir el vídeo"><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+                <div class="dv-dots" role="group" aria-label="Saltar a un paso del vídeo"><button type="button" data-dv-goto="0" aria-label="Paso 1: generar">1</button><button type="button" data-dv-goto="1" aria-label="Paso 2: validar">2</button><button type="button" data-dv-goto="2" aria-label="Paso 3: reparar">3</button><button type="button" data-dv-goto="3" aria-label="Paso 4: corregir">4</button><button type="button" data-dv-goto="4" aria-label="Paso 5: volver a validar">5</button><button type="button" data-dv-goto="5" aria-label="Paso 6: entregar JSON">6</button></div>
+                <button type="button" class="dv-btn" data-dv-restart aria-label="Reiniciar el vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+              </div>
+            </div>
+            <a class="text-link" href="/flujo/"><span data-lang="es">Inspeccionar el flujo paso a paso</span><span data-lang="en" hidden>Inspect the workflow step by step</span></a>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ BAND 6: DARK POLARITY DOWNLOAD WORKSHOP ═══════════ -->
   <section class="landing-section landing-install" id="instalar" aria-labelledby="install-title">
+    <canvas class="drafting-grid" id="install-grid" data-grid-surface="dark" aria-hidden="true"></canvas>
     <div class="wrap install-grid">
       <div class="install-copy">
-        <h2 id="install-title"><span data-lang="es">Pruébalo con tus datos.</span><span data-lang="en" hidden>Try it with your data.</span></h2>
-        <p><span data-lang="es">Configura .mini con una muestra JSON de tu aplicación.</span><span data-lang="en" hidden>Set up .mini with a JSON sample from your app.</span></p>
-        <div class="landing-actions">
-          <a class="btn btn-solid" href="/downloads/mini-format-1.3.4.zip" download><span data-lang="es">Descargar .mini</span><span data-lang="en" hidden>Download .mini</span></a>
-          <a class="btn btn-ghost" href="/docs/quickstart/"><span data-lang="es">Guía de instalación</span><span data-lang="en" hidden>Install guide</span></a>
+        <div class="hero-stamp is-dark">
+          <span class="stamp-dot" aria-hidden="true"></span>
+          <code>Python 3.9+ · Node 22.6+ · MIT</code>
         </div>
-        <p><a class="text-link" data-lang="es" href="/downloads/#es-primera-prueba">Ver la primera prueba</a><a class="text-link" data-lang="en" href="/downloads/#en-first-run" hidden>Watch the first run</a></p>
+        <h2 id="install-title"><span data-lang="es">Descarga y pruébalo con tus datos.</span><span data-lang="en" hidden>Download and try it with your data.</span></h2>
+        <p><span data-lang="es">Un paquete autocontenido sin cuentas ni dependencias externas. Incluye prueba offline de 20 tickets.</span><span data-lang="en" hidden>Self-contained bundle with no accounts or external dependencies. Includes an offline 20-ticket test run.</span></p>
+
+        <div class="dl-card spotlight-card">
+          <div class="dl-card-head">
+            <div>
+              <strong><code>mini-format-1.3.4.zip</code></strong>
+              <span><span data-lang="es">Toolkit completo · 1,0 MB · listo sin conexión</span><span data-lang="en" hidden>Complete toolkit · 1.0 MB · ready offline</span></span>
+            </div>
+            <a class="btn btn-download" href="/downloads/mini-format-1.3.4.zip" download data-download-fx>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
+              <span data-lang="es">Descargar .mini</span><span data-lang="en" hidden>Download .mini</span>
+            </a>
+          </div>
+          <ul class="dl-manifest" aria-label="Contenido del paquete">
+            <li><code>mini_format-1.3.4-py3-none-any.whl</code><span>150 KB</span></li>
+            <li><code>mini-format-core-1.3.4.tgz</code><span>108 KB</span></li>
+            <li><code>examples/flujo-soporte/run.py</code><span><span data-lang="es">demo sin API key</span><span data-lang="en" hidden>offline demo</span></span></li>
+            <li><code>INSTALL.txt · SPEC.md</code><span><span data-lang="es">guía y norma</span><span data-lang="en" hidden>guide &amp; spec</span></span></li>
+          </ul>
+          <div class="dl-extra-links">
+            <a href="/downloads/mini_format-1.3.4-py3-none-any.whl" download data-download-fx>Python .whl</a>
+            <a href="/downloads/mini-format-core-1.3.4.tgz" download data-download-fx>Node .tgz</a>
+            <a href="/downloads/mini-format-1.3.4-example-families.zip" download data-download-fx><span data-lang="es">14 familias</span><span data-lang="en" hidden>14 families</span></a>
+            <a href="/downloads/SHA256SUMS.txt">SHA256SUMS</a>
+            <a href="/downloads/"><span data-lang="es">Todas las descargas</span><span data-lang="en" hidden>All downloads</span></a>
+          </div>
+        </div>
       </div>
-      <div class="install-commands">
-        <p><span data-lang="es">Desde la carpeta extraída</span><span data-lang="en" hidden>In the extracted folder</span></p>
-        <div class="cmd"><code>python -m pip install --no-index mini_format-1.3.4-py3-none-any.whl</code><button class="copy" type="button"><span class="sr"><span data-lang="es">Copiar comando de instalación</span><span data-lang="en" hidden>Copy install command</span></span><svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></button></div>
+
+      <div class="install-commands spotlight-card">
+        <div class="install-tabs" role="tablist" aria-label="Elegir método de instalación">
+          <span class="spring-pill" aria-hidden="true"></span>
+          <button type="button" role="tab" aria-selected="true" data-panel="inst-zip"><span data-lang="es">ZIP local</span><span data-lang="en" hidden>Local ZIP</span></button>
+          <button type="button" role="tab" aria-selected="false" data-panel="inst-pip">pip index</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="inst-node">Node / TS</button>
+        </div>
+
+        <div id="inst-zip" class="inst-panel" role="tabpanel">
+          <p class="inst-step"><span data-lang="es">1 · Desde la carpeta extraída</span><span data-lang="en" hidden>1 · In the extracted folder</span></p>
+          <div class="cmd"><code>python -m pip install --no-index mini_format-1.3.4-py3-none-any.whl</code><button class="copy" type="button"><span class="sr"><span data-lang="es">Copiar comando de instalación</span><span data-lang="en" hidden>Copy install command</span></span><svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></button></div>
+        </div>
+
+        <div id="inst-pip" class="inst-panel" role="tabpanel" hidden>
+          <p class="inst-step"><span data-lang="es">1 · Directo desde el índice del sitio (con SHA-256)</span><span data-lang="en" hidden>1 · Direct from site index (with SHA-256)</span></p>
+          <div class="cmd"><code>python -m pip install mini-format --index-url https://mini-format.pmoluna.com/simple/</code><button class="copy" type="button"><span class="sr"><span data-lang="es">Copiar comando pip</span><span data-lang="en" hidden>Copy pip command</span></span><svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></button></div>
+        </div>
+
+        <div id="inst-node" class="inst-panel" role="tabpanel" hidden>
+          <p class="inst-step"><span data-lang="es">1 · Biblioteca base Node 22.6+</span><span data-lang="en" hidden>1 · Base Node 22.6+ library</span></p>
+          <div class="cmd"><code>npm install ./mini-format-core-1.3.4.tgz</code><button class="copy" type="button"><span class="sr"><span data-lang="es">Copiar comando npm</span><span data-lang="en" hidden>Copy npm command</span></span><svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></button></div>
+        </div>
+
+        <p class="inst-step"><span data-lang="es">2 · Crea el formato con tus muestras JSON</span><span data-lang="en" hidden>2 · Build your format from JSON samples</span></p>
         <div class="cmd"><code>mini setup</code><button class="copy" type="button"><span class="sr"><span data-lang="es">Copiar mini setup</span><span data-lang="en" hidden>Copy mini setup</span></span><svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg></button></div>
-        <a class="text-link" href="/docs/typescript/"><span data-lang="es">Instalación en TypeScript</span><span data-lang="en" hidden>Install in TypeScript</span></a>
+
+        <div class="install-foot-links">
+          <a class="btn btn-ghost btn-sm" href="/docs/quickstart/"><span data-lang="es">Guía de instalación</span><span data-lang="en" hidden>Install guide</span></a>
+          <a class="text-link" data-lang="es" href="/downloads/#es-primera-prueba">Ver vídeo de primera prueba</a>
+          <a class="text-link" data-lang="en" href="/downloads/#en-first-run" hidden>Watch the first-run video</a>
+          <a class="text-link" href="/docs/typescript/"><span data-lang="es">Instalación en TypeScript</span><span data-lang="en" hidden>Install in TypeScript</span></a>
+        </div>
       </div>
     </div>
   </section>
@@ -110,8 +640,10 @@
 <!-- ═══════════ PIE ═══════════ -->
 <footer class="site-footer"><div class="wrap"><div class="fgrid"><div><h3><span data-lang="es">Aprender</span><span data-lang="en" hidden>Learn</span></h3><ul><li><a href="/flujo/"><span data-lang="es">Cómo funciona</span><span data-lang="en" hidden>How it works</span></a></li><li><a href="/docs/"><span data-lang="es">Documentación</span><span data-lang="en" hidden>Documentation</span></a></li><li><a href="/docs/quickstart/"><span data-lang="es">Inicio rápido</span><span data-lang="en" hidden>Quickstart</span></a></li></ul></div><div><h3><span data-lang="es">Probar</span><span data-lang="en" hidden>Try</span></h3><ul><li><a href="/playground/"><span data-lang="es">Playground</span><span data-lang="en" hidden>Playground</span></a></li><li><a href="/demo/"><span data-lang="es">Demo en vivo</span><span data-lang="en" hidden>Live demo</span></a></li><li><a href="/ejemplo/"><span data-lang="es">Ejemplos</span><span data-lang="en" hidden>Examples</span></a></li></ul></div><div><h3><span data-lang="es">Resultados</span><span data-lang="en" hidden>Results</span></h3><ul><li><a href="/validacion/"><span data-lang="es">Benchmarks</span><span data-lang="en" hidden>Benchmarks</span></a></li><li><a href="/economia/"><span data-lang="es">Calculadora de costos</span><span data-lang="en" hidden>Cost calculator</span></a></li><li><a href="/docs/metodologia/"><span data-lang="es">Metodología</span><span data-lang="en" hidden>Methodology</span></a></li></ul></div><div><h3><span data-lang="es">Proyecto</span><span data-lang="en" hidden>Project</span></h3><ul><li><a href="/downloads/mini-format-1.3.4-source.zip"><span data-lang="es">Código fuente</span><span data-lang="en" hidden>Source code</span></a></li><li><a href="/docs/python/"><span data-lang="es">Python</span><span data-lang="en" hidden>Python</span></a></li><li><a href="/docs/typescript/"><span data-lang="es">TypeScript</span><span data-lang="en" hidden>TypeScript</span></a></li><li><a href="/docs/licencia/"><span data-lang="es">Licencia MIT</span><span data-lang="en" hidden>MIT License</span></a></li></ul></div></div><div class="colophon"><span data-lang="es">mini-format 1.3.4 · SPEC 1.1 · Adrián Palma Obispo y Erick Palomino Santa Cruz · Universidad Peruana de Ciencias Aplicadas (UPC), 2026.</span><span data-lang="en" hidden>mini-format 1.3.4 · SPEC 1.1 · Adrián Palma Obispo and Erick Palomino Santa Cruz · Universidad Peruana de Ciencias Aplicadas (UPC), 2026.</span></div></div></footer>
 <!-- ═══════════ /PIE ═══════════ -->
-<script src="/docs.js"></script>
-<script defer src="/assets/sakuga-button.js"></script>
-<script defer src="/app.js"></script>
+<script src="/docs.js?v=302fd8ef1d85a1f4"></script>
+<script defer src="/assets/sakuga-button.js?v=9f9a357bf48d585e"></script>
+<script defer src="/assets/mini-fx.js?v=f33327dd09f9bea7"></script>
+<script defer src="/assets/mini-lineart.js?v=ed39d78e3a55e731"></script>
+<script defer src="/app.js?v=019dc2015747d694"></script>
 </body>
 </html>

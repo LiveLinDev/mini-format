@@ -32,25 +32,38 @@ def muestra(campos, filas):
         categoria, prioridad, titulo = fila.split(" ", 2)
         visibles.append(f'<span class="key">{escape(categoria)}</span> '
                         f'<span class="priority">{escape(prioridad)}</span> {escape(titulo)}')
-    return "\n".join(visibles), "[\n" + ",\n".join(registros) + "\n]"
+    json_compact = json.dumps(restaurado, ensure_ascii=False, separators=(",", ":"))
+    bytes_mini = len(compacto.encode("utf-8"))
+    bytes_json = len(json_compact.encode("utf-8"))
+    pct = round(100 * (1 - bytes_mini / bytes_json))
+    return ("\n".join(visibles), "[\n" + ",\n".join(registros) + "\n]",
+            bytes_mini, bytes_json, pct)
 
 
 def inyectar_portada(html, ctx):
     a = ctx.ambos
     campos_es = ("categoria", "prioridad", "titulo")
     campos_en = ("category", "priority", "title")
-    mini_es, json_es = muestra(campos_es, (("cuenta", "alta", "Error al iniciar sesión"),
-                                         ("pago", "media", "Cobro duplicado")))
-    mini_en, json_en = muestra(campos_en, (("account", "high", "Sign-in error"),
-                                         ("payment", "medium", "Duplicate charge")))
+    mini_es, json_es, b_mini_es, b_json_es, pct_es = muestra(
+        campos_es, (("cuenta", "alta", "Error al iniciar sesión"),
+                    ("pago", "media", "Cobro duplicado")))
+    mini_en, json_en, b_mini_en, b_json_en, pct_en = muestra(
+        campos_en, (("account", "high", "Sign-in error"),
+                    ("payment", "medium", "Duplicate charge")))
     campos = "".join(f'<li><code>{a(es, en)}</code><span>{a("Texto", "Text")}</span></li>'
                      for es, en in zip(campos_es, campos_en))
 
     cuerpo = f'''<div class="workbench-wrap" id="como-funciona">
+  <div class="wb-folder-tabs" aria-hidden="true">
+    <span class="wb-tab-pin">{a("Muestra real · 2 tickets", "Live sample · 2 tickets")}</span>
+    <span class="wb-tab-delta">{a(f"{b_mini_es} B .mini vs {b_json_es} B JSON (−{pct_es} %)",
+                                   f"{b_mini_en} B .mini vs {b_json_en} B JSON (-{pct_en}%)")}</span>
+  </div>
   <figure class="workbench" id="por-que" aria-labelledby="example-caption">
     <figcaption class="workbench-header" id="example-caption">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>
-      {a("Dos tickets de soporte", "Two support tickets")}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>
+      <span>{a("Dos tickets de soporte", "Two support tickets")}</span>
+      <span class="wb-header-tag">{a("Ida y vuelta sin pérdida", "Lossless round-trip")}</span>
     </figcaption>
     <fieldset class="example-format" aria-labelledby="example-caption">
       <input type="radio" name="example-format" id="view-mini" aria-controls="example-mini" checked>
@@ -58,6 +71,7 @@ def inyectar_portada(html, ctx):
       <input type="radio" name="example-format" id="view-json" aria-controls="example-json">
       <div class="flow-canvas">
         <div class="flow-nodes">
+          <span class="flow-indicator" aria-hidden="true"></span>
           <label class="flow-node" for="view-mini">
             <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/><circle cx="19" cy="17" r="2.5"/></svg></span>
             <span class="flow-node-name">{a("Modelo", "Model")}</span>
@@ -67,7 +81,7 @@ def inyectar_portada(html, ctx):
           <label class="flow-node" for="view-schema">
             <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-3 7-9.5V5l-7-3-7 3v7.5C5 19 12 22 12 22Z"/><path d="m9 12 2 2 4-4"/></svg></span>
             <span class="flow-node-name">{a("Validación", "Validation")}</span>
-            <span class="flow-node-type">{a("Esquema", "Schema")}</span>
+            <span class="flow-node-type">{a("Contrato", "Contract")}</span>
           </label>
           <span class="flow-edge flow-edge-json" aria-hidden="true"></span>
           <label class="flow-node" for="view-json">
@@ -79,20 +93,29 @@ def inyectar_portada(html, ctx):
       </div>
       <div class="example-editor">
         <div class="example-panel example-mini" id="example-mini">
-          <div class="editor-tab"><code>{a("respuesta.mini", "response.mini")}</code></div>
+          <div class="editor-tab">
+            <code>{a("respuesta.mini", "response.mini")}</code>
+            <span class="editor-badge">{a(f"{b_mini_es} bytes · sin claves", f"{b_mini_en} bytes · key-free")}</span>
+          </div>
           <pre><code>{a(mini_es, mini_en)}</code></pre>
-          <p>{a("Una fila por ticket. Los nombres de los campos ya están en el esquema.", "One row per ticket. The field names are already in the schema.")}</p>
+          <p>{a("La IA escribe una fila por ticket. Sin repetir claves ni comillas.", "AI writes one row per ticket. No repeated keys or quotes.")}</p>
         </div>
         <div class="example-panel example-schema" id="example-schema">
-          <div class="editor-tab"><code>{a("Esquema del ticket", "Ticket schema")}</code></div>
+          <div class="editor-tab">
+            <code>{a("contract.json · orden y tipos", "contract.json · order & types")}</code>
+            <span class="editor-badge">{a("3 campos", "3 fields")}</span>
+          </div>
           <ol class="editor-fields">{campos}</ol>
-          <p>{a(".mini verifica los campos, el tipo de dato y la cantidad de filas.", ".mini checks the fields, their types, and the number of rows.")}</p>
+          <p>{a(".mini valida orden, tipos y recuento fila por fila antes de entregar.", ".mini checks field order, types, and row count line by line.")}</p>
         </div>
         <div class="example-panel example-json" id="example-json">
-          <div class="editor-tab"><code>tickets.json</code></div>
+          <div class="editor-tab">
+            <code>tickets.json</code>
+            <span class="editor-badge is-ok">{a(f"{b_json_es} bytes · exacto", f"{b_json_en} bytes · exact")}</span>
+          </div>
           <pre><code>{a(json_es, json_en)}</code></pre>
           <p class="example-output"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-            {a("2 tickets validados y convertidos a JSON.", "2 tickets validated and converted to JSON.")}</p>
+            {a("2 tickets validados y restaurados a JSON sin cambios en tu código.", "2 tickets validated and restored to JSON with zero app changes.")}</p>
         </div>
         <button class="example-next" type="button" data-example-next hidden>
           <span class="next-schema">{a("Ver validación", "See validation")}</span>
