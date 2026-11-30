@@ -6,8 +6,9 @@
 .eco-wrap .lead{ max-width:62ch }
 .eco-sim{
   background:rgb(var(--raised));
-  border:1px solid rgb(var(--line));
+  border:1.5px solid rgb(var(--fg));
   border-radius:var(--r-panel);
+  box-shadow:var(--ink-shadow);
   padding:clamp(1rem, 4vw, 2.3rem);
   margin-block:1.8rem 1rem;
 }
@@ -23,21 +24,22 @@
   width:100%;
   color:rgb(var(--fg));
   background:rgb(var(--canvas));
-  border:1px solid rgb(var(--line));
+  border:1.5px solid rgb(var(--line));
   border-radius:var(--r-lg);
   font:inherit;
   padding:.55rem .65rem;
 }
+.eco-controls select{ padding-right:1.85rem; text-overflow:ellipsis }
 .eco-results{ border-top:1px solid rgb(var(--line)); padding-top:1rem; margin-top:1.2rem }
 .eco-out-box, .eco-card{
   padding:.9rem 1rem;
   background:rgb(var(--subtle));
-  border:1px solid rgb(var(--line));
+  border:1.5px solid rgb(var(--line));
   border-radius:var(--r-lg);
 }
 .eco-out-box small, .eco-card span{ color:rgb(var(--fg-muted)); font-size:.88rem; display:block }
 .eco-out-box strong, .eco-card strong{ font-size:1.3rem }
-.eco-out-box.is-win{ background:rgb(var(--accent-soft)) }
+.eco-out-box.is-win{ background:rgb(var(--accent-soft)); border-color:rgb(var(--accent) / .45) }
 .eco-out-box.is-win strong{ color:rgb(var(--accent-strong)) }
 .eco-measurements-body{ padding:0 clamp(1rem, 3vw, 1.5rem) 1.2rem }
 .eco-grid{ margin-bottom:1.05rem }

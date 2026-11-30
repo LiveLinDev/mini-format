@@ -6,9 +6,10 @@
 .val-heading h1{ font-size:clamp(2.55rem, 5vw, 4rem) }
 .val-native{
   margin-top:clamp(1.35rem, 4vw, 2.35rem);
-  border:1px solid rgb(var(--line));
+  border:1.5px solid rgb(var(--fg));
   border-radius:var(--r-panel);
   background:rgb(var(--raised));
+  box-shadow:var(--ink-shadow);
 }
 .val-native-compare{
   position:relative;
@@ -40,18 +41,19 @@
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   max-inline-size:100%;
-  padding:.2rem;
-  border:1px solid rgb(var(--line));
+  padding:.22rem;
+  border:1.5px solid rgb(var(--fg) / .24);
   border-radius:var(--r-lg);
   background:rgb(var(--subtle));
 }
 .val-native-selection{
   position:absolute;
-  inset:.2rem auto .2rem .2rem;
-  width:calc(50% - .2rem);
+  inset:.22rem auto .22rem .22rem;
+  width:calc(50% - .22rem);
   border-radius:var(--r);
+  border:1px solid rgb(var(--accent) / .45);
   background:rgb(var(--raised));
-  box-shadow:0 1px 3px rgb(var(--fg) / .13);
+  box-shadow:0 2px 0 rgb(var(--fg) / .14);
   pointer-events:none;
   transform:translateX(0);
 }

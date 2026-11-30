@@ -411,6 +411,80 @@
     requestAnimationFrame(frame);
   }
 
+  /* ---------------- Desktop Top Nav Spring Pill ---------------- */
+  function initNavSpring() {
+    var nav = document.querySelector(".site-header .nav-links");
+    if (!nav || nav.querySelector(".nav-spring-pill")) return;
+    var items = Array.prototype.slice.call(nav.querySelectorAll("li:not(.nav-cta) > a"));
+    if (!items.length) return;
+    var pill = document.createElement("span");
+    pill.className = "nav-spring-pill";
+    pill.setAttribute("aria-hidden", "true");
+    nav.appendChild(pill);
+
+    var spring = new MiniSpring(0, 380, 27);
+    var widthSpring = new MiniSpring(0, 380, 28);
+    var rafId = 0;
+    var lastTime = 0;
+    var currentIdx = items.findIndex(function (a) { return a.hasAttribute("aria-current"); });
+
+    function place(idx, instant) {
+      if (window.innerWidth < 960 || idx < 0 || !items[idx]) {
+        pill.classList.remove("is-visible");
+        return;
+      }
+      var cr = nav.getBoundingClientRect();
+      var ir = items[idx].getBoundingClientRect();
+      var x = ir.left - cr.left;
+      var w = ir.width;
+      if (w <= 0) return;
+      pill.classList.add("is-visible");
+      if (instant || isReduced) {
+        spring.x = spring.to = x; spring.v = 0;
+        widthSpring.x = widthSpring.to = w; widthSpring.v = 0;
+        pill.style.transform = "translateX(" + x.toFixed(2) + "px)";
+        pill.style.width = w.toFixed(2) + "px";
+        return;
+      }
+      spring.to = x;
+      widthSpring.to = w;
+      if (!rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(step);
+      }
+    }
+
+    function step(now) {
+      var dt = Math.min(0.034, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      var x = spring.step(dt);
+      var w = widthSpring.step(dt);
+      pill.style.transform = "translateX(" + x.toFixed(2) + "px)";
+      pill.style.width = Math.max(24, w).toFixed(2) + "px";
+      if (Math.abs(x - spring.to) < 0.25 && Math.abs(spring.v) < 2 && Math.abs(w - widthSpring.to) < 0.25) {
+        rafId = 0;
+        pill.style.transform = "translateX(" + spring.to.toFixed(2) + "px)";
+        pill.style.width = widthSpring.to.toFixed(2) + "px";
+        return;
+      }
+      rafId = requestAnimationFrame(step);
+    }
+
+    items.forEach(function (a, i) {
+      a.addEventListener("pointerenter", function () { place(i, false); });
+      a.addEventListener("focus", function () { place(i, false); });
+    });
+    nav.addEventListener("pointerleave", function () { place(currentIdx, false); });
+    window.addEventListener("resize", function () { place(currentIdx, true); });
+    requestAnimationFrame(function () { place(currentIdx, true); });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initNavSpring);
+  } else {
+    initNavSpring();
+  }
+
   window.MiniFX = {
     Spring: MiniSpring,
     syncPalette: syncSakugaPalette,
@@ -421,6 +495,7 @@
     showToast: showToast,
     initDraftingGrid: initDraftingGrid,
     initSpotlights: initSpotlights,
+    initNavSpring: initNavSpring,
     animateCount: animateCount
   };
 })();

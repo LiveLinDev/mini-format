@@ -47,7 +47,11 @@ JS_FLAG = '<script>document.documentElement.classList.add("js")</script>'
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800'
+         '&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700'
          '&family=Martian+Mono:wght@400;500;600;700&display=swap">')
+SCRIPTS = ('<script src="/assets/sakuga-button.js" defer></script>'
+           '<script src="/assets/mini-fx.js" defer></script>'
+           '<script src="/assets/site-fx.js" defer></script>')
 
 
 def ambos(es: str, en: str) -> str:
@@ -194,7 +198,7 @@ def ruta_activa(activo: str) -> str:
 
 def cabeza() -> str:
     """Bloque común del <head> de las páginas generadas: marca de JS, tipografías y hojas compartidas."""
-    return JS_FLAG + FONTS + '<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/docs.css">'
+    return JS_FLAG + FONTS + '<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/docs.css">' + SCRIPTS
 
 
 def cabecera(activo: str = "", portada: bool = False) -> str:
@@ -763,7 +767,7 @@ TRADUCCIONES = [
 def construir_playground() -> None:
     tpl = (RAIZ / "playground" / "template.html").read_text(encoding="utf-8")
     # 1) estilos del sitio en lugar de los propios
-    tpl = re.sub(r"<style>.*?</style>", lambda _: JS_FLAG + FONTS + '<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/playground.css">', tpl, count=1, flags=re.S)
+    tpl = re.sub(r"<style>.*?</style>", lambda _: JS_FLAG + FONTS + '<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/playground.css">' + SCRIPTS, tpl, count=1, flags=re.S)
     # 2) cabecera del sitio + barra de pestañas (mismo <nav> y #themeBtn que espera el motor)
     cab = cabecera("playground") + '''
 <div class="pg-nav"><div class="wrap">

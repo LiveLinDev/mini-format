@@ -227,3 +227,16 @@ def test_landing_interactive_labs_download_and_tabs(page, base_url):
         page.goto(base_url + route)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), route
 
+    # #demo-playground wraps cleanly at desktop (1440px) & mobile (390px) across all 6 steps
+    for width in (1440, 390):
+        page.set_viewport_size({"width": width, "height": 800})
+        page.goto(base_url + "/")
+        page.locator("#flujo-animado summary").click()
+        pw.expect(page.locator("#demo-playground")).to_be_visible()
+        for step in range(6):
+            page.locator(f'[data-dv-goto="{step}"]').click()
+            pw.expect(page.locator("[data-dv-body] .dv-item").first).to_be_visible()
+            overflow = page.locator("[data-dv-body]").evaluate("el => el.scrollWidth > el.clientWidth")
+            assert not overflow, f"dv-body overflow at width={width} step={step}"
+
+

@@ -356,19 +356,113 @@
 
   /* ---------------- 8. Recorded 20-Ticket Workflow Player ---------------- */
   var DV_PLAYGROUND = IS_EN ? [
-    {"titulo": "01 · AI generates .mini", "dur": 6000, "cap": "1 · The contract explains how to return 20 tickets.", "lineas": [[["c", "Input: 20 support messages\n"]], [["f", "Requested output: .mini\n\n"]], [["", "ticket|v=1|n=20|h=79a88ccdd100\n1|Error al iniciar sesión|acceso|alta\n2|Cobro duplicado|facturacion|alta\n"]], [["e", "tres|Panel lento|rendimiento|media\n"]], [["c", "… 17 more tickets\n"]]]},
-    {"titulo": "02 · Validate", "dur": 6000, "cap": "2 · Validation detects Markdown marks around the data.", "lineas": [[["c", "Initial validation\n\n"]], [["E", "Markdown wrapper detected\n"]], [["", "The ```mini marks are not part of the format.\n\n"]], [["c", "The app has not received any data yet.\n"]]]},
-    {"titulo": "03 · Repair", "dur": 6000, "cap": "3 · Repair cleans formatting marks without inventing data.", "lineas": [[["f", "Local Repair\n\n"]], [["", "Remove ```mini and ``` fences\nNormalize line endings\n\n"]], [["e", "The ID \"tres\" still needs a correction.\n"]]]},
-    {"titulo": "04 · Ask AI to correct", "dur": 6000, "cap": "4 · AI corrects the rejected line, keeping all others.", "lineas": [[["c", "Only the invalid line is replaced.\n\n"]], [["s", "3|Panel lento|rendimiento|media\n\n"]], [["", "19 valid tickets preserved\n1 ticket corrected\n"]]]},
-    {"titulo": "05 · Validate again", "dur": 6000, "cap": "5 · All 20 records must follow the contract.", "lineas": [[["f", "Second validation\n\n"]], [["s", "20 valid tickets\n0 errors\n\n"]], [["c", "The expected count is checked too.\n"]]]},
-    {"titulo": "06 · Deliver JSON", "dur": 6000, "cap": "6 · The parser returns the objects your app already uses.", "lineas": [[["s", "JSON ready to store and assign\n\n"]], [["", "[\n  {\"id\": 1, \"titulo\": \"…\",\n   \"categoria\": \"acceso\", \"prioridad\": \"alta\"},\n  … 19 more objects\n]\n\n"]], [["c", "History saved: reply → correction → JSON\n"]]]}
+    {
+      "titulo": "01 · AI emits .mini",
+      "dur": 6000,
+      "cap": "1 · Your prompt sends the .mini contract. The AI writes compact pipe-separated lines.",
+      "lineas": [
+        { "tag": "Header", "tone": "info", "code": "ticket|v=1|n=20|h=79a88ccdd100", "hl": "n=20", "hint": "Declares record type (ticket), expected count (n=20) and contract hash." },
+        { "tag": "Valid rows", "tone": "ok", "code": "1|Error al iniciar sesión|acceso|alta\n2|Cobro duplicado|facturacion|alta", "hl": "|", "hint": "No repeated JSON keys — each '|' separates one field." },
+        { "tag": "Typo in row 3", "tone": "err", "code": "tres|Panel lento|rendimiento|media", "hl": "tres", "hint": "ID must be an integer, but the model wrote \"tres\"." }
+      ]
+    },
+    {
+      "titulo": "02 · Validator inspects",
+      "dur": 6000,
+      "cap": "2 · Before touching your DB, .mini checks markdown wrappers and field types.",
+      "lineas": [
+        { "tag": "What happened", "tone": "err", "code": "Markdown wrapper detected: ```mini ... ```", "hl": "```mini", "hint": "The AI wrapped its reply in markdown code fences — not valid data by itself." },
+        { "tag": "App safety", "tone": "info", "code": "0 unverified records passed to your app", "hl": "0 unverified", "hint": "Nothing is saved until structure, count and field types match the contract." }
+      ]
+    },
+    {
+      "titulo": "03 · Local Repair cleans fences",
+      "dur": 6000,
+      "cap": "3 · Local rules strip formatting noise cleanly with zero extra API calls.",
+      "lineas": [
+        { "tag": "Local cleanup", "tone": "fix", "code": "Strip ```mini / ``` fences + normalize line endings", "hl": "```mini / ```", "hint": "Mechanical cleanup runs locally in <1ms without inventing values." },
+        { "tag": "Pinned fault", "tone": "err", "code": "Line 3 field `id`: \"tres\" is not int", "hl": "\"tres\"", "hint": "19 rows pass immediately. Only row 3 needs the AI to clarify." }
+      ]
+    },
+    {
+      "titulo": "04 · Targeted AI correction",
+      "dur": 6000,
+      "cap": "4 · Instead of regenerating all 20 items, the model replaces only line 3.",
+      "lineas": [
+        { "tag": "Corrected row", "tone": "ok", "code": "3|Panel lento|rendimiento|media", "hl": "3|", "hint": "Replaced \"tres\" with integer 3; category & priority match allowed enums." },
+        { "tag": "Batch diff", "tone": "info", "code": "19 unchanged tickets kept · 1 ticket patched", "hl": "1 ticket patched", "hint": "Minimizes latency and avoids introducing new errors in rows that already passed." }
+      ]
+    },
+    {
+      "titulo": "05 · Final contract verification",
+      "dur": 6000,
+      "cap": "5 · Second validation confirms schema, enum values, and expected count (20/20).",
+      "lineas": [
+        { "tag": "Contract passed", "tone": "ok", "code": "20 / 20 valid tickets · 0 schema errors", "hl": "20 / 20", "hint": "Exact match on header version, row count and every field type." }
+      ]
+    },
+    {
+      "titulo": "06 · Deliver typed JSON",
+      "dur": 6000,
+      "cap": "6 · The parser returns the normal JSON objects your application code already expects.",
+      "lineas": [
+        { "tag": "App output", "tone": "ok", "code": "JSON ready to store and assign\n[{\"id\": 1, \"titulo\": \"…\", \"categoria\": \"acceso\", \"prioridad\": \"alta\"}, …]", "hl": "JSON ready to store", "hint": "Typed objects ready for DB insert, routing, or UI state — plus full trace." }
+      ]
+    }
   ] : [
-    {"titulo": "01 · La IA genera .mini", "dur": 6000, "cap": "1 · El contrato explica cómo devolver 20 tickets.", "lineas": [[["c", "Entrada: 20 mensajes de soporte\n"]], [["f", "Salida pedida: .mini\n\n"]], [["", "ticket|v=1|n=20|h=79a88ccdd100\n1|Error al iniciar sesión|acceso|alta\n2|Cobro duplicado|facturacion|alta\n"]], [["e", "tres|Panel lento|rendimiento|media\n"]], [["c", "… 17 tickets más\n"]]]},
-    {"titulo": "02 · Validar", "dur": 6000, "cap": "2 · El validador detecta marcas Markdown alrededor de los datos.", "lineas": [[["c", "Validación inicial\n\n"]], [["E", "Envoltorio Markdown detectado\n"]], [["", "Las marcas ```mini no forman parte del formato.\n\n"]], [["c", "La aplicación aún no recibe datos.\n"]]]},
-    {"titulo": "03 · Repair", "dur": 6000, "cap": "3 · Repair limpia las marcas de formato, sin inventar datos.", "lineas": [[["f", "Repair local\n\n"]], [["", "Quitar las marcas ```mini y ```\nNormalizar los saltos de línea\n\n"]], [["e", "El ID \"tres\" todavía necesita corrección.\n"]]]},
-    {"titulo": "04 · Corregir con la IA", "dur": 6000, "cap": "4 · La IA corrige la línea rechazada; conserva las demás.", "lineas": [[["c", "Solo se reemplaza la línea inválida.\n\n"]], [["s", "3|Panel lento|rendimiento|media\n\n"]], [["", "19 tickets válidos conservados\n1 ticket corregido\n"]]]},
-    {"titulo": "05 · Volver a validar", "dur": 6000, "cap": "5 · Los 20 registros deben cumplir el contrato.", "lineas": [[["f", "Segunda validación\n\n"]], [["s", "20 tickets válidos\n0 errores\n\n"]], [["c", "Se comprueba también la cantidad esperada.\n"]]]},
-    {"titulo": "06 · Entregar JSON", "dur": 6000, "cap": "6 · El parser entrega los objetos que tu aplicación ya usa.", "lineas": [[["s", "JSON listo para guardar y asignar\n\n"]], [["", "[\n  {\"id\": 1, \"titulo\": \"…\",\n   \"categoria\": \"acceso\", \"prioridad\": \"alta\"},\n  … 19 objetos más\n]\n\n"]], [["c", "Historial guardado: respuesta → corrección → JSON\n"]]]}
+    {
+      "titulo": "01 · La IA genera .mini",
+      "dur": 6000,
+      "cap": "1 · El contrato pide filas separadas por '|', sin repetir nombres de campo.",
+      "lineas": [
+        { "tag": "Cabecera", "tone": "info", "code": "ticket|v=1|n=20|h=79a88ccdd100", "hl": "n=20", "hint": "Declara el tipo (ticket), cuántos registros esperan (n=20) y la huella del contrato." },
+        { "tag": "Filas válidas", "tone": "ok", "code": "1|Error al iniciar sesión|acceso|alta\n2|Cobro duplicado|facturacion|alta", "hl": "|", "hint": "Cada '|' separa un campo: id, título, categoría y prioridad." },
+        { "tag": "Fallo en fila 3", "tone": "err", "code": "tres|Panel lento|rendimiento|media", "hl": "tres", "hint": "El campo id exige número entero, pero la IA escribió \"tres\"." }
+      ]
+    },
+    {
+      "titulo": "02 · Validar",
+      "dur": 6000,
+      "cap": "2 · El validador revisa formato, cantidad y tipos antes de pasar datos a tu app.",
+      "lineas": [
+        { "tag": "Envoltorio Markdown", "tone": "err", "code": "Las marcas ```mini y ``` envuelven los datos", "hl": "```mini", "hint": "Muchas IA responden dentro de bloques Markdown; no forman parte del contrato." },
+        { "tag": "App protegida", "tone": "info", "code": "0 registros sin validar entregados a tu app", "hl": "0 registros", "hint": "Tu base de datos no recibe nada hasta que los 20 tickets cumplan las reglas." }
+      ]
+    },
+    {
+      "titulo": "03 · Repair local",
+      "dur": 6000,
+      "cap": "3 · Repair limpia envoltorios mecánicos al instante, sin gastar otra llamada ni inventar datos.",
+      "lineas": [
+        { "tag": "Limpieza local", "tone": "fix", "code": "Quita ```mini / ``` y normaliza saltos de línea", "hl": "```mini / ```", "hint": "Solo retira ruido sintáctico determinista; nunca rellena campos faltantes." },
+        { "tag": "Error aislado", "tone": "err", "code": "Línea 3 · campo `id`: \"tres\" no es entero", "hl": "\"tres\"", "hint": "19 filas ya pasaron; solo se señala la línea exacta que falla." }
+      ]
+    },
+    {
+      "titulo": "04 · Corregir solo 1 línea",
+      "dur": 6000,
+      "cap": "4 · En vez de rehacer los 20 tickets, la IA corrige únicamente la línea rechazada.",
+      "lineas": [
+        { "tag": "Línea corregida", "tone": "ok", "code": "3|Panel lento|rendimiento|media", "hl": "3|", "hint": "Sustituye \"tres\" por 3 y mantiene válidos categoría y prioridad." },
+        { "tag": "Resultado parcial", "tone": "info", "code": "19 tickets conservados · 1 ticket corregido", "hl": "1 ticket corregido", "hint": "Menos tokens de corrección y cero riesgo de romper lo que ya estaba bien." }
+      ]
+    },
+    {
+      "titulo": "05 · Volver a validar",
+      "dur": 6000,
+      "cap": "5 · Segunda validación: los 20 registros cumplen tipo, lista cerrada y conteo n=20.",
+      "lineas": [
+        { "tag": "Contrato cumplido", "tone": "ok", "code": "20 tickets válidos · 0 errores", "hl": "20 tickets válidos", "hint": "Verifica versión, cantidad esperada (n=20) y cada columna." }
+      ]
+    },
+    {
+      "titulo": "06 · Entregar JSON",
+      "dur": 6000,
+      "cap": "6 · El parser entrega los objetos JSON normales que tu aplicación ya sabe usar.",
+      "lineas": [
+        { "tag": "Salida para tu app", "tone": "ok", "code": "JSON listo para guardar y asignar\n[{\"id\": 1, \"titulo\": \"…\", \"categoria\": \"acceso\", \"prioridad\": \"alta\"}, …]", "hl": "JSON listo para guardar", "hint": "Objetos listos para guardar en BD o enrutar — con traza completa del proceso." }
+      ]
+    }
   ];
 
   function dvInit(id, ESCENAS, bucle) {
@@ -391,18 +485,56 @@
       tiempo.textContent = formato(e) + " / " + formato(total);
       fill.style.transform = "scaleX(" + e / total + ")";
     }
-    function pintarLinea(frags) {
-      frags.forEach(function (t) {
-        var s = document.createElement("span");
-        if (t[0]) s.className = t[0] === "E" ? "cod" : t[0];
-        s.textContent = t[1];
-        cuerpo.appendChild(s);
-      });
+    function appendHighlight(codeEl, text, hl) {
+      if (!hl) { codeEl.textContent = text; return; }
+      var pos = text.indexOf(hl);
+      if (pos < 0) { codeEl.textContent = text; return; }
+      if (pos > 0) codeEl.appendChild(document.createTextNode(text.slice(0, pos)));
+      var mark = document.createElement("mark");
+      mark.className = "dv-hl";
+      mark.textContent = hl;
+      codeEl.appendChild(mark);
+      var rest = text.slice(pos + hl.length);
+      if (rest) codeEl.appendChild(document.createTextNode(rest));
+    }
+    function pintarLinea(item) {
+      var card = document.createElement("div");
+      card.className = "dv-item" + (item.tone ? " is-" + item.tone : "");
+      if (item.tag) {
+        var tag = document.createElement("span");
+        tag.className = "dv-tag";
+        tag.textContent = item.tag;
+        card.appendChild(tag);
+      }
+      if (item.code) {
+        var code = document.createElement("code");
+        code.className = "dv-code";
+        appendHighlight(code, item.code, item.hl);
+        card.appendChild(code);
+      }
+      if (item.hint) {
+        var row = document.createElement("div");
+        row.className = "dv-hint-row";
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "dv-ptr");
+        svg.setAttribute("viewBox", "0 0 16 16");
+        svg.setAttribute("aria-hidden", "true");
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M4 2v7h8M9 6l3 3-3 3");
+        svg.appendChild(path);
+        var hint = document.createElement("p");
+        hint.className = "dv-hint";
+        hint.textContent = item.hint;
+        row.appendChild(svg);
+        row.appendChild(hint);
+        card.appendChild(row);
+      }
+      cuerpo.appendChild(card);
     }
     function revelar() {
       clearTimeout(lineaT);
       var esc = ESCENAS[actual];
-      var paso = Math.min(650, (esc.dur * 0.55) / Math.max(esc.lineas.length, 1));
+      var paso = Math.min(580, (esc.dur * 0.48) / Math.max(esc.lineas.length, 1));
       (function sig() {
         if (vistos >= esc.lineas.length) return;
         pintarLinea(esc.lineas[vistos++]);
@@ -456,7 +588,24 @@
     function terminar() { pausar(); fin = true; toggle.setAttribute("aria-label", IS_EN ? "Replay video" : "Volver a reproducir el vídeo"); }
     toggle.addEventListener("click", function () { if (sonando) pausar(); else reproducir(); });
     restart.addEventListener("click", function () { var s = sonando; pausar(); irA(0); if (s) { cuerpo.textContent = ""; vistos = 0; reproducir(); } });
-    dots.forEach(function (d) { d.addEventListener("click", function () { irA(Number(d.dataset.dvGoto)); }); });
+    dots.forEach(function (d) {
+      d.addEventListener("click", function () {
+        var idx = Number(d.dataset.dvGoto);
+        irA(idx);
+        if (!sinMovimiento) {
+          if (efectos) {
+            var pt = efectos.at(d, 0.5, 0.2);
+            efectos.ticks(pt.x, pt.y, { n: 3, r: 8, len: 10, dir: -Math.PI / 2, fan: 0.8, life: 0.3 });
+            efectos.wob(d, 0.9);
+          }
+          if (miniFx && idx === 5) {
+            miniFx.burstAt(d, { tone: "emerald", label: "20/20 JSON" });
+          } else if (miniFx && idx === 1) {
+            miniFx.burstAt(d, { tone: "vermilion" });
+          }
+        }
+      });
+    });
     irA(0);
     var auto = !sinMovimiento, empezo = false, fuera = false;
     if ("IntersectionObserver" in window) {

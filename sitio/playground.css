@@ -2,30 +2,31 @@
    Los selectores (.panel, .card, .chip, .bar, .row, .grid, .kv, .fields…) los usa el motor de la
    página (js/mini.js + template) y no se renombran; solo cambia su aspecto. */
 body{ font-size:.92rem }
-.pg-nav{ position:sticky; top:var(--header-h); z-index:40; background:rgb(var(--canvas)); border-bottom:1px solid rgb(var(--line)) }
-.pg-nav .wrap{ display:flex; align-items:center; gap:.4rem; overflow-x:auto; scrollbar-width:none; padding-block:.55rem }
-.pg-nav nav{ display:flex; gap:.35rem }
-.pg-nav nav button{ background:transparent; border:1px solid transparent; padding:.42rem .85rem; border-radius:var(--r-lg); color:rgb(var(--fg-muted)); cursor:pointer; font:inherit; font-size:.84rem; font-weight:600; white-space:nowrap }
-.pg-nav nav button.active{ background:rgb(var(--accent-soft)); color:rgb(var(--accent-strong)) }
-.pg-nav nav button:hover:not(.active){ background:rgb(var(--subtle)); color:rgb(var(--fg)) }
-.pg-nav .toggle{ margin-left:auto; border:1px solid rgb(var(--line)); background:transparent; color:rgb(var(--fg-muted)); border-radius:var(--r-lg); width:34px; height:34px; cursor:pointer; flex:none }
+.pg-nav{ position:sticky; top:var(--header-h); z-index:40; background:rgb(var(--canvas) / .94); backdrop-filter:blur(8px); border-bottom:1.5px solid rgb(var(--fg) / .16) }
+.pg-nav .wrap{ display:flex; align-items:center; gap:.4rem; overflow-x:auto; scrollbar-width:none; padding-block:.58rem }
+.pg-nav nav{ display:flex; gap:.4rem }
+.pg-nav nav button{ background:transparent; border:1.5px solid transparent; padding:.42rem .9rem; border-radius:var(--r-lg); color:rgb(var(--fg-muted)); cursor:pointer; font:inherit; font-size:.84rem; font-weight:650; white-space:nowrap; transition:transform var(--d-fast) var(--ease-spring), background var(--d-fast), border-color var(--d-fast), color var(--d-fast) }
+.pg-nav nav button.active{ background:rgb(var(--accent-soft)); border-color:rgb(var(--accent) / .45); color:rgb(var(--accent-strong)); box-shadow:0 2px 0 rgb(var(--fg) / .12) }
+.pg-nav nav button:hover:not(.active){ background:rgb(var(--subtle)); color:rgb(var(--fg)); transform:translateY(-1px) }
+.pg-nav .toggle{ margin-left:auto; border:1.5px solid rgb(var(--line)); background:rgb(var(--raised)); color:rgb(var(--fg)); border-radius:var(--r-lg); width:36px; height:36px; cursor:pointer; flex:none; transition:border-color var(--d-fast), transform var(--d-fast) var(--ease-spring) }
+.pg-nav .toggle:hover{ border-color:rgb(var(--accent)); transform:translateY(-1px) }
 /* misma columna enmarcada que la portada: 1216px con reglas laterales */
 main{ max-width:var(--container); margin:0 auto; padding:0 var(--gutter) 4rem; border-inline:1px solid rgb(var(--line)) }
 @media (max-width:calc(76rem + 4rem)){ main{ border-inline:0 } }
 .tab{ display:none } .tab.active{ display:block }
 .grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem } @media (max-width:1000px){ .grid{ grid-template-columns:minmax(0,1fr) } }
-.panel{ background:rgb(var(--raised)); border:1px solid rgb(var(--line)); border-radius:var(--r-xl); padding:1rem 1.1rem; min-width:0 }
+.panel{ background:rgb(var(--raised)); border:1.5px solid rgb(var(--line)); border-radius:var(--r-xl); padding:1rem 1.1rem; min-width:0; box-shadow:var(--ink-shadow) }
 .panel h2{ font-family:var(--f-mono); font-size:.68rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:rgb(var(--fg-faint)); margin:0 0 .75rem; line-height:1.4 }
-textarea,pre,code,.mono{ font-family:var(--f-mono); font-size:.8rem; letter-spacing:-.03em }
-textarea{ width:100%; min-height:280px; border:1px solid rgb(var(--line)); border-radius:var(--r-lg); padding:.75rem; background:rgb(var(--subtle)); color:rgb(var(--fg)); resize:vertical; white-space:pre; overflow:auto; line-height:1.6 }
-textarea:focus{ outline:none; border-color:rgb(var(--accent)); box-shadow:0 0 0 3px rgb(var(--accent) / .18) }
-pre{ background:rgb(var(--slab)); color:rgb(var(--on-slab)); border-radius:var(--r-lg); padding:.85rem; overflow:auto; max-height:440px; margin:0; white-space:pre; line-height:1.65 }
-select,input[type=text],input[type=number]{ font:inherit; font-size:.86rem; padding:.42rem .6rem; border:1px solid rgb(var(--line)); border-radius:var(--r-lg); background:rgb(var(--canvas)); color:rgb(var(--fg)) }
+textarea,pre,code,.mono{ font-family:var(--f-mono); font-size:.8rem; letter-spacing:-.025em }
+textarea{ width:100%; min-height:280px; border:1.5px solid rgb(var(--line)); border-radius:var(--r-lg); padding:.75rem; background:rgb(var(--subtle)); color:rgb(var(--fg)); resize:vertical; white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:hidden; line-height:1.6 }
+textarea:focus{ outline:none; border-color:rgb(var(--accent)); box-shadow:0 0 0 3px rgb(var(--accent) / .2) }
+pre{ background:rgb(var(--slab)); color:rgb(var(--on-slab)); border-radius:var(--r-lg); padding:.85rem; overflow:auto; max-height:440px; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.65 }
+select,input[type=text],input[type=number]{ font:inherit; font-size:.86rem; padding:.44rem .65rem; border:1.5px solid rgb(var(--line)); border-radius:var(--r-lg); background:rgb(var(--canvas)); color:rgb(var(--fg)) }
 label{ display:inline-flex; align-items:center; gap:.4rem; font-size:.84rem; color:rgb(var(--fg-muted)) }
-button.primary{ background:rgb(var(--action)); color:rgb(var(--action-text)); border:none; padding:.5rem 1rem; border-radius:var(--r-lg); cursor:pointer; font:inherit; font-size:.86rem; font-weight:650 }
-button.primary:hover{ background:rgb(var(--action-hover)) }
-button.ghost{ background:transparent; border:1px solid rgb(var(--line)); padding:.45rem .85rem; border-radius:var(--r-lg); cursor:pointer; font:inherit; font-size:.84rem; color:rgb(var(--fg)) }
-button.ghost:hover{ background:rgb(var(--subtle)) }
+button.primary{ background:rgb(var(--action)); color:rgb(var(--action-text)); border:1.5px solid rgb(var(--fg)); box-shadow:var(--ink-shadow); padding:.5rem 1.05rem; border-radius:var(--r-lg); cursor:pointer; font:inherit; font-size:.86rem; font-weight:700; transition:transform var(--d-fast) var(--ease-spring), background var(--d-fast) }
+button.primary:hover{ background:rgb(var(--action-hover)); transform:translateY(-1px) }
+button.ghost{ background:rgb(var(--raised)); border:1.5px solid rgb(var(--line)); padding:.45rem .85rem; border-radius:var(--r-lg); cursor:pointer; font:inherit; font-size:.84rem; font-weight:600; color:rgb(var(--fg)); transition:transform var(--d-fast) var(--ease-spring), border-color var(--d-fast), background var(--d-fast) }
+button.ghost:hover{ background:rgb(var(--subtle)); border-color:rgb(var(--fg) / .35); transform:translateY(-1px) }
 .row{ display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; margin-bottom:.75rem }
 .chips{ display:flex; gap:.4rem; flex-wrap:wrap }
 .chip{ background:rgb(var(--accent-soft)); color:rgb(var(--accent-strong)); padding:.1rem .55rem; border-radius:999px; font-size:.72rem; font-family:var(--f-mono); letter-spacing:-.02em }
@@ -33,8 +34,8 @@ button.ghost:hover{ background:rgb(var(--subtle)) }
 ul.errors{ margin:.6rem 0 0; padding-left:1.1rem; font-family:var(--f-mono); font-size:.78rem; letter-spacing:-.02em } ul.errors li{ color:rgb(var(--danger)); margin-top:.2rem }
 table{ border-collapse:collapse; width:100%; font-size:.84rem } th,td{ text-align:left; padding:.45rem .6rem; border-bottom:1px solid rgb(var(--line)); vertical-align:top } th{ color:rgb(var(--fg-muted)); font-weight:600; font-size:.7rem; font-family:var(--f-mono); text-transform:uppercase; letter-spacing:.06em }
 .cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1rem }
-.card{ border:1px solid rgb(var(--line)); border-radius:var(--r-lg); padding:1.15rem 1.2rem 1rem; background:rgb(var(--raised)); cursor:pointer; transition:border-color var(--d-fast); display:flex; flex-direction:column; gap:.35rem; min-width:0 }
-.card:hover{ border-color:rgb(var(--accent)) }
+.card{ border:1.5px solid rgb(var(--fg) / .24); border-radius:var(--r-lg); padding:1.15rem 1.2rem 1rem; background:rgb(var(--raised)); box-shadow:var(--ink-shadow); cursor:pointer; transition:border-color var(--d-fast), transform var(--d-fast) var(--ease-spring); display:flex; flex-direction:column; gap:.35rem; min-width:0 }
+.card:hover{ border-color:rgb(var(--accent)); transform:translateY(-2px) }
 .card h3{ margin:0; font-family:var(--f-mono); font-size:1rem; font-weight:700; letter-spacing:-.04em; display:flex; flex-direction:column; align-items:flex-start; gap:.4rem }
 /* la chip del dominio va en su propia línea, sin partirse */
 .card h3 .chip{ font-size:.66rem; font-weight:500; letter-spacing:0; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; padding:.15rem .6rem }
@@ -73,17 +74,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:none}#fmtOut{min-heig
 
 #tab-editor > .row{
   margin-bottom:0;
-  padding:.65rem .85rem;
-  border:1px solid rgb(var(--line));
+  padding:.72rem .9rem;
+  border:1.5px solid rgb(var(--fg));
   border-radius:var(--r-xl) var(--r-xl) 0 0;
   background:rgb(var(--subtle));
 }
 #tab-editor .grid{
   gap:0;
-  border:1px solid rgb(var(--line));
+  border:1.5px solid rgb(var(--fg));
   border-top:0;
   border-radius:0 0 var(--r-xl) var(--r-xl);
   background:rgb(var(--raised));
+  box-shadow:var(--ink-shadow);
 }
 #tab-editor .grid > .panel{ border:0; border-radius:0; background:transparent; box-shadow:none }
 #tab-editor .grid > .panel + .panel{ border-top:1px solid rgb(var(--line)) }
