@@ -35,7 +35,7 @@ def resumen_esquema(a, numero, formatos, tarifas):
       <div class="cost-label"><span>{nombre}</span><strong>
         <span class="val-native-cost">{numero(costo, 3)}</span><span class="val-native-output">{numero(salida)}</span>
       </strong></div>
-      <div class="cost-track" aria-hidden="true"><span style="--cost-width:{costo / costo_max:.2%};--output-width:{salida / salida_max:.2%}"></span></div>
+      <div class="cost-track" aria-hidden="true"><span style="--cost-share:{costo / costo_max:.5f};--output-share:{salida / salida_max:.5f}"></span></div>
     </li>''' for nombre, costo, salida in zip(nombres, costos, salidas))
     return f'''<fieldset class="val-native-compare">
       <legend class="sr">{a("Medida de la comparación", "Comparison metric")}</legend>
@@ -49,11 +49,12 @@ def resumen_esquema(a, numero, formatos, tarifas):
       </div>
       <div class="val-native-chart">
         <div class="val-native-switch">
+          <span class="val-native-selection" aria-hidden="true"></span>
           <label for="nativo-costo">{a("Costo", "Cost")}</label>
           <label for="nativo-salida">{a("Tokens de salida", "Output tokens")}</label>
         </div>
         <figure class="cost-figure">
-          <figcaption><span class="val-native-cost">{a("USD por 1.000 aciertos · sin caché", "USD per 1,000 correct responses · uncached")}</span><span class="val-native-output">{a("Tokens de salida en las mismas tareas", "Output tokens on the same tasks")}</span></figcaption>
+          <figcaption><span class="val-native-cost">{a("USD por 1.000 aciertos sin caché", "USD per 1,000 correct responses, uncached")}</span><span class="val-native-output">{a("Tokens de salida en las mismas tareas", "Output tokens on the same tasks")}</span></figcaption>
           <ul class="cost-bars">{barras}</ul>
         </figure>
       </div>
@@ -216,7 +217,7 @@ def resultados_nube(ctx):
         <summary>{a("Ver datos y método", "See data and method")}</summary>
         <div class="val-body prose">
           <p>{a(f"Con un ticket, el costo fue similar. En lotes de 8 a 32, .mini por columnas costó {ahorro_lotes_es} % menos que JSON nativo por registro.",
-                 f"A single ticket cost about the same. For batches of 8–32, .mini columnar cost {ahorro_lotes:.1f}% less than native JSON by record.")}</p>
+                 f"A single ticket cost about the same. For batches of 8 to 32, .mini columnar cost {ahorro_lotes:.1f}% less than native JSON by record.")}</p>
           {tabla_telemetria("columnar_confirmation", titulo_nativo, orden_nativo)}
           <p class="val-method">{a("Mismo modelo en la nube y hasta dos intentos. El costo se estima con la tarifa de API sin caché y suma la entrada y la salida de cada intento, incluido el contexto de Codex.",
                                    "Same cloud model and up to two attempts. The estimate uses uncached API rates and counts input and output for every attempt, including Codex context.")}</p>
@@ -747,5 +748,5 @@ def construir(ctx) -> None:
   </details>
 </div>'''
     html_out = ctx.pagina("validacion", "Resultados de .mini", ".mini benchmark results", cuerpo)
-    html_out = ctx.recursos(html_out, css=("/validacion.css",))
+    html_out = ctx.recursos(html_out, css=("/validacion.css",), js=("/validacion.js",))
     ctx.escribir_pagina("validacion", html_out)

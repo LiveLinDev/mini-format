@@ -143,3 +143,23 @@ def test_benchmarks_show_one_comparison_and_open_the_linked_measurements(page, b
     page.goto(base_url + "/validacion/#reparacion-filas")
     pw.expect(page.locator("#reparacion-filas table")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_benchmark_selection_has_a_spring_and_respects_reduced_motion(page, base_url):
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(base_url + "/validacion/#esquema-nativo")
+    indicator = page.locator(".val-native-selection")
+    assert indicator.evaluate("el => el.getAnimations().length") == 0
+
+    animation_frames = page.locator("#nativo-salida").evaluate("""radio => {
+        radio.click();
+        const indicator = document.querySelector('.val-native-selection');
+        return indicator.getAnimations()[0]?.effect.getKeyframes().length || 0;
+    }""")
+    assert animation_frames > 2
+    pw.expect(page.locator("#nativo-salida")).to_be_checked()
+
+    page.emulate_media(reduced_motion="reduce")
+    page.locator('label[for="nativo-costo"]').click()
+    pw.expect(page.locator("#nativo-costo")).to_be_checked()
+    assert indicator.evaluate("el => el.getAnimations().length") == 0

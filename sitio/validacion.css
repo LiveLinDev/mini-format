@@ -1,3 +1,4 @@
+/* Hallmark 2.0 · comparación en una sola superficie, una serie de acento y escalas desde cero. */
 .val-wrap{
   max-width:70rem;
   padding-block:clamp(2.6rem, 5vw, 4rem) clamp(3.5rem, 7vw, 6rem);
@@ -34,39 +35,67 @@
 .val-native-context{ margin-top:.35rem; color:rgb(var(--fg-muted)); font-size:.9rem }
 .val-native-chart{ min-width:0; display:grid; gap:.8rem }
 .val-native-switch{
+  position:relative;
   justify-self:start;
-  display:flex;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  max-inline-size:100%;
   padding:.2rem;
-  gap:.2rem;
   border:1px solid rgb(var(--line));
   border-radius:var(--r-lg);
   background:rgb(var(--subtle));
 }
+.val-native-selection{
+  position:absolute;
+  inset:.2rem auto .2rem .2rem;
+  width:calc(50% - .2rem);
+  border-radius:var(--r);
+  background:rgb(var(--raised));
+  box-shadow:0 1px 3px rgb(var(--fg) / .13);
+  pointer-events:none;
+  transform:translateX(0);
+}
+#nativo-salida:checked ~ .val-native-chart .val-native-selection{ transform:translateX(100%) }
 .val-native-switch label{
+  position:relative;
   display:grid;
   place-items:center;
   min-height:2.75rem;
   padding:.25rem .85rem;
   border-radius:var(--r);
   cursor:pointer;
+  text-align:center;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
   color:rgb(var(--fg-muted));
   font-size:.85rem;
   font-weight:650;
 }
 .val-native-switch label:hover{ color:rgb(var(--fg)) }
+.val-native-switch label:active{ background:rgb(var(--accent-soft) / .55) }
 #nativo-costo:checked ~ .val-native-chart [for="nativo-costo"],
-#nativo-salida:checked ~ .val-native-chart [for="nativo-salida"]{
-  color:rgb(var(--accent-strong));
-  background:rgb(var(--raised));
-  box-shadow:0 1px 3px rgb(var(--fg) / .13);
-}
+#nativo-salida:checked ~ .val-native-chart [for="nativo-salida"]{ color:rgb(var(--accent-strong)) }
 #nativo-costo:focus-visible ~ .val-native-chart [for="nativo-costo"],
 #nativo-salida:focus-visible ~ .val-native-chart [for="nativo-salida"]{ box-shadow:var(--ring) }
 .val-native-output,
 #nativo-salida:checked ~ * .val-native-cost{ display:none }
 #nativo-salida:checked ~ * .val-native-output{ display:inline }
-.val-native-chart .cost-track span{ width:var(--cost-width) }
-#nativo-salida:checked ~ .val-native-chart .cost-track span{ width:var(--output-width) }
+.val-native-chart .cost-figure{
+  padding:.9rem 0 0;
+  border:0;
+  border-top:1px solid rgb(var(--line));
+  border-radius:0;
+  background:none;
+}
+.val-native-chart .cost-figure figcaption{ color:rgb(var(--fg-muted)) }
+.val-native-chart .cost-track{ height:.44rem; border-radius:var(--r-sm); background:rgb(var(--track)) }
+.val-native-chart .cost-track span{
+  width:100%;
+  border-radius:0 2px 2px 0;
+  transform:scaleX(var(--cost-share));
+  transform-origin:left center;
+}
+#nativo-salida:checked ~ .val-native-chart .cost-track span{ transform:scaleX(var(--output-share)) }
 .val-native-scope{
   grid-column:1 / -1;
   display:flex;
@@ -90,7 +119,7 @@
 .val-native-data > .val-body{ padding:0 clamp(1.1rem, 4.2vw, 2.75rem) 1.35rem }
 .val-native-data .val-method{ margin-top:.75rem }
 @media (prefers-reduced-motion:no-preference){
-  .val-native-chart .cost-track span{ transition:width 280ms var(--ease) }
+  .val-native-chart .cost-track span{ transition:transform 280ms var(--ease) }
   .val-native-data > summary::after{ transition:transform var(--d-fast) var(--ease) }
 }
 @media (max-width:720px){
