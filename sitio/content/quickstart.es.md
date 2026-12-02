@@ -103,12 +103,12 @@ tickets = doc.to_canonical()["records"]               # el JSON que espera tu ap
 
 Los **tokens** son fragmentos de texto que la API cuenta para cobrar. Con el mismo modelo y tarifa, menos tokens en la respuesta significa menos coste de salida. El coste total también suma las instrucciones que envías y las correcciones.
 
-El resultado de estos 20 tickets usa 443 tokens JSON, 304 TOON y 278 .mini con `o200k_base`. El prompt .mini tiene 571 tokens; los reintentos se cuentan aparte. Menos salida no demuestra por sí sola menor coste total, sobre todo con lotes pequeños. [Explorar costes](/economia/).
+El resultado de estos 20 tickets usa 443 tokens JSON, 304 TOON y **182 tokens `.mini` (`compact-rows`, −58,9 %)** con `o200k_base`. El prompt compacto `.mini` tiene apenas **70 tokens**; los reintentos se cuentan aparte. En volumen real (`12 500` sismos USGS), `.mini` (`domain/2`) promedia `115,6` tokens/evento frente a `252,1` de JSON compacto y `170,7` de CSV + esquema. [Explorar validación a escala](/validacion/) y [Evolución](/historia/).
 
 <details><summary>Ya conozco .mini: alternativas por comando y referencias</summary>
 
-`mini build muestra.json --prefix ticket --out .mini --lang es` crea el mismo toolkit sin asistente. Puedes pasar varias muestras. Si ya tienes un JSON Schema, consulta `mini from-schema --help` y el [perfil base](/docs/spec/).
+`mini build muestra.json --prefix ticket --out .mini --lang es` crea el mismo toolkit sin asistente. Puedes pasar varias muestras. Si ya tienes un JSON Schema, consulta `mini from-schema --help` y el [perfil `domain/2` y `compact-rows`](/docs/profile/).
 
-Las [14 familias de muestra](/docs/forks/) son opcionales. El [playground](/playground/) sirve para practicar el formato base. El toolkit generado usa Python; [Node/TypeScript](/docs/typescript/) implementa el perfil base SPEC 1.1.
+Las [14 familias de muestra históricas (SPEC 1.1)](/docs/forks/) son opcionales. El [playground](/playground/) sirve para practicar el formato actual (`compact-rows`). El toolkit generado usa Python; [Node/TypeScript](/docs/typescript/) y [la evolución del formato](/historia/) documentan el paso desde SPEC 1.1 hasta `domain/2`.
 
 </details>

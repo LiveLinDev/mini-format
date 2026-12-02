@@ -67,7 +67,7 @@ Download the `.tgz` or extract it from the toolkit, then run:
 npm install ./mini-format-core-1.3.4.tgz
 ```
 
-Import the library with `import { Registry, parse } from '@mini-format/core'`. The generated domain toolkit uses Python; this library implements the SPEC 1.1 base profile.
+Import the library with `import { Registry, parse } from '@mini-format/core'` (includes SPEC 1.1 backward-compatibility archive; the current LLM output and transport profile is `compact-rows` / `mini-domain/2`). Node `Workflow` bridges via `workflow.mjs`.
 
 ## Verify your download
 

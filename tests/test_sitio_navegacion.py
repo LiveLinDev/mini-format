@@ -39,7 +39,7 @@ def region_de(html: str, nombre: str) -> str:
 def test_el_menu_prioriza_el_flujo_junto_a_documentacion():
     rutas = [r for r, _, _ in construir.NAV]
     assert rutas[:2] == ["docs", "flujo"]
-    assert rutas == ["docs", "flujo", "playground", "validacion"]
+    assert rutas == ["docs", "flujo", "playground", "validacion", "historia"]
     es, en = {r: e for r, e, _ in construir.NAV}, {r: e for r, _, e in construir.NAV}
     assert (es["flujo"], en["flujo"]) == ("Cómo funciona", "How it works")
 
@@ -47,6 +47,7 @@ def test_el_menu_prioriza_el_flujo_junto_a_documentacion():
 @pytest.mark.parametrize("activo, esperado", [
     ("docs", "docs"), ("docs/spec", "docs"), ("docs/spec/cambios", "docs"), ("docs/errors/E06", "docs"),
     ("docs/forks/a", "docs"), ("docs/quickstart", "docs"), ("validacion", "validacion"), ("playground", "playground"),
+    ("historia", "historia"),
     ("mesa-de-ayuda", ""), ("taller", ""), ("ejemplo", ""), ("docsx", ""), ("", ""), ("economia", ""),
 ])
 def test_ruta_activa_es_la_mas_especifica_por_segmentos(activo, esperado):
@@ -126,6 +127,7 @@ def test_ningun_icono_de_la_interfaz_nueva_es_un_emoji_o_un_dingbat():
         "404": (SITIO / "404.html").read_text(encoding="utf-8"), "docs.js": (SITIO / "docs.js").read_text(encoding="utf-8"),
         "base.css": (SITIO / "base.css").read_text(encoding="utf-8"),
         "validacion.py": (SITIO / "validacion.py").read_text(encoding="utf-8"), "economia.py": (SITIO / "economia.py").read_text(encoding="utf-8"),
+        "historia.py": (SITIO / "historia.py").read_text(encoding="utf-8"), "historia.css": (SITIO / "historia.css").read_text(encoding="utf-8"),
     }
     sima = (ROOT / "examples" / "sima" / "plantilla.html").read_text(encoding="utf-8")
     piezas["sima: diálogo"] = sima[sima.index('<div class="sm-dlg-fondo"'): sima.index("<script>__MINI_JS__")]
@@ -204,7 +206,7 @@ def simular_sima(pagina, peticiones: list):
 
 ANCHOS = [360, 375, 768, 1024, 1280, 1440]
 PAGINAS = ["/", "/en/", "/docs/", "/docs/metodologia/", "/mesa-de-ayuda/", "/taller/", "/sima/", "/ejemplo/", "/playground/",
-           "/validacion/", "/economia/", "/404.html", "/downloads/"]
+           "/validacion/", "/economia/", "/historia/", "/404.html", "/downloads/"]
 JS_DESBORDE = """() => { const de = document.documentElement; return {sw: de.scrollWidth, cw: de.clientWidth}; }"""
 
 

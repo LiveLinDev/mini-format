@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>.mini Playground</title>
-<meta name="description" content="Interactive playground for .mini — forkable, token-efficient notation for LLM structured outputs. Validate, convert, compare tokens and design your own fork.">
+<meta name="description" content="Interactive playground for .mini (compact-rows & domain/2) — token-efficient notation for LLM structured outputs. Validate, convert, compare tokens and design your own domain contract.">
 <style>
 :root{--bg:#f6f7f9;--panel:#fff;--ink:#1a1d24;--muted:#5b6472;--line:#dfe3ea;--accent:#1f5fbf;--accent2:#0f8f6a;--warn:#b3261e;--code:#f1f3f7;--chip:#e8eefb}
 :root[data-theme="dark"]{--bg:#0f1218;--panel:#171b23;--ink:#e8ebf1;--muted:#9aa4b2;--line:#2a3140;--accent:#7aa7ff;--accent2:#3ec99a;--warn:#ff7b72;--code:#0b0e14;--chip:#1f2a44}
@@ -40,12 +40,12 @@ svg text{fill:var(--ink)}
 </head>
 <body>
 <header>
-  <h1>.mini <small>playground · spec 1.0</small></h1>
+  <h1>.mini <small>playground · compact-rows &amp; domain/2</small></h1>
   <nav>
     <button data-tab="editor" class="active">Editor &amp; validator</button>
     <button data-tab="compare">Compare formats</button>
-    <button data-tab="wizard">Fork wizard</button>
-    <button data-tab="spec">Spec cheatsheet</button>
+    <button data-tab="wizard">Contract wizard</button>
+    <button data-tab="spec">Format cheatsheet</button>
   </nav>
   <button class="ghost toggle" id="themeBtn" title="toggle theme">◐</button>
 </header>
@@ -53,7 +53,7 @@ svg text{fill:var(--ink)}
 
 <!-- ============================================================ EDITOR -->
 <section class="tab active" id="tab-editor">
-  <p class="note">Edit a ticket in the .mini panel or inject errors to see what the validator rejects.</p>
+  <p class="note">Edit a ticket in compact-rows syntax (no header or pipe delimiters) or inject errors to see what the domain contract rejects.</p>
   <div class="row">
     <label>Contract <select id="forkSel"></select></label>
     <button class="ghost" id="loadExample">Load example</button>
@@ -67,15 +67,15 @@ svg text{fill:var(--ink)}
     </div>
   </div>
   <details class="panel" style="margin-top:16px"><summary>Field rules and AI instructions</summary><button class="ghost" id="loadEscaping">Load escaping example</button><h2>Contract signature</h2><pre id="sigBox"></pre>
-    <details style="margin-top:8px"><summary>Prompt block for a generative model (EN)</summary><pre id="promptEn"></pre></details>
-    <details style="margin-top:8px"><summary>Bloque de especificación para un modelo generativo (ES)</summary><pre id="promptEs"></pre></details>
+    <details style="margin-top:8px"><summary>Lean prompt block for a generative model (EN)</summary><pre id="promptEn"></pre></details>
+    <details style="margin-top:8px"><summary>Bloque de prompt compacto para un modelo generativo (ES)</summary><pre id="promptEs"></pre></details>
     <details style="margin-top:8px"><summary>contract.json</summary><pre id="contractBox"></pre></details>
   </details>
 </section>
 
 <!-- ============================================================ COMPARE -->
 <section class="tab" id="tab-compare">
-  <p class="note">Same tickets, three ways to write them. Tokens are billable pieces of text: a smaller bar means less response cost at the same model and rate. Instructions and retries are extra.</p>
+  <p class="note">Same tickets, serialized in compact-rows vs JSON and TOON. Fewer tokens mean lower output cost and less latency. Instructions and retries are separate.</p>
   <div class="grid">
     <div class="panel"><h2>How much response text does AI write?</h2><p id="compareSummary" role="status"></p><div id="tokChart"></div><details class="compare-details"><summary>All formats and measurement details</summary><div id="tokTable"></div><p class="note">TOON reference v4.1.1. Token counting: <span id="tokBackend">…</span>. Response serialization only; generation quality and total API cost are not measured here.</p></details></div>
     <div class="panel"><h2>See the same data in another format</h2>
@@ -86,19 +86,19 @@ svg text{fill:var(--ink)}
 
 <!-- ============================================================ WIZARD -->
 <section class="tab" id="tab-wizard">
-  <p class="note">Design your own contract: start blank or extend the sample, add fields, inspect the generated document and prompt, then download <code>contract.json</code>. To check a directory of contracts and fixtures later, run <code>mini --forks DIR check-forks</code>.</p>
+  <p class="note">Design your own compact-rows domain contract: start from the sample or add typed columns, inspect the generated prompt and example, then download <code>contract.json</code>.</p>
   <div class="grid">
     <div class="panel"><h2>1 · Identity</h2>
       <div class="row"><label>Prefix <input type="text" id="wPrefix" value="mine" size="10"></label><label>Name <input type="text" id="wName" value="My contract" size="28"></label></div>
-      <div class="row"><label>Parent <select id="wParent"><option value="">(none — blank contract)</option></select></label><label>List separator <input type="text" id="wSep" value="," size="2" maxlength="1"></label><label>Records key <input type="text" id="wRecKey" value="items" size="10"></label></div>
+      <div class="row"><label>Template <select id="wParent"><option value="">(none — blank contract)</option></select></label><label>Last free-text col <input type="text" id="wTail" value="" size="12" placeholder="auto"></label><label>Records key <input type="text" id="wRecKey" value="records" size="10"></label></div>
       <h2 style="margin-top:14px">2 · Fields</h2>
       <div class="fields" id="wFields"></div>
-      <div class="row"><button class="ghost" id="wAdd">+ add field</button><span class="note">types: str, int, float, bool, date, decimal, enum{a|b}, list&lt;str&gt;, mlist&lt;str&gt;, tuple(a:float,b:int)</span></div>
-      <h2 style="margin-top:14px">Invariant check</h2><div id="wCheck"></div>
+      <div class="row"><button class="ghost" id="wAdd">+ add field</button><span class="note">types: str, int, float, bool, date, enum{a|b} (last string column becomes trailing free text)</span></div>
+      <h2 style="margin-top:14px">Contract check</h2><div id="wCheck"></div>
     </div>
     <div class="panel"><h2>3 · Generated contract</h2><pre id="wContract"></pre>
       <div class="row" style="margin-top:8px"><button class="primary" id="wDownload">Download contract.json</button><button class="ghost" id="wToEditor">Open example in editor</button></div>
-      <h2 style="margin-top:14px">Prompt block</h2><pre id="wPrompt"></pre>
+      <h2 style="margin-top:14px">Lean prompt block</h2><pre id="wPrompt"></pre>
       <h2 style="margin-top:14px">Example document</h2><pre id="wExample"></pre>
     </div>
   </div>
@@ -107,35 +107,38 @@ svg text{fill:var(--ink)}
 <!-- ============================================================ SPEC -->
 <section class="tab" id="tab-spec">
   <div class="grid">
-    <div class="panel"><h2>Structure</h2>
-<pre>prefix|n=12|key=value|key=a,b,c        ← header (contract + count + metadata)
-f1|f2|f3,f4*,f5|a,b,c|…                ← one record per line, fields by position
-                                        list elements separated by ','
-                                        selected element ends with *
-                                        tuple = fixed comma-separated group</pre>
-      <h2 style="margin-top:14px">Escapes</h2>
-<pre>\|   literal vertical bar          (everywhere)
-\\   literal backslash             (everywhere)
-\n   line break inside a value     (everywhere)
-\,   literal list separator        (inside list elements)
-\*   literal trailing asterisk     (inside list elements)</pre>
-      <h2 style="margin-top:14px">Fork invariants</h2>
-<pre>I1 one line = one valid record      I4 new fields only at the tail
-I2 prefix and n are mandatory        I5 fixtures must round-trip
-I3 inherited core never changes      (breaking change ⇒ new prefix)</pre>
+    <div class="panel"><h2>compact-rows Structure (Current LLM Output)</h2>
+<pre>c1 c2 c3 trailing free text          one record per line, no header, no | pipe
+                                      earlier string cols with spaces use "json"
+                                      trailing text takes the rest of the line</pre>
+      <h2 style="margin-top:14px">Quoting Rules</h2>
+<pre>"  edge spaces  "   only when leading/trailing spaces exist or string is empty ("")
+"two words"         earlier string columns containing spaces use JSON quotes
+"A\\B"              control chars / quotes inside non-trailing text use JSON escapes
+free text tail      trailing column keeps normal spaces, commas &amp; accents bare</pre>
+      <h2 style="margin-top:14px">mini-domain/2 (Full Document Transport)</h2>
+<pre>Adaptive BPE codecs for nested JSON &amp; >12k record batches:
+- d= constant column factoring        - e= local string dictionaries
+- p= common prefix factoring          - dt= integer delta encoding
+- s=sp / , / \t BPE delimiter switch  - GBNF &amp; Lark grammar export</pre>
     </div>
-    <div class="panel"><h2>Error codes</h2>
+    <div class="panel"><h2>Domain Validation Codes</h2>
       <table><tr><th>Code</th><th>Condition</th></tr>
-      <tr><td>E01</td><td>no header</td></tr><tr><td>E02</td><td>prefix ≠ contract</td></tr><tr><td>E03</td><td>missing n</td></tr><tr><td>E04</td><td>record count ≠ n</td></tr>
-      <tr><td>E05</td><td>record arity outside core…core+extensions</td></tr><tr><td>E06</td><td>type mismatch / required empty</td></tr><tr><td>E07</td><td>list or tuple arity</td></tr>
-      <tr><td>E08</td><td>marker rule violated</td></tr><tr><td>E09</td><td>bad escape</td></tr><tr><td>E10</td><td>enum violation</td></tr><tr><td>E11</td><td>duplicate unique value</td></tr>
-      <tr><td>E12</td><td>header entry malformed/missing</td></tr><tr><td>E13</td><td>numeric range</td></tr><tr><td>E20/E21</td><td>invalid contract / fork invariant</td></tr></table>
-      <p class="note" style="margin-top:12px">Full specification: <code>SPEC.md</code> in the repository. Reference implementation: Python (<code>src/minifmt</code>) and TypeScript (<code>ts/src</code>); the engine of this page, <code>js/mini.js</code>, is generated from the TypeScript library and passes the conformance suite.</p>
+      <tr><td>D_ARITY</td><td>missing column on a row</td></tr>
+      <tr><td>D_TYPE</td><td>value does not match int, number, bool or date</td></tr>
+      <tr><td>D_ENUM</td><td>value outside allowed enum set</td></tr>
+      <tr><td>D_RANGE</td><td>number outside contract min/max bounds</td></tr>
+      <tr><td>D_UNIQUE</td><td>duplicate value in unique column</td></tr>
+      <tr><td>D_ESCAPE</td><td>malformed JSON-quoted string</td></tr>
+      <tr><td>D_ENVELOPE</td><td>BOM, CRLF or Markdown wrapper detected</td></tr>
+      <tr><td>D_EXPECTED_COUNT</td><td>fewer or more valid rows than expected</td></tr>
+      <tr><td>D_LEGACY_HEADER</td><td>archived SPEC 1.0/1.1 header (<code>|n=</code>) pasted</td></tr></table>
+      <p class="note" style="margin-top:12px">Format timeline: <a href="/historia/">/historia/</a>. Previous SPEC 1.1 documentation is kept as a frozen historical archive at <a href="/docs/spec/">/docs/spec/</a>.</p>
     </div>
   </div>
 </section>
 </main>
-<footer>.mini — forkable, token-efficient notation for LLM structured outputs · A. E. J. Palma Obispo &amp; E. J. Palomino Santa Cruz · UPC 2026 · MIT</footer>
+<footer>.mini — compact-rows &amp; domain/2 for LLM structured outputs · A. E. J. Palma Obispo &amp; E. J. Palomino Santa Cruz · UPC 2026 · MIT</footer>
 
 <script>__MINI_JS__</script>
 <script>__TOON_JS__</script>
@@ -148,8 +151,8 @@ const FORKS = JSON.parse(document.getElementById('forksData').textContent);
 const $ = s => document.querySelector(s);
 const inSpanish = () => document.documentElement.lang.startsWith('es');
 const say = (es,en) => inSpanish() ? es : en;
-const contracts = {}; for (const f of FORKS) contracts[f.prefix] = MINI.normalizeContract(f.contract);
-let current = 'tk';
+const contracts = {}; for (const f of FORKS) contracts[f.prefix] = MINI_ROWS.normalizeContract(f.contract);
+let current = FORKS[0] ? FORKS[0].prefix : 'tk';
 
 // ---------------------------------------------------------------- theme
 $('#themeBtn').onclick = () => { const r=document.documentElement; const cur=r.getAttribute('data-theme'); const next = cur==='dark'?'light':(cur==='light'?'dark':(matchMedia('(prefers-color-scheme: dark)').matches?'light':'dark')); r.setAttribute('data-theme', next); try{localStorage.setItem('mini-theme',next)}catch(e){} };
@@ -182,56 +185,55 @@ $('#loadExample').onclick = loadExample;
 $('#loadEscaping').onclick = () => { $('#miniText').value = fork().escaping || fork().example; validate(); };
 $('#breakIt').onclick = () => {
   const lines = $('#miniText').value.replace(/\n$/,'').split('\n'); if (lines.length < 4) return;
-  lines[0] = lines[0].replace(/n=(\d+)/, (m,n)=>'n='+(Number(n)+1));          // E04
-  lines[1] = lines[1].split('|').slice(0,-1).join('|');                        // E05
-  lines[2] = lines[2].replace('*','');                                          // E08 if any mlist
-  lines[3] = lines[3] + '\\';                                                   // E09
+  const c = contracts[current];
+  // Error 1: invalid enum / value in col 2 on row 1
+  const p0 = lines[0].split(' '); if (p0.length > 1) { p0[1] = 'invalido'; lines[0] = p0.join(' '); }
+  // Error 2: wrong integer type on row 2
+  const intIdx = c.columns.findIndex(col => col.type === 'integer' || col.type === 'number');
+  if (intIdx >= 0) { const p1 = lines[1].split(' '); if (p1.length > intIdx) { p1[intIdx] = 'abc'; lines[1] = p1.join(' '); } }
+  // Error 3: truncated row 3 (missing columns)
+  lines[2] = lines[2].split(' ').slice(0, 2).join(' ');
+  // Error 4: malformed opening JSON quote in row 4
+  const p3 = lines[3].split(' '); if (p3.length > 1) { p3[0] = '"roto'; lines[3] = p3.join(' '); }
   $('#miniText').value = lines.join('\n'); validate();
 };
 $('#miniText').addEventListener('input', validate);
 function validate(){
   const c = contracts[current]; const text = $('#miniText').value; const errBox = $('#errList'); errBox.innerHTML = '';
-  let doc; try { doc = MINI.parse(text, c, {strict:false}); } catch (e) { $('#status').textContent=say('Respuesta no válida','Invalid response');const li=document.createElement('li');li.textContent=e.message;errBox.appendChild(li);$('#jsonText').value='';return; }
+  let doc; try { doc = MINI_ROWS.parse(text, c, {strict:false, expectedRecords: c.expected_records}); } catch (e) { $('#status').textContent=say('Respuesta no válida','Invalid response');const li=document.createElement('li');li.textContent=e.message;errBox.appendChild(li);$('#jsonText').value='';return; }
   const nTok = tokenize ? tokenize(text) : '?';
-  if (doc.errors.length) { $('#status').innerHTML = `<span class="err">✗ ${doc.errors.length} ${say('errores: respuesta incompleta, no lista para guardar','errors: incomplete reply, not ready to save')}</span> · ${doc.records.length} ${say('objetos válidos recuperados','valid objects recovered')}`; for (const e of doc.errors) { const li = document.createElement('li'); li.textContent = String(e); errBox.appendChild(li); } }
-  else $('#status').innerHTML = `<span class="ok">✓ ${say('Respuesta válida','Valid response')}</span> · ${doc.records.length} ${say('objetos JSON','JSON objects')} · ${nTok} tokens`;
-  // One object per line preserves editable JSON without a tiny scrolling novel.
+  if (doc.errors.length) { $('#status').innerHTML = `<span class="err">! ${doc.errors.length} ${say('errores: respuesta incompleta, no lista para guardar','errors: incomplete reply, not ready to save')}</span> · ${doc.records.length} ${say('objetos válidos recuperados','valid objects recovered')}`; for (const e of doc.errors) { const li = document.createElement('li'); li.textContent = String(e); errBox.appendChild(li); } }
+  else $('#status').innerHTML = `<span class="ok">OK · ${say('Respuesta válida','Valid response')}</span> · ${doc.records.length} ${say('objetos JSON','JSON objects')} · ${nTok} tokens`;
   const obj = doc.canonical();
   $('#jsonText').value = '{\n' + Object.entries(obj).map(([key,value]) =>
     '  '+JSON.stringify(key)+': '+(Array.isArray(value) ? '[\n'+value.map(record=>'    '+JSON.stringify(record)).join(',\n')+'\n  ]' : JSON.stringify(value))).join(',\n')+'\n}';
   for (const area of [$('#miniText'),$('#jsonText')]) {area.style.height='auto';area.style.height=Math.min(920,Math.max(440,area.scrollHeight+4))+'px';}
 }
-$('#toMini').onclick = () => { const c = contracts[current]; try { const obj = JSON.parse($('#jsonText').value); $('#miniText').value = MINI.dumps(obj, c); $('#jsonStatus').textContent=say('Conversión lista','Conversion ready'); validate(); } catch (e) { $('#jsonStatus').textContent=say('No se pudo convertir: ','Could not convert: ')+e.message; } };
-function renderContractPanels(){ const c = contracts[current]; const f = fork(); $('#sigBox').textContent = MINI.signature(c); const ex = f.example.split('\n').slice(0,3).join('\n').replace(/n=\d+/, 'n=2'); $('#promptEn').textContent = MINI.specBlock(c,'en',ex); $('#promptEs').textContent = MINI.specBlock(c,'es',ex); $('#contractBox').textContent = JSON.stringify(f.contract, null, 2); }
+$('#toMini').onclick = () => { const c = contracts[current]; try { const obj = JSON.parse($('#jsonText').value); $('#miniText').value = MINI_ROWS.dumps(obj, c); $('#jsonStatus').textContent=say('Conversión lista','Conversion ready'); validate(); } catch (e) { $('#jsonStatus').textContent=say('No se pudo convertir: ','Could not convert: ')+e.message; } };
+function renderContractPanels(){ const c = contracts[current]; const f = fork(); $('#sigBox').textContent = MINI_ROWS.signature(c); const ex = f.example.split('\n').slice(0,2).join('\n'); $('#promptEn').textContent = MINI_ROWS.specBlock(c,'en',ex,c.expected_records||10); $('#promptEs').textContent = MINI_ROWS.specBlock(c,'es',ex,c.expected_records||10); $('#contractBox').textContent = JSON.stringify(f.contract, null, 2); }
 
 // ---------------------------------------------------------------- formats (compare)
+function recordsOf(obj, c){ return Array.isArray(obj) ? obj : (obj[c.records_key] || obj.records || obj.tickets || []); }
 function flattenDoc(obj, c){
-  const hdr = obj.header; const rows = (obj[c.records_key]||[]).map(rec => { const o = {}; for (const f of c.fields) {
-    if (['str','int','float','bool','enum','date','decimal'].includes(f.type)) o[f.name] = rec[f.name] ?? null;
-    else if (f.type==='list') { const v = rec[f.name]||[]; const k = arity(f,hdr); if (k) for (let i=0;i<k;i++) o[`${f.name}_${i+1}`] = v[i] ?? null; else o[f.name] = v.map(s).join(';'); }
-    else if (f.type==='mlist') { const v = rec[f.json_items]||[]; const sel = rec[f.json_selected]; const k = arity(f,hdr); if (k) for (let i=0;i<k;i++) o[`${f.json_items}_${i+1}`] = v[i] ?? null; else o[f.json_items] = v.map(s).join(';'); o[f.json_selected] = Array.isArray(sel) ? sel.map(i=>i+1).join(';') : (sel===null||sel===undefined? null : sel+1); }
-    else if (f.type==='tuple') { const t = rec[f.name]||{}; for (const cmp of f.items) o[`${f.name}_${cmp.name}`] = t[cmp.name] ?? null; } } return o; });
-  const out = { header: hdr }; out[c.records_key] = rows; return out;
+  const recs = recordsOf(obj, c);
+  const rows = recs.map(rec => { const o = {}; for (const col of c.columns) o[col.name] = rec[col.name] ?? null; return o; });
+  const out = {}; if (obj.prefix) out.prefix = obj.prefix; out[c.records_key || 'records'] = rows; return out;
 }
-function arity(f, hdr){ if (f.count_key && Number.isInteger(hdr[f.count_key])) return hdr[f.count_key]; if (f.min!==null && f.max!==null && f.min===f.max) return f.min; return null; }
 function s(v){ if (v===null||v===undefined) return ''; if (typeof v==='boolean') return v?'true':'false'; return String(v); }
-function csvSer(obj, c){ const flat = flattenDoc(obj,c); const rows = flat[c.records_key]; if (!rows.length) return ''; const cols = Object.keys(rows[0]); const q = v => { const t = s(v); return /[",\n]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t; }; return [cols.join(','), ...rows.map(r => cols.map(k => q(r[k])).join(','))].join('\n'); }
+function csvSer(obj, c){ const flat = flattenDoc(obj,c); const rows = flat[c.records_key || 'records']; if (!rows.length) return ''; const cols = Object.keys(rows[0]); const q = v => { const t = s(v); return /[",\n]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t; }; return [cols.join(','), ...rows.map(r => cols.map(k => q(r[k])).join(','))].join('\n'); }
 function yamlSer(v, ind){ ind = ind||''; if (Array.isArray(v)) { if (!v.length) return '[]'; return v.map(x => (typeof x==='object' && x!==null) ? ind+'- '+yamlSer(x, ind+'  ').replace(/^\s+/,'') : ind+'- '+yscalar(x)).join('\n'); }
-  if (v && typeof v==='object') { const ks = Object.keys(v); if (!ks.length) return '{}'; return ks.map(k => { const x = v[k]; if (x && typeof x==='object') { const inner = yamlSer(x, ind+'  '); return `${ind}${k}:\n${Array.isArray(x)? inner : inner}`; } return `${ind}${k}: ${yscalar(x)}`; }).join('\n'); } return yscalar(v); }
+  if (v && typeof v==='object') { const ks = Object.keys(v); if (!ks.length) return '{}'; return ks.map(k => { const x = v[k]; if (x && typeof x==='object') { const inner = yamlSer(x, ind+'  '); return `${ind}${k}:\n${inner}`; } return `${ind}${k}: ${yscalar(x)}`; }).join('\n'); } return yscalar(v); }
 function yscalar(x){ if (x===null||x===undefined) return 'null'; if (typeof x==='number'||typeof x==='boolean') return String(x); const t=String(x); return /^[\d.+-]|[:#\[\]{},&*!|>'"%@`]|^\s|\s$|^(true|false|null|yes|no)$/i.test(t) ? "'"+t.replace(/'/g,"''")+"'" : t; }
-function xmlSer(obj, c){ const esc = t => s(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); const hdr = obj.header; const L = [`<${c.prefix} ${Object.keys(hdr).filter(k=>typeof hdr[k]!=='object').map(k=>`${k}="${esc(hdr[k])}"`).join(' ')}>`];
-  for (const k of Object.keys(hdr)) { const v = hdr[k]; if (Array.isArray(v)) L.push(`  <${k}>${v.map(x=>`<i>${esc(x)}</i>`).join('')}</${k}>`); else if (v && typeof v==='object') L.push(`  <${k} ${Object.keys(v).map(kk=>`${kk}="${esc(v[kk])}"`).join(' ')}/>`); }
-  for (const rec of obj[c.records_key]||[]) { L.push('  <rec>'); for (const f of c.fields) { if (['str','int','float','bool','enum','date','decimal'].includes(f.type)) { if (rec[f.name]!==null && rec[f.name]!==undefined) L.push(`    <${f.name}>${esc(rec[f.name])}</${f.name}>`); }
-    else if (f.type==='list') L.push(`    <${f.name}>${(rec[f.name]||[]).map(x=>`<i>${esc(x)}</i>`).join('')}</${f.name}>`);
-    else if (f.type==='mlist') { const sel = rec[f.json_selected]; const set = new Set(Array.isArray(sel)?sel:(sel===null||sel===undefined?[]:[sel])); L.push(`    <${f.json_items}>${(rec[f.json_items]||[]).map((x,i)=>`<i${set.has(i)?' sel="1"':''}>${esc(x)}</i>`).join('')}</${f.json_items}>`); }
-    else if (f.type==='tuple') { const t = rec[f.name]; if (t) L.push(`    <${f.name} ${f.items.filter(cmp=>t[cmp.name]!==null&&t[cmp.name]!==undefined).map(cmp=>`${cmp.name}="${esc(t[cmp.name])}"`).join(' ')}/>`); } } L.push('  </rec>'); }
+function xmlSer(obj, c){ const esc = t => s(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); const recs = recordsOf(obj, c); const L = [`<${c.prefix} rows="${recs.length}">`];
+  for (const rec of recs) { L.push('  <rec>'); for (const f of c.columns) { if (rec[f.name]!==null && rec[f.name]!==undefined) L.push(`    <${f.name}>${esc(rec[f.name])}</${f.name}>`); } L.push('  </rec>'); }
   L.push(`</${c.prefix}>`); return L.join('\n'); }
 function cellEsc(v, sep){ if (v===null||v===undefined) return 'null'; if (typeof v==='string') { if (!v||v==='null'||v==='true'||v==='false'||/^["\[\{\-0-9]/.test(v)||v.includes(sep)||/[\r\n\\]/.test(v)) return JSON.stringify(v); return v; } return JSON.stringify(v); }
-function isonSer(obj, c){ const flat=flattenDoc(obj,c); const cols=c.fields.map(f=>f.name+':'+f.type).join(' '); const rows=flat[c.records_key].map(r=>Object.keys(r).map(k=>cellEsc(r[k],' ')).join(' ')); return [`meta.envelope ${JSON.stringify(flat.header)}`, `table.${c.prefix}`, cols, ...rows].join('\n'); }
-function leanSer(obj, c){ const flat=flattenDoc(obj,c); const cols=Object.keys(flat[c.records_key][0]||{}); const rows=flat[c.records_key].map(r=>cols.map(k=>cellEsc(r[k],'\t')).join('\t')); return [`#meta\t${JSON.stringify(flat.header)}`, `${c.prefix}(${cols.join(',')}):`, ...rows].join('\n'); }
-function tonlSer(obj, c){ const flat=flattenDoc(obj,c); const recs=flat[c.records_key]; const cols=Object.keys(recs[0]||{}); const rows=recs.map(r=>cols.map(k=>cellEsc(r[k],',')).join(',')); return ['#version 1.0', '#delimiter ,', `envelope: ${JSON.stringify(flat.header)}`, `${c.prefix}[${recs.length}]{${cols.join(', ')}}:`, ...rows].join('\n'); }
-function posJsonSer(obj, c){ const flat=flattenDoc(obj,c); const recs=flat[c.records_key]; const cols=Object.keys(recs[0]||{}); return JSON.stringify({m:flat.header, r:recs.map(r=>cols.map(k=>r[k]))}); }
-function allFormats(obj, c){ const out = { mini: MINI.dumps(obj,c), ison: isonSer(obj,c), lean: leanSer(obj,c), tonl: tonlSer(obj,c), json_positional: posJsonSer(obj,c), json: JSON.stringify(obj), json_pretty: JSON.stringify(obj,null,2), yaml: yamlSer(obj), xml: xmlSer(obj,c), csv: csvSer(obj,c) };
+function isonSer(obj, c){ const flat=flattenDoc(obj,c); const cols=c.columns.map(f=>f.name+':'+f.type).join(' '); const rows=flat[c.records_key||'records'].map(r=>Object.keys(r).map(k=>cellEsc(r[k],' ')).join(' ')); return [`table.${c.prefix}`, cols, ...rows].join('\n'); }
+function leanSer(obj, c){ const flat=flattenDoc(obj,c); const rowsArr=flat[c.records_key||'records']; const cols=Object.keys(rowsArr[0]||{}); const rows=rowsArr.map(r=>cols.map(k=>cellEsc(r[k],'\t')).join('\t')); return [`${c.prefix}(${cols.join(',')}):`, ...rows].join('\n'); }
+function tonlSer(obj, c){ const flat=flattenDoc(obj,c); const recs=flat[c.records_key||'records']; const cols=Object.keys(recs[0]||{}); const rows=recs.map(r=>cols.map(k=>cellEsc(r[k],',')).join(',')); return ['#version 1.0', '#delimiter ,', `${c.prefix}[${recs.length}]{${cols.join(', ')}}:`, ...rows].join('\n'); }
+function posJsonSer(obj, c){ const flat=flattenDoc(obj,c); const recs=flat[c.records_key||'records']; const cols=Object.keys(recs[0]||{}); return JSON.stringify({cols, r:recs.map(r=>cols.map(k=>r[k]))}); }
+function allFormats(obj, c){ const recs=recordsOf(obj,c); if(!Array.isArray(recs)||!recs.length) throw new Error('empty records');
+  const out = { mini: MINI_ROWS.dumps(obj,c), ison: isonSer(obj,c), lean: leanSer(obj,c), tonl: tonlSer(obj,c), json_positional: posJsonSer(obj,c), json: JSON.stringify(obj), json_pretty: JSON.stringify(obj,null,2), yaml: yamlSer(obj), xml: xmlSer(obj,c), csv: csvSer(obj,c) };
   try { out.toon = TOON.encode(obj); } catch(e) { out.toon = '# TOON encode failed: '+e.message; } try { out.toon_flat = TOON.encode(flattenDoc(obj,c)); } catch(e) { out.toon_flat = '# TOON encode failed: '+e.message; } return out; }
 const LABELS = { mini:'.mini', ison:'ISON (space block)', lean:'LEAN (tab block)', tonl:'TONL (comma block)', json_positional:'Positional JSON', toon_flat:'TOON (flattened)', toon:'TOON (official, as-is)', csv:'CSV (flattened)', json:'JSON compact', yaml:'YAML', xml:'XML', json_pretty:'JSON pretty' };
 let lastFormats = null;
@@ -257,51 +259,54 @@ new MutationObserver(() => {initTokens();validate();if($('#tab-compare').classLi
 // ---------------------------------------------------------------- wizard
 let wFields = [];
 function parseType(t){ t = t.trim(); let m;
-  if ((m = t.match(/^enum\{(.+)\}$/))) return { type:'enum', values: m[1].split('|') };
-  if ((m = t.match(/^(m?list)<(\w+)>(?:\[(\d*)\.\.(\d*)\])?$/))) { const f = { type: m[1], item: m[2] }; if (m[3]) f.min = Number(m[3]); if (m[4]) f.max = Number(m[4]); if (m[1]==='mlist') f.marker='exactly_one'; return f; }
-  if ((m = t.match(/^tuple\((.+)\)$/))) return { type:'tuple', items: m[1].split(',').map(p => { const [n,ty] = p.split(':'); return { name: n.trim(), type: (ty||'str').trim() }; }) };
-  if (['str','int','float','bool','date','decimal'].includes(t)) return { type: t }; return null; }
-function wizardInit(){ $('#wParent').onchange = () => { wFields = []; wizardRender(); }; $('#wAdd').onclick = () => { wFields.push({name:'field'+(wFields.length+1), type:'str', optional:false}); wizardRender(); }; ['wPrefix','wName','wSep','wRecKey'].forEach(id => $('#'+id).addEventListener('input', wizardRender)); }
+  if ((m = t.match(/^enum\{(.+)\}$/))) return { type:'enum', values: m[1].split(/[|,]/).map(s=>s.trim()).filter(Boolean) };
+  if (['str','string','int','integer','float','number','bool','boolean','date'].includes(t)) return { type: t }; return null; }
+function wizardInit(){
+  $('#wParent').onchange = () => {
+    const p = $('#wParent').value;
+    const base = p ? FORKS.find(f=>f.prefix===p) : null;
+    wFields = base ? base.contract.columns.map(col => ({name:col.name, type: col.type==='enum'&&col.values ? `enum{${col.values.join('|')}}` : col.type, optional:Boolean(col.optional)})) : [];
+    if (base && base.contract.last_text_field) $('#wTail').value = base.contract.last_text_field;
+    wizardRender();
+  };
+  $('#wAdd').onclick = () => { wFields.push({name:'field'+(wFields.length+1), type:'str', optional:false}); wizardRender(); };
+  ['wPrefix','wName','wTail','wRecKey'].forEach(id => $('#'+id).addEventListener('input', wizardRender));
+}
 function buildWizardContract(){
-  const parentPrefix = $('#wParent').value; const parent = parentPrefix ? FORKS.find(f=>f.prefix===parentPrefix).contract : null;
-  const d = { prefix: $('#wPrefix').value.trim() || 'x', version: 1, name: $('#wName').value, parent: parentPrefix || null, list_separator: $('#wSep').value || ',', records_key: $('#wRecKey').value || 'records',
-    header: parent ? JSON.parse(JSON.stringify(parent.header)) : { required:['n'], keys:{ d:{type:'str',desc:'date'}, l:{type:'str',desc:'language'} } }, core: [], extensions: [] };
-  if (parent) d.core = [...parent.core, ...parent.extensions].map(f => JSON.parse(JSON.stringify(f)));
+  const d = {
+    profile: 'compact-rows',
+    prefix: $('#wPrefix').value.trim() || 'x',
+    name: $('#wName').value,
+    records_key: $('#wRecKey').value || 'records',
+    last_text_field: $('#wTail').value.trim() || null,
+    columns: []
+  };
   const errs = [];
-  wFields.forEach(f => { const ty = parseType(f.type); if (!ty) { errs.push(`field '${f.name}': unknown type '${f.type}'`); return; } const fd = Object.assign({ name: f.name.trim() || 'field' }, ty); if (f.optional) fd.optional = true; (parent ? d.extensions : d.core).push(fd); });
-  return { d, errs, parent };
+  wFields.forEach(f => { const ty = parseType(f.type); if (!ty) { errs.push(`field '${f.name}': unknown type '${f.type}'`); return; } const fd = Object.assign({ name: f.name.trim() || 'field' }, ty); if (f.optional) fd.optional = true; d.columns.push(fd); });
+  if (!d.last_text_field && d.columns.length) {
+    for (let i=d.columns.length-1;i>=0;i--) if (d.columns[i].type==='str'||d.columns[i].type==='string'){ d.last_text_field=d.columns[i].name; break; }
+  }
+  return { d, errs };
 }
 function wizardRender(){
-  const { d, errs, parent } = buildWizardContract();
+  const { d, errs } = buildWizardContract();
   const box = $('#wFields'); box.innerHTML = '';
-  if (parent) box.innerHTML = `<div class="note" style="margin-bottom:6px">Inherited (fixed): ${[...parent.core, ...parent.extensions].map(f=>'<code>'+f.name+'</code>').join(' · ')}</div>`;
-  wFields.forEach((f, i) => { const row = document.createElement('div'); row.className='frow'; row.innerHTML = `<input type="text" value="${f.name}" placeholder="name"><input type="text" value="${f.type}" placeholder="type"><label><input type="checkbox" ${f.optional?'checked':''}> optional</label><button class="ghost">✕</button>`;
+  wFields.forEach((f, i) => { const row = document.createElement('div'); row.className='frow'; row.innerHTML = `<input type="text" value="${f.name}" placeholder="name"><input type="text" value="${f.type}" placeholder="type"><label><input type="checkbox" ${f.optional?'checked':''}> optional</label><button class="ghost">x</button>`;
     const [nI, tI, oI, del] = [row.children[0], row.children[1], row.querySelector('input[type=checkbox]'), row.querySelector('button')];
     nI.oninput = () => { f.name = nI.value; wizardRender(); }; tI.oninput = () => { f.type = tI.value; wizardRender(); }; oI.onchange = () => { f.optional = oI.checked; wizardRender(); }; del.onclick = () => { wFields.splice(i,1); wizardRender(); }; box.appendChild(row); });
   let c = null; const check = [];
-  try { c = MINI.normalizeContract(d); } catch (e) { check.push('✗ '+e.message); }
-  errs.forEach(e => check.push('✗ '+e));
-  if (c && parent) { const pe = MINI.checkFork(c, contracts[parent.prefix]); if (pe.length) pe.forEach(e=>check.push('✗ '+e.message)); else check.push(`✓ I3/I4: core of '${parent.prefix}' preserved, ${d.extensions.length} extension(s) appended`); }
-  if (c && contracts[c.prefix] && (!parent || c.prefix!==parent.prefix)) check.push(`✗ prefix '${c.prefix}' is already registered — choose another`);
-  if (c && !check.some(x=>x.startsWith('✗'))) check.push('✓ I1/I2: one line per record, header with prefix and n', '⚠ I5: add fixtures (valid.mini + canonical.json) and run mini --forks DIR check-forks');
-  $('#wCheck').innerHTML = check.map(x => `<div class="${x.startsWith('✗')?'err':(x.startsWith('⚠')?'muted':'ok')}">${x}</div>`).join('');
+  if (!d.columns.length) errs.push(say('añade al menos un campo','add at least one field'));
+  try { if (!errs.length) c = MINI_ROWS.normalizeContract(d); } catch (e) { check.push('ERR: '+e.message); }
+  errs.forEach(e => check.push('ERR: '+e));
+  if (c && !check.some(x=>x.startsWith('ERR:'))) check.push(say('OK: contrato compact-rows listo ('+c.columns.length+' columnas, final='+c.last_text_field+')','OK: compact-rows contract ready ('+c.columns.length+' columns, trailing='+c.last_text_field+')'));
+  $('#wCheck').innerHTML = check.map(x => `<div class="${x.startsWith('ERR:')?'err':'ok'}">${x}</div>`).join('');
   $('#wContract').textContent = JSON.stringify(d, null, 2);
-  if (c) { const ex = exampleFor(c, parent); $('#wExample').textContent = ex; $('#wPrompt').textContent = MINI.specBlock(c, 'en', ex); window.__wizardState = { c, ex }; } else { $('#wExample').textContent = ''; $('#wPrompt').textContent = ''; }
+  if (c) { const ex = exampleFor(c); $('#wExample').textContent = ex; $('#wPrompt').textContent = MINI_ROWS.specBlock(c, inSpanish()?'es':'en', ex, 2); window.__wizardState = { c, ex }; } else { $('#wExample').textContent = ''; $('#wPrompt').textContent = ''; }
 }
-function sampleValue(f, i){ const t = f.type; if (t==='int') return (f.min ?? 1) + i; if (t==='float') return Number(((f.min ?? 0) + 0.5*(i+1)).toFixed(2)); if (t==='bool') return i%2===0; if (t==='enum') return f.values[i % f.values.length]; if (t==='date') return `2026-01-${String(i+1).padStart(2,'0')}`; if (t==='decimal') return `${i+1}.50`; if (t==='str') return `${f.name} ${i+1}`; return `${f.name}${i+1}`; }
-function exampleFor(c, parent){
-  const base = parent ? FORKS.find(f=>f.prefix===parent.prefix) : null;
-  let header = {};
-  if (base) { try { header = MINI.parse(base.example, contracts[parent.prefix]).header; delete header.n; delete header.v; } catch(e){} }
-  for (const k of Object.keys(c.headerKeys)) { if (k==='n'||k==='v'|| k in header) continue; const hk = c.headerKeys[k]; header[k] = hk.type==='int'? 4 : hk.type==='list' ? [1,2] : hk.type==='tuple' ? Object.fromEntries(hk.items.map(x=>[x.name, sampleValue(x,0)])) : (k==='d'?'20260901':k==='l'?'en':'example'); }
-  const recs = [];
-  for (let i=0;i<2;i++){ const r = {}; if (base) { try { Object.assign(r, MINI.parse(base.example, contracts[parent.prefix]).records[i]); } catch(e){} }
-    for (const f of c.fields) { if (base && [...contracts[parent.prefix].fields].some(x=>x.name===f.name)) continue;
-      if (['str','int','float','bool','enum','date','decimal'].includes(f.type)) r[f.name] = sampleValue(f,i);
-      else if (f.type==='list') { const k = arity(f, header) || 2; r[f.name] = Array.from({length:k}, (_,j)=>sampleValue(Object.assign({},f,{type:f.item}), j)); }
-      else if (f.type==='mlist') { const k = arity(f, header) || 3; r[f.json_items] = Array.from({length:k}, (_,j)=>`option ${j+1}`); r[f.json_selected] = (f.marker==='exactly_one'||f.marker==='at_most_one') ? 0 : [0]; }
-      else if (f.type==='tuple') r[f.name] = Object.fromEntries(f.items.map(x=>[x.name, sampleValue(x,i)])); } recs.push(r); }
-  const obj = { header }; obj[c.records_key] = recs; try { return MINI.dumps(obj, c); } catch (e) { return '# cannot build example: '+e.message; }
+function sampleValue(f, i){ const t = f.type; if (t==='integer') return (f.min ?? 1) + i; if (t==='number') return Number(((f.min ?? 0) + 0.5*(i+1)).toFixed(2)); if (t==='boolean') return i%2===0; if (t==='enum') return f.values[i % f.values.length]; if (t==='date') return `2026-01-${String(i+1).padStart(2,'0')}`; return f.trailing ? `${f.name} sample text ${i+1}` : `${f.name}_${i+1}`; }
+function exampleFor(c){
+  const recs = [0,1].map(i => Object.fromEntries(c.columns.map(col => [col.name, sampleValue(col, i)])));
+  try { return MINI_ROWS.dumps({ [c.records_key]: recs }, c); } catch (e) { return '# cannot build example: '+e.message; }
 }
 $('#wDownload').onclick = () => { const blob = new Blob([$('#wContract').textContent], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'contract.json'; a.click(); };
 $('#wToEditor').onclick = () => { const st = window.__wizardState; if (!st) return; const c = st.c; contracts[c.prefix] = c; if (!FORKS.find(f=>f.prefix===c.prefix)) { FORKS.push({prefix:c.prefix, contract: JSON.parse($('#wContract').textContent), example: st.ex}); const o = document.createElement('option'); o.value = c.prefix; o.textContent = c.prefix+' — '+c.name+' (wizard)'; $('#forkSel').appendChild(o); } else FORKS.find(f=>f.prefix===c.prefix).example = st.ex; current = c.prefix; $('#forkSel').value = c.prefix; loadExample(); showTab('editor'); };

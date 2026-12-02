@@ -156,10 +156,10 @@ __CABECERA__
     <p><a href="/ejemplo/"><span data-lang="es">← Todos los ejemplos</span><span data-lang="en" hidden>← All examples</span></a></p>
     <p class="lead">
       <span data-lang="es">Esta es una demostración de cómo usar mini-format, no una mesa de ayuda real. Una aplicación de soporte le pide a un LLM que convierta diez mensajes de muestra en tickets. Cambia
-        una sola cosa: cómo se lee la respuesta. Corre en tu navegador con <code>js/mini.js</code>, el mismo motor del playground,
+        una sola cosa: cómo se lee la respuesta. Corre en tu navegador con <code>compact-rows.js</code>,
         con respuestas grabadas o —si pones tu propia clave— llamando a DeepSeek o Groq de verdad.</span>
       <span data-lang="en" hidden>This is a demonstration of how to use mini-format, not a real help desk. A support application asks an LLM to turn ten sample customer messages into tickets. Only one thing changes:
-        how the answer is read. It runs in your browser with <code>js/mini.js</code>, the same engine as the playground,
+        how the answer is read. It runs in your browser with <code>compact-rows.js</code>,
         on recorded answers or —with your own key— calling DeepSeek or Groq for real.</span>
     </p>
   </header>
@@ -368,12 +368,12 @@ __PIE__
 (function () {
   "use strict";
   var ES = document.documentElement.lang !== "en";
-  var CONTRATO = MINI.normalizeContract(DATOS.contrato);
-  var NUCLEO = CONTRATO.core;
+  var CONTRATO = MINI_ROWS.normalizeContract(DATOS.contrato);
+  var NUCLEO = CONTRATO.columns;
   var ARIDAD = NUCLEO.length;
   var LINEAS_OK = {};
-  DATOS.grabaciones.mini.ok.split("\n").slice(1).forEach(function (l) {
-    if (l.trim()) LINEAS_OK[l.split("|")[0]] = l;
+  DATOS.grabaciones.mini.ok.split("\n").forEach(function (l) {
+    if (l.trim()) LINEAS_OK[l.trim().split(/\s+/)[0]] = l;
   });
   var TICKETS_OK = {};
   JSON.parse(DATOS.grabaciones.json.ok).tickets.forEach(function (t) { TICKETS_OK[t.id] = t; });
@@ -560,10 +560,10 @@ __PIE__
     return { tokens: 0, llamadas: 0 };
   }
 
-  /* Líneas con todos los campos del núcleo presentes: lo que el modelo alcanzó a escribir completo. */
+  /* Líneas con todos los campos del contrato presentes: lo que el modelo alcanzó a escribir completo. */
   function lineasCompletas(texto) {
-    return texto.split("\n").slice(1).filter(function (l) {
-      return l.trim() && l.split("|").length >= ARIDAD;
+    return texto.split("\n").filter(function (l) {
+      return l.trim() && l.trim().split(/\s+/).length >= ARIDAD;
     }).length;
   }
 
@@ -584,7 +584,7 @@ __PIE__
   }
 
   function registroDeLinea(linea) {
-    try { return MINI.parse("tk|n=1\n" + linea, CONTRATO, { strict: false }).records[0] || null; }
+    try { return MINI_ROWS.parse(linea, CONTRATO, { strict: false }).records[0] || null; }
     catch (e) { return null; }
   }
 
@@ -594,13 +594,13 @@ __PIE__
               incidencias: [], tickets: [], recibidos: lineasCompletas(texto), aprovechados: 0,
               cortada: escenario === "cortada", motivo: T.motivo[escenario] };
     var doc;
-    try { doc = MINI.parse(texto, CONTRATO, { strict: false }); }
+    try { doc = MINI_ROWS.parse(texto, CONTRATO, { strict: false }); }
     catch (e) { r.error = e.message; r.tokens = medicion("mini", escenario).tokens; return r; }
     var registros = {};
     doc.records.forEach(function (rec) { registros[rec.id] = rec; });
     r.aprovechados = doc.records.length;
 
-    var malas = (doc.errors || []).filter(function (e) { return e.line > 1; });
+    var malas = (doc.errors || []).filter(function (e) { return e.line > 0; });
     if (malas.length) {
       r.llamadas++;
       var lineas = texto.split("\n");
@@ -608,7 +608,7 @@ __PIE__
       malas.forEach(function (e) {
         r.incidencias.push(T.linea(e));
         reenviadas.push(e.line);
-        var id = (lineas[e.line - 1] || "").split("|")[0];
+        var id = (lineas[e.line - 1] || "").trim().split(/\s+/)[0];
         var corregida = LINEAS_OK[id];              // lo que devuelve el modelo al reenviar esa sola línea
         if (corregida) { var rec = registroDeLinea(corregida); if (rec) registros[id] = rec; }
       });
@@ -823,12 +823,12 @@ __PIE__
       r.recibidos = lineasCompletas(a.texto);
       if (a.cortada) r.incidencias.push(T.cortePorLimite);
       var doc = null;
-      try { doc = MINI.parse(a.texto, CONTRATO, { strict: false }); } catch (e) { doc = null; }
+      try { doc = MINI_ROWS.parse(a.texto, CONTRATO, { strict: false }); } catch (e) { doc = null; }
       if (!doc) { r.error = T.vacia; r.motivo = T.motivo.cortada; return null; }
       doc.records.forEach(function (rec) { registros[rec.id] = rec; });
       r.aprovechados = doc.records.length;
       r.motivo = r.aprovechados < r.esperados ? T.motivo.cortada : T.motivo.ok;
-      (doc.errors || []).filter(function (e) { return e.line > 1; })
+      (doc.errors || []).filter(function (e) { return e.line > 0; })
         .forEach(function (e) { r.incidencias.push(T.linea(e)); });
       var faltan = MENSAJES.filter(function (m) { return !registros[m.id]; });
       if (!faltan.length) return null;
@@ -837,7 +837,7 @@ __PIE__
       return llamar(instruccion(), pedido(faltan), Math.max(240, estado.limite)).then(function (b) {
         r.llamadas++; r.tokens += b.tokens; r.entrada = (r.entrada || 0) + (b.entrada || 0); r.ms += b.ms;
         try {
-          MINI.parse(b.texto, CONTRATO, { strict: false }).records
+          MINI_ROWS.parse(b.texto, CONTRATO, { strict: false }).records
             .forEach(function (rec) { registros[rec.id] = rec; });
         } catch (e) { /* si la segunda llamada tampoco trae registros, se queda lo recuperado */ }
         return null;
@@ -876,7 +876,7 @@ __PIE__
     var completos = lineasCompletas(texto), ids = {};
     lote.forEach(function (m) { ids[m.id] = 1; });
     var doc;
-    try { doc = MINI.parse(texto, CONTRATO, { strict: false }); }
+    try { doc = MINI_ROWS.parse(texto, CONTRATO, { strict: false }); }
     catch (e) { return { completos: completos, aprovechados: 0, tickets: [] }; }
     var validos = doc.records.filter(function (r) { return ids[r.id] && !validar(r); });
     return { completos: completos, aprovechados: validos.length, tickets: validos.slice(0, 50) };

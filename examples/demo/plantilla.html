@@ -323,8 +323,8 @@ __PIE__
   const t = (par) => par[es() ? 0 : 1];
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-  const C = MINI.normalizeContract(DATOS.contrato);
-  const CAMPOS = C.core;
+  const C = MINI_ROWS.normalizeContract(DATOS.contrato);
+  const CAMPOS = C.columns;
   const N = DATOS.mensajes.length;
   const CLAVE = "mini-demo-clave";
   const DEEPSEEK = { url: "https://api.deepseek.com/chat/completions", modelo: "deepseek-chat" };
@@ -423,10 +423,10 @@ __PIE__
 
   /* ============================================================ lectura y validación */
   function leerMini(texto) {
-    const doc = MINI.extractDocument(texto || "", C);
+    const doc = MINI_ROWS.extractDocument(texto || "");
     if (!doc.trim()) return { vacio: true, doc: "", records: [], errores: [] };
-    const d = MINI.parse(doc, C, { strict: false });
-    return { doc, records: d.records, errores: (d.errors || []).filter((e) => e.line > 1) };
+    const d = MINI_ROWS.parse(doc, C, { strict: false });
+    return { doc, records: d.records, errores: (d.errors || []).filter((e) => e.line > 0) };
   }
   function validarTicket(tk) {
     for (const f of CAMPOS) {
@@ -448,12 +448,12 @@ __PIE__
     return { ilegible: false, validos, malos };
   }
   const SIMPLE = {
-    E04: ["llegaron menos tickets de los anunciados", "fewer tickets arrived than announced"],
-    E05: ["la línea quedó incompleta (la respuesta se cortó aquí)", "the line is incomplete (the answer was cut here)"],
-    E06: ["un valor no tiene el tipo esperado", "a value does not have the expected type"],
-    E07: ["una lista no tiene la cantidad de elementos esperada", "a list does not have the expected number of items"],
-    E10: ["un valor no es uno de los permitidos por el contrato", "a value is not one the contract allows"],
-    E13: ["un número está fuera del rango permitido", "a number is outside the allowed range"]
+    D_EXPECTED_COUNT: ["llegaron menos tickets de los esperados", "fewer tickets arrived than expected"],
+    D_ARITY: ["la línea quedó incompleta (la respuesta se cortó aquí)", "the line is incomplete (the answer was cut here)"],
+    D_TYPE: ["un valor no tiene el tipo esperado", "a value does not have the expected type"],
+    D_ENUM: ["un valor no es uno de los permitidos por el contrato", "a value is not one the contract allows"],
+    D_RANGE: ["un número está fuera del rango permitido", "a number is outside the allowed range"],
+    D_ESCAPE: ["cadena JSON mal formada", "malformed JSON string"]
   };
   const motivo = (e) => SIMPLE[e.code] ? t(SIMPLE[e.code]) : ((es() ? DATOS.errores : DATOS.erroresEn)[e.code] || e.message || "");
 
@@ -500,18 +500,18 @@ __PIE__
          "Ten people write to support. The application needs to turn each message into an organized ticket to assign it. It asks an AI for help."]) + "</p>" +
       '<div class="dm-chats">' + DATOS.mensajes.map((m, i) => '<div class="dm-chat" style="animation-delay:' + (i * 50) + 'ms"><span class="id">' + esc(m.id) + "</span>" + esc(m.mensaje) + "</div>").join("") + "</div>" +
       '<div class="dm-flecha">→ ' + t(["Lo que la aplicación quiere obtener de cada mensaje: ", "What the application wants from each message: "]) +
-      "<b>id · prioridad · categoria · resumen · horas</b></div>";
+      "<b>id · prioridad · categoria · horas · resumen</b></div>";
   }
 
   function escena2() {
     const explica = { id: ["¿Qué mensaje es?", "Which message is it?"], prioridad: ["¿Qué tan urgente es?", "How urgent is it?"],
-                      categoria: ["¿De qué trata?", "What is it about?"], resumen: ["¿Qué pasó?", "What happened?"], horas: ["¿Cuánto trabajo toma?", "How much work does it take?"] };
+                      categoria: ["¿De qué trata?", "What is it about?"], horas: ["¿Cuánto trabajo toma?", "How much work does it take?"], resumen: ["¿Qué pasó?", "What happened?"] };
     const regla = (f) => f.type === "enum" ? f.values.join(" · ")
-      : f.type === "int" ? t(["número de ", "number from "]) + f.min + t([" a ", " to "]) + f.max : t(["texto libre", "free text"]);
+      : f.type === "integer" || f.type === "int" ? t(["número de ", "number from "]) + f.min + t([" a ", " to "]) + f.max : t(["texto libre", "free text"]);
     const tk = JSON.parse(DATOS.grabaciones.json.ok).tickets[0];
     const json = esc(JSON.stringify(tk, null, 1)).replace(/&quot;|"/g, '"').replace(/"(\w+)":/g, '<span class="k">"$1"</span>:');
-    const linea = CAMPOS.map((f) => esc(String(tk[f.name]))).join('<span class="sep">|</span>');
-    const tokJ = contar(JSON.stringify(tk)), tokM = contar(CAMPOS.map((f) => tk[f.name]).join("|"));
+    const linea = CAMPOS.map((f) => esc(String(tk[f.name]))).join(" ");
+    const tokJ = contar(JSON.stringify(tk)), tokM = contar(CAMPOS.map((f) => tk[f.name]).join(" "));
     const hecho = estado.contrato, anima = estado.animarContrato;
     estado.animarContrato = false;
     const contrato = vistaContrato(), instruccion = instruccionMini();
@@ -562,8 +562,8 @@ __PIE__
   }
   /* extracto del archivo que escribe `mini from-schema` (terminal.json guarda el archivo real) */
   function vistaContrato() {
-    const c = JSON.parse(DATOS.terminal.contratoArchivo);
-    return compacto({ prefix: c.prefix, version: c.version, name: c.name, records_key: c.records_key, header: { required: c.header.required }, core: c.core }, 0);
+    const c = DATOS.contrato;
+    return compacto({ profile: c.profile, prefix: c.prefix, name: c.name, records_key: c.records_key, last_text_field: c.last_text_field, columns: c.columns }, 0);
   }
 
   const ICONOS = {
@@ -591,8 +591,8 @@ __PIE__
   function valorInvalido(f, texto) {
     if (f === "mini") {
       return texto.split("\n").map((l) => {
-        const c = l.split("|");
-        return c[0] === "T-1045" && c.length > 2 ? (c[2] = "facturacion", c.join("|")) : l;
+        const c = l.trim().split(/\s+/);
+        return c[0] === "T-1045" && c.length > 2 ? (c[2] = "facturacion", c.join(" ")) : l;
       }).join("\n");
     }
     return texto.replace(/("id"\s*:\s*"T-1045"[\s\S]*?"categoria"\s*:\s*")[^"]*(")/, "$1facturacion$2");
@@ -620,7 +620,7 @@ __PIE__
   }
   function colorear(f, texto) {
     const s = esc(texto || "");
-    return f === "json" ? s.replace(/"(\w+)":/g, '<span class="k">"$1"</span>:') : s.replace(/\|/g, '<span class="sep">|</span>');
+    return f === "json" ? s.replace(/"(\w+)":/g, '<span class="k">"$1"</span>:') : s;
   }
   function veredicto() {
     const m = estado.mini, j = estado.json;
@@ -683,7 +683,7 @@ __PIE__
     const original = leerMini(estado.mini.texto);
     const lineas = original.doc.split("\n");
     const errPorId = {};
-    original.errores.forEach((e) => { const id = (lineas[e.line - 1] || "").split("|")[0]; if (id) errPorId[id] = e; });
+    original.errores.forEach((e) => { const id = (lineas[e.line - 1] || "").trim().split(/\s+/)[0]; if (id) errPorId[id] = e; });
     return { m, original, errPorId };
   }
   function escena4() {
@@ -740,27 +740,28 @@ __PIE__
   }
   async function calcularReparacion(conPausa) {
     const espera2 = conPausa ? espera : () => Promise.resolve();
-    const original = MINI.extractDocument(estado.mini.texto, C);
-    const sol = MINI.repairRequest(original, C, es() ? "es" : "en");
+    const original = MINI_ROWS.extractDocument(estado.mini.texto);
+    const sol = MINI_ROWS.repairRequest(original, C, es() ? "es" : "en");
     const lineasOk = {};
-    MINI.extractDocument(DATOS.grabaciones.mini.ok, C).split("\n").slice(1).forEach((l) => { lineasOk[l.split("|")[0]] = l; });
+    MINI_ROWS.extractDocument(DATOS.grabaciones.mini.ok).split("\n").forEach((l) => { if (l.trim()) lineasOk[l.trim().split(/\s+/)[0]] = l; });
     const vivo = estado.modo === "deepseek";
     let tokens = 0, texto = original, corregidas = [];
     {
       if (sol.needed) {
         let r;
-        if (vivo) r = await llamarVivo(sol.system, sol.user, 600, () => {});
+        if (vivo) r = await llamarVivo(sol.user, "", 600, () => {});
         else {
           await espera2(700);
           const fis = original.split("\n");
-          const ls = sol.lines.map((n) => lineasOk[(fis[n - 1] || "").split("|")[0]]).filter(Boolean);
-          const txt = C.prefix + "|n=" + ls.length + "\n" + ls.join("\n");
+          const outObj = {};
+          sol.lines.forEach((n) => { const k = (fis[n - 1] || "").trim().split(/\s+/)[0]; if (lineasOk[k]) outObj[String(n)] = lineasOk[k]; });
+          const txt = JSON.stringify(outObj);
           r = { texto: txt, tokens: contar(txt) };
         }
         tokens += r.tokens;
         const fis = original.split("\n");
-        corregidas = sol.lines.map((n) => (fis[n - 1] || "").split("|")[0]);
-        texto = MINI.mergeRepair(original, r.texto, C, sol).text;
+        corregidas = sol.lines.map((n) => (fis[n - 1] || "").trim().split(/\s+/)[0]);
+        texto = MINI_ROWS.mergeRepair(original, r.texto, C, sol).text;
       }
       const d = leerMini(texto);
       const faltan = DATOS.mensajes.filter((x) => !d.records.some((r) => r.id === x.id));
@@ -770,12 +771,12 @@ __PIE__
         else {
           await espera2(700);
           const ls = faltan.map((x) => lineasOk[x.id]).filter(Boolean);
-          const txt = C.prefix + "|n=" + ls.length + "\n" + ls.join("\n");
+          const txt = ls.join("\n");
           r = { texto: txt, tokens: contar(txt) };
         }
         tokens += r.tokens;
         const extra = leerMini(r.texto).records.filter((x) => faltan.some((f) => f.id === x.id));
-        texto = MINI.dumps({ header: {}, [C.records_key || "records"]: d.records.concat(extra) }, C);
+        texto = MINI_ROWS.dumps(d.records.concat(extra), C);
       }
       const final = leerMini(texto);
       const partes = [];

@@ -81,4 +81,4 @@ python .mini/workflow.py response.mini --out result.json --expected-records 20
 
 Si cambian los datos, reconstruye en una carpeta nueva con muestras representativas: `mini build muestra.json otra.json --prefix ticket --out .mini-v2 --lang es`. No edites el contrato a mano. Una muestra no demuestra reglas que nunca observó.
 
-El perfil generado es `mini-domain/1` y usa su propio parser Python. Las bibliotecas base Python/TypeScript siguen SPEC 1.1. Las familias son opcionales. [Referencia de dominio](/docs/profile/).
+El perfil vigente para flujos de dominio es **`mini-domain/2` y `compact-rows`** (sin cabecera ni delimitador `|`, con `prompt_style="lean"`). Las referencias históricas de SPEC 1.1 están en [Evolución](/historia/). [Referencia de dominio](/docs/profile/).

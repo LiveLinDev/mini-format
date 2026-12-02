@@ -3,40 +3,40 @@
   {
    "n": 200,
    "tokens": {
-    "mini": 5181,
+    "mini": 4391,
     "json": 7781,
     "json_indentado": 11567
    },
    "bytes": {
-    "mini": 17253,
+    "mini": 17244,
     "json": 28658,
     "json_indentado": 38666
    },
    "por_registro": {
-    "mini": 25.9,
+    "mini": 22.0,
     "json": 38.9,
     "json_indentado": 57.8
    },
    "ahorro": {
-    "json": 33.4,
-    "json_indentado": 55.2
+    "json": 43.6,
+    "json_indentado": 62.0
    },
    "costo": {
-    "mini": 0.0016,
+    "mini": 0.0013,
     "json": 0.0023,
     "json_indentado": 0.0035
    },
    "muestra": {
-    "mini": "tk|n=200\nT-00001|alta|pago|La transferencia no se refleja en la facturación electrónica|5\nT-00002|baja|pago|El pago con tarjeta fue rechazado sin motivo en el portal web|1\nT-00003|alta|consulta|Quiero saber si la agenda de citas permite varios usuarios a la vez|2\nT-00004|media|acceso|El acceso con Google dejó de funcionar en el inicio de sesión único|5\nT-00005|alta|acceso|No me llega el código de verificación al usar la aplicación móvil|6\nT-00006|alta|error|La pantalla queda en blanco al abrir la agenda de citas|7\nT-00007|alta|error|La app de escritorio ignora las palabras con tilde al buscar|7\nT-00008|alta|error|La firma digital ignora las palabras con tilde al buscar|6",
-    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\",\n      \"horas\": 1\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\",\n      \"horas\": 2\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\",\n      \"horas\": 6\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\",\n      \"horas\": 6\n    }\n  ]\n}"
+    "mini": "T-00001 alta pago 5 La transferencia no se refleja en la facturación electrónica\nT-00002 baja pago 1 El pago con tarjeta fue rechazado sin motivo en el portal web\nT-00003 alta consulta 2 Quiero saber si la agenda de citas permite varios usuarios a la vez\nT-00004 media acceso 5 El acceso con Google dejó de funcionar en el inicio de sesión único\nT-00005 alta acceso 6 No me llega el código de verificación al usar la aplicación móvil\nT-00006 alta error 7 La pantalla queda en blanco al abrir la agenda de citas\nT-00007 alta error 7 La app de escritorio ignora las palabras con tilde al buscar\nT-00008 alta error 6 La firma digital ignora las palabras con tilde al buscar",
+    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"horas\": 5,\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\"\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"horas\": 1,\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\"\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"horas\": 2,\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\"\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"horas\": 5,\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\"\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"horas\": 6,\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\"\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\"\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\"\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 6,\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\"\n    }\n  ]\n}"
    },
    "cortes": [
     {
      "limite": 2000,
      "mini": {
       "cabe": false,
-      "completos": 77,
-      "aprovechables": 77
+      "completos": 91,
+      "aprovechables": 91
      },
      "json": {
       "cabe": false,
@@ -48,8 +48,8 @@
      "limite": 4096,
      "mini": {
       "cabe": false,
-      "completos": 157,
-      "aprovechables": 157
+      "completos": 186,
+      "aprovechables": 186
      },
      "json": {
       "cabe": false,
@@ -75,40 +75,40 @@
   {
    "n": 1000,
    "tokens": {
-    "mini": 25764,
+    "mini": 21879,
     "json": 38763,
     "json_indentado": 57699
    },
    "bytes": {
-    "mini": 86336,
+    "mini": 86326,
     "json": 143340,
     "json_indentado": 193348
    },
    "por_registro": {
-    "mini": 25.8,
+    "mini": 21.9,
     "json": 38.8,
     "json_indentado": 57.7
    },
    "ahorro": {
-    "json": 33.5,
-    "json_indentado": 55.3
+    "json": 43.6,
+    "json_indentado": 62.1
    },
    "costo": {
-    "mini": 0.0077,
+    "mini": 0.0066,
     "json": 0.0116,
     "json_indentado": 0.0173
    },
    "muestra": {
-    "mini": "tk|n=1000\nT-00001|alta|pago|La transferencia no se refleja en la facturación electrónica|5\nT-00002|baja|pago|El pago con tarjeta fue rechazado sin motivo en el portal web|1\nT-00003|alta|consulta|Quiero saber si la agenda de citas permite varios usuarios a la vez|2\nT-00004|media|acceso|El acceso con Google dejó de funcionar en el inicio de sesión único|5\nT-00005|alta|acceso|No me llega el código de verificación al usar la aplicación móvil|6\nT-00006|alta|error|La pantalla queda en blanco al abrir la agenda de citas|7\nT-00007|alta|error|La app de escritorio ignora las palabras con tilde al buscar|7\nT-00008|alta|error|La firma digital ignora las palabras con tilde al buscar|6",
-    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\",\n      \"horas\": 1\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\",\n      \"horas\": 2\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\",\n      \"horas\": 6\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\",\n      \"horas\": 6\n    }\n  ]\n}"
+    "mini": "T-00001 alta pago 5 La transferencia no se refleja en la facturación electrónica\nT-00002 baja pago 1 El pago con tarjeta fue rechazado sin motivo en el portal web\nT-00003 alta consulta 2 Quiero saber si la agenda de citas permite varios usuarios a la vez\nT-00004 media acceso 5 El acceso con Google dejó de funcionar en el inicio de sesión único\nT-00005 alta acceso 6 No me llega el código de verificación al usar la aplicación móvil\nT-00006 alta error 7 La pantalla queda en blanco al abrir la agenda de citas\nT-00007 alta error 7 La app de escritorio ignora las palabras con tilde al buscar\nT-00008 alta error 6 La firma digital ignora las palabras con tilde al buscar",
+    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"horas\": 5,\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\"\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"horas\": 1,\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\"\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"horas\": 2,\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\"\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"horas\": 5,\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\"\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"horas\": 6,\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\"\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\"\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\"\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 6,\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\"\n    }\n  ]\n}"
    },
    "cortes": [
     {
      "limite": 2000,
      "mini": {
       "cabe": false,
-      "completos": 77,
-      "aprovechables": 77
+      "completos": 91,
+      "aprovechables": 91
      },
      "json": {
       "cabe": false,
@@ -120,8 +120,8 @@
      "limite": 4096,
      "mini": {
       "cabe": false,
-      "completos": 157,
-      "aprovechables": 157
+      "completos": 186,
+      "aprovechables": 186
      },
      "json": {
       "cabe": false,
@@ -133,8 +133,8 @@
      "limite": 8192,
      "mini": {
       "cabe": false,
-      "completos": 316,
-      "aprovechables": 316
+      "completos": 373,
+      "aprovechables": 373
      },
      "json": {
       "cabe": false,
@@ -147,40 +147,40 @@
   {
    "n": 5000,
    "tokens": {
-    "mini": 129188,
+    "mini": 109679,
     "json": 194187,
     "json_indentado": 288846
    },
    "bytes": {
-    "mini": 433098,
+    "mini": 433088,
     "json": 718102,
     "json_indentado": 968110
    },
    "por_registro": {
-    "mini": 25.8,
+    "mini": 21.9,
     "json": 38.8,
     "json_indentado": 57.8
    },
    "ahorro": {
-    "json": 33.5,
-    "json_indentado": 55.3
+    "json": 43.5,
+    "json_indentado": 62.0
    },
    "costo": {
-    "mini": 0.0388,
+    "mini": 0.0329,
     "json": 0.0583,
     "json_indentado": 0.0867
    },
    "muestra": {
-    "mini": "tk|n=5000\nT-00001|alta|pago|La transferencia no se refleja en la facturación electrónica|5\nT-00002|baja|pago|El pago con tarjeta fue rechazado sin motivo en el portal web|1\nT-00003|alta|consulta|Quiero saber si la agenda de citas permite varios usuarios a la vez|2\nT-00004|media|acceso|El acceso con Google dejó de funcionar en el inicio de sesión único|5\nT-00005|alta|acceso|No me llega el código de verificación al usar la aplicación móvil|6\nT-00006|alta|error|La pantalla queda en blanco al abrir la agenda de citas|7\nT-00007|alta|error|La app de escritorio ignora las palabras con tilde al buscar|7\nT-00008|alta|error|La firma digital ignora las palabras con tilde al buscar|6",
-    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\",\n      \"horas\": 1\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\",\n      \"horas\": 2\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\",\n      \"horas\": 6\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\",\n      \"horas\": 6\n    }\n  ]\n}"
+    "mini": "T-00001 alta pago 5 La transferencia no se refleja en la facturación electrónica\nT-00002 baja pago 1 El pago con tarjeta fue rechazado sin motivo en el portal web\nT-00003 alta consulta 2 Quiero saber si la agenda de citas permite varios usuarios a la vez\nT-00004 media acceso 5 El acceso con Google dejó de funcionar en el inicio de sesión único\nT-00005 alta acceso 6 No me llega el código de verificación al usar la aplicación móvil\nT-00006 alta error 7 La pantalla queda en blanco al abrir la agenda de citas\nT-00007 alta error 7 La app de escritorio ignora las palabras con tilde al buscar\nT-00008 alta error 6 La firma digital ignora las palabras con tilde al buscar",
+    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"horas\": 5,\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\"\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"horas\": 1,\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\"\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"horas\": 2,\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\"\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"horas\": 5,\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\"\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"horas\": 6,\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\"\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\"\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\"\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 6,\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\"\n    }\n  ]\n}"
    },
    "cortes": [
     {
      "limite": 2000,
      "mini": {
       "cabe": false,
-      "completos": 77,
-      "aprovechables": 77
+      "completos": 91,
+      "aprovechables": 91
      },
      "json": {
       "cabe": false,
@@ -192,8 +192,8 @@
      "limite": 4096,
      "mini": {
       "cabe": false,
-      "completos": 157,
-      "aprovechables": 157
+      "completos": 186,
+      "aprovechables": 186
      },
      "json": {
       "cabe": false,
@@ -205,8 +205,8 @@
      "limite": 8192,
      "mini": {
       "cabe": false,
-      "completos": 316,
-      "aprovechables": 316
+      "completos": 373,
+      "aprovechables": 373
      },
      "json": {
       "cabe": false,
@@ -219,40 +219,40 @@
   {
    "n": 20000,
    "tokens": {
-    "mini": 516294,
+    "mini": 438396,
     "json": 776293,
     "json_indentado": 1155014
    },
    "bytes": {
-    "mini": 1729713,
+    "mini": 1729702,
     "json": 2869716,
     "json_indentado": 3869724
    },
    "por_registro": {
-    "mini": 25.8,
+    "mini": 21.9,
     "json": 38.8,
     "json_indentado": 57.8
    },
    "ahorro": {
-    "json": 33.5,
-    "json_indentado": 55.3
+    "json": 43.5,
+    "json_indentado": 62.0
    },
    "costo": {
-    "mini": 0.1549,
+    "mini": 0.1315,
     "json": 0.2329,
     "json_indentado": 0.3465
    },
    "muestra": {
-    "mini": "tk|n=20000\nT-00001|alta|pago|La transferencia no se refleja en la facturación electrónica|5\nT-00002|baja|pago|El pago con tarjeta fue rechazado sin motivo en el portal web|1\nT-00003|alta|consulta|Quiero saber si la agenda de citas permite varios usuarios a la vez|2\nT-00004|media|acceso|El acceso con Google dejó de funcionar en el inicio de sesión único|5\nT-00005|alta|acceso|No me llega el código de verificación al usar la aplicación móvil|6\nT-00006|alta|error|La pantalla queda en blanco al abrir la agenda de citas|7\nT-00007|alta|error|La app de escritorio ignora las palabras con tilde al buscar|7\nT-00008|alta|error|La firma digital ignora las palabras con tilde al buscar|6",
-    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\",\n      \"horas\": 1\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\",\n      \"horas\": 2\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\",\n      \"horas\": 6\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\",\n      \"horas\": 6\n    }\n  ]\n}"
+    "mini": "T-00001 alta pago 5 La transferencia no se refleja en la facturación electrónica\nT-00002 baja pago 1 El pago con tarjeta fue rechazado sin motivo en el portal web\nT-00003 alta consulta 2 Quiero saber si la agenda de citas permite varios usuarios a la vez\nT-00004 media acceso 5 El acceso con Google dejó de funcionar en el inicio de sesión único\nT-00005 alta acceso 6 No me llega el código de verificación al usar la aplicación móvil\nT-00006 alta error 7 La pantalla queda en blanco al abrir la agenda de citas\nT-00007 alta error 7 La app de escritorio ignora las palabras con tilde al buscar\nT-00008 alta error 6 La firma digital ignora las palabras con tilde al buscar",
+    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"horas\": 5,\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\"\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"horas\": 1,\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\"\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"horas\": 2,\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\"\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"horas\": 5,\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\"\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"horas\": 6,\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\"\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\"\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\"\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 6,\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\"\n    }\n  ]\n}"
    },
    "cortes": [
     {
      "limite": 2000,
      "mini": {
       "cabe": false,
-      "completos": 77,
-      "aprovechables": 77
+      "completos": 91,
+      "aprovechables": 91
      },
      "json": {
       "cabe": false,
@@ -264,8 +264,8 @@
      "limite": 4096,
      "mini": {
       "cabe": false,
-      "completos": 157,
-      "aprovechables": 157
+      "completos": 186,
+      "aprovechables": 186
      },
      "json": {
       "cabe": false,
@@ -277,8 +277,8 @@
      "limite": 8192,
      "mini": {
       "cabe": false,
-      "completos": 316,
-      "aprovechables": 316
+      "completos": 373,
+      "aprovechables": 373
      },
      "json": {
       "cabe": false,
@@ -291,40 +291,40 @@
   {
    "n": 100000,
    "tokens": {
-    "mini": 2580897,
+    "mini": 2191097,
     "json": 3880896,
     "json_indentado": 5774359
    },
    "bytes": {
-    "mini": 8645271,
+    "mini": 8645259,
     "json": 14345273,
     "json_indentado": 19345281
    },
    "por_registro": {
-    "mini": 25.8,
+    "mini": 21.9,
     "json": 38.8,
     "json_indentado": 57.7
    },
    "ahorro": {
-    "json": 33.5,
-    "json_indentado": 55.3
+    "json": 43.5,
+    "json_indentado": 62.1
    },
    "costo": {
-    "mini": 0.7743,
+    "mini": 0.6573,
     "json": 1.1643,
     "json_indentado": 1.7323
    },
    "muestra": {
-    "mini": "tk|n=100000\nT-00001|alta|pago|La transferencia no se refleja en la facturación electrónica|5\nT-00002|baja|pago|El pago con tarjeta fue rechazado sin motivo en el portal web|1\nT-00003|alta|consulta|Quiero saber si la agenda de citas permite varios usuarios a la vez|2\nT-00004|media|acceso|El acceso con Google dejó de funcionar en el inicio de sesión único|5\nT-00005|alta|acceso|No me llega el código de verificación al usar la aplicación móvil|6\nT-00006|alta|error|La pantalla queda en blanco al abrir la agenda de citas|7\nT-00007|alta|error|La app de escritorio ignora las palabras con tilde al buscar|7\nT-00008|alta|error|La firma digital ignora las palabras con tilde al buscar|6",
-    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\",\n      \"horas\": 1\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\",\n      \"horas\": 2\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\",\n      \"horas\": 5\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\",\n      \"horas\": 6\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\",\n      \"horas\": 7\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\",\n      \"horas\": 6\n    }\n  ]\n}"
+    "mini": "T-00001 alta pago 5 La transferencia no se refleja en la facturación electrónica\nT-00002 baja pago 1 El pago con tarjeta fue rechazado sin motivo en el portal web\nT-00003 alta consulta 2 Quiero saber si la agenda de citas permite varios usuarios a la vez\nT-00004 media acceso 5 El acceso con Google dejó de funcionar en el inicio de sesión único\nT-00005 alta acceso 6 No me llega el código de verificación al usar la aplicación móvil\nT-00006 alta error 7 La pantalla queda en blanco al abrir la agenda de citas\nT-00007 alta error 7 La app de escritorio ignora las palabras con tilde al buscar\nT-00008 alta error 6 La firma digital ignora las palabras con tilde al buscar",
+    "json": "{\n  \"tickets\": [\n    {\n      \"id\": \"T-00001\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"pago\",\n      \"horas\": 5,\n      \"resumen\": \"La transferencia no se refleja en la facturación electrónica\"\n    },\n    {\n      \"id\": \"T-00002\",\n      \"prioridad\": \"baja\",\n      \"categoria\": \"pago\",\n      \"horas\": 1,\n      \"resumen\": \"El pago con tarjeta fue rechazado sin motivo en el portal web\"\n    },\n    {\n      \"id\": \"T-00003\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"consulta\",\n      \"horas\": 2,\n      \"resumen\": \"Quiero saber si la agenda de citas permite varios usuarios a la vez\"\n    },\n    {\n      \"id\": \"T-00004\",\n      \"prioridad\": \"media\",\n      \"categoria\": \"acceso\",\n      \"horas\": 5,\n      \"resumen\": \"El acceso con Google dejó de funcionar en el inicio de sesión único\"\n    },\n    {\n      \"id\": \"T-00005\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"acceso\",\n      \"horas\": 6,\n      \"resumen\": \"No me llega el código de verificación al usar la aplicación móvil\"\n    },\n    {\n      \"id\": \"T-00006\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La pantalla queda en blanco al abrir la agenda de citas\"\n    },\n    {\n      \"id\": \"T-00007\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 7,\n      \"resumen\": \"La app de escritorio ignora las palabras con tilde al buscar\"\n    },\n    {\n      \"id\": \"T-00008\",\n      \"prioridad\": \"alta\",\n      \"categoria\": \"error\",\n      \"horas\": 6,\n      \"resumen\": \"La firma digital ignora las palabras con tilde al buscar\"\n    }\n  ]\n}"
    },
    "cortes": [
     {
      "limite": 2000,
      "mini": {
       "cabe": false,
-      "completos": 77,
-      "aprovechables": 77
+      "completos": 91,
+      "aprovechables": 91
      },
      "json": {
       "cabe": false,
@@ -336,8 +336,8 @@
      "limite": 4096,
      "mini": {
       "cabe": false,
-      "completos": 157,
-      "aprovechables": 157
+      "completos": 186,
+      "aprovechables": 186
      },
      "json": {
       "cabe": false,
@@ -349,8 +349,8 @@
      "limite": 8192,
      "mini": {
       "cabe": false,
-      "completos": 316,
-      "aprovechables": 316
+      "completos": 373,
+      "aprovechables": 373
      },
      "json": {
       "cabe": false,

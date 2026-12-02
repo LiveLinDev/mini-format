@@ -25,7 +25,7 @@ SOURCE_ZIP = f"/downloads/mini-format-{VERSION}-source.zip"
 # Páginas bilingües EN LÍNEA (los dos idiomas en el mismo HTML, docs.js conmuta sin cambiar de URL).
 # No tienen copia /en/: entran en el sitemap con su URL única, sin hreflang ni `data-localized-routes`.
 # Los módulos añaden las suyas con registrar_en_linea() (ver sitio/modulos.py).
-RUTAS_EN_LINEA: set[str] = {"demo", "taller", "sima", "ejemplo", "validacion", "economia"}
+RUTAS_EN_LINEA: set[str] = {"demo", "taller", "sima", "ejemplo", "validacion", "economia", "historia"}
 ALLOW_ROOTS = {"benchmark", "experiments", "conformance", "forks", "src", "ts", "js", "docs"}
 ALLOW_SUFFIX = {".md", ".json", ".csv", ".py", ".ts", ".js", ".mini", ".txt", ".toml", ".png", ".svg", ".gif", ".yaml", ".yml"}
 EXCLUDE = {"node_modules", "__pycache__", ".venv", ".git", "vocab", "dist"}
@@ -266,7 +266,7 @@ def prepare_public_site(playground_translations=()) -> None:
             english = content
             for source, translated in playground_translations:
                 english = english.replace(translated, source)
-            for source, translated in {"Familias": "Families", "Editor y validador": "Editor and validator", "Comparar formatos": "Compare formats", "Asistente de familias": "Family wizard", "Chuleta de la norma": "Specification cheatsheet", "Cambiar tema": "Toggle theme", "Valida documentos, convierte JSON ↔ .mini, compara tokens contra JSON, YAML, XML, CSV y el codificador oficial de TOON, y diseña tu propia familia. Todo corre en tu navegador.": "Validate documents, convert JSON ↔ .mini, compare tokens with JSON, YAML, XML, CSV and the official TOON encoder, and design your own family. Everything runs in your browser.", f"motor: js/mini.js · {FAMILIAS} familias": f"engine: js/mini.js · {FAMILIAS} families"}.items():
+            for source, translated in {"Contratos": "Contracts", "Editor y validador": "Editor and validator", "Comparar formatos": "Compare formats", "Asistente de contratos": "Contract wizard", "Chuleta del formato": "Format cheatsheet", "Cambiar tema": "Toggle theme"}.items():
                 english = english.replace(source, translated)
         else:
             english = content

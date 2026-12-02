@@ -1,20 +1,18 @@
 # Versions and compatibility
 
-mini-format **1.3.4** distributes the **SPEC 1.1** base profile, which keeps every SPEC 1.0 document valid, and the generated **`mini-domain/1`** domain toolkit. The package version identifies the tools; the contract version identifies the data each parser can read.
+mini-format **1.3.4** currently uses the **`mini-domain/2`** profile and **`compact-rows`** notation (no mandatory header or `|` pipe delimiter), validated on **12,500 real USGS events** and **14/14 domains** across all three tokenizers. For historical reproducibility, the core also retains the frozen `SPEC 1.1` / `SPEC 1.0` archive ([Timeline](/historia/)).
 
-## Appended fields
+## compact-rows and mini-domain/2 (current)
 
-In the base profile, a reader accepts unknown trailing fields only when the prefix matches and the header declares a `v` higher than the contract version. It validates known fields and leaves the unknown tail out of the canonical object. Line escapes must still be valid.
+For LLM outputs, **`compact-rows`** writes one space-separated row per line with a trailing free-text column to avoid quotes and escapes. For nested payloads and bulk transport, **`mini-domain/2`** adapts to BPE tokenization with constant column factoring (`d=`), local dictionaries (`e=`), common prefix factoring (`p=`), integer delta (`dt=`) and delimiter selection (`s=sp`).
 
-At the same version, extra fields produce `E05`. Changing the core or using a different prefix requires another contract. Forward compatibility does not replace a domain migration.
+## Domain diagnostics (`D_*`)
 
-## Diagnostics
+Contract validation emits stable `D_*` codes (`D_ARITY`, `D_TYPE`, `D_ENUM`, `D_RANGE`, `D_UNIQUE`, `D_ESCAPE`, `D_EXPECTED_COUNT`), physical line numbers and JSON paths, allowing applications to keep valid rows and retry only failing lines.
 
-Base-profile errors include a code, line, field and message. These identifiers let you preserve valid records and direct retries to the rejected data.
+## Historical SPEC 1.1 / 1.0 archive
 
-## Generated toolkit
-
-The contract, prompt and generated tools form one unit. Reuse that unit and version it with your application. When samples change, generate and verify a new version before integrating it. The [toolkit guide](/docs/build/) distinguishes its capabilities from those of the base profile.
+The base packages retain backward compatibility with archived `SPEC 1.1` / `SPEC 1.0` pipe-delimited documents (`prefix|n=` header and `E01–E21` codes) to reproduce 2026 baseline runs. See the side-by-side comparison on the [Timeline page](/historia/).
 
 ## Distribution
 

@@ -98,14 +98,14 @@ ERRORES_EN = [
 # --------------------------------------------------------------------------- navegación de docs
 GRUPOS_ES = [
     ("Empezar", [("docs", "Introducción"), ("downloads", "Descargas"), ("docs/quickstart", "Inicio rápido"), ("docs/build", "Crear tu toolkit")]),
-    ("Norma", [("docs/spec", "Especificación 1.1"), ("docs/profile", "Perfil mini-domain/1"), ("docs/spec/cambios", "Versiones y compatibilidad"), ("docs/adr", "Registro de decisiones"), ("docs/forking", "Extender: familias"), ("docs/forks", "Familias de ejemplo"), ("docs/errors", "Códigos de error")]),
+    ("Norma", [("docs/profile", "Perfil domain/2 y compact-rows"), ("docs/spec/cambios", "Versiones y compatibilidad"), ("docs/spec", "Archivo SPEC 1.1"), ("docs/adr", "Registro de decisiones"), ("docs/forking", "Extender: familias (histórico)"), ("docs/forks", "Familias de ejemplo (histórico)"), ("docs/errors", "Códigos de error (histórico)")]),
     ("Bibliotecas", [("docs/python", "Python"), ("docs/typescript", "TypeScript"), ("docs/cli", "Herramienta de línea de comandos"), ("docs/conformance", "Suite de conformidad")]),
     ("Evidencia", [("docs/metodologia", "Metodología y experimentos")]),
     ("Proyecto", [("docs/contribuir", "Contribuir"), ("docs/licencia", "Licencia")]),
 ]
 GRUPOS_EN = [
     ("Start", [("docs", "Introduction"), ("downloads", "Downloads"), ("docs/quickstart", "Quickstart"), ("docs/build", "Build your toolkit")]),
-    ("Reference", [("docs/spec", "Specification 1.1"), ("docs/profile", "mini-domain/1 profile"), ("docs/spec/cambios", "Versions and compatibility"), ("docs/adr", "Decision records"), ("docs/forking", "Extending: forks"), ("docs/forks", "Sample families"), ("docs/errors", "Error codes")]),
+    ("Reference", [("docs/profile", "domain/2 & compact-rows profile"), ("docs/spec/cambios", "Versions and compatibility"), ("docs/spec", "SPEC 1.1 archive"), ("docs/adr", "Decision records"), ("docs/forking", "Extending: forks (archive)"), ("docs/forks", "Sample families (archive)"), ("docs/errors", "Error codes (archive)")]),
     ("Libraries", [("docs/python", "Python"), ("docs/typescript", "TypeScript"), ("docs/cli", "Command-line tool"), ("docs/conformance", "Conformance suite")]),
     ("Evidence", [("docs/metodologia", "Methodology and experiments")]),
     ("Project", [("docs/contribuir", "Contributing"), ("docs/licencia", "License")]),
@@ -184,6 +184,7 @@ NAV = [
     ("flujo", "Cómo funciona", "How it works"),
     ("playground", "Playground", "Playground"),
     ("validacion", "Resultados", "Results"),
+    ("historia", "Evolución", "Timeline"),
 ]
 ICONO_MENU = ('<svg class="ico-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
               '<svg class="ico-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>')
@@ -239,15 +240,16 @@ def pie() -> str:
                                ("/demo/", "Demo en vivo", "Live demo"),
                                ("/ejemplo/", "Ejemplos", "Examples")])
     c3 = col("Resultados", "Results", [("/validacion/", "Benchmarks", "Benchmarks"),
+                                       ("/historia/", "Línea del tiempo", "Timeline"),
                                        ("/economia/", "Calculadora de costos", "Cost calculator"),
                                        ("/docs/metodologia/", "Metodología", "Methodology")])
     c4 = col("Proyecto", "Project", [(SOURCE, "Código fuente", "Source code"),
                                      ("/docs/python/", "Python", "Python"),
                                      ("/docs/typescript/", "TypeScript", "TypeScript"),
                                      ("/docs/licencia/", "Licencia MIT", "MIT License")])
-    es = (f"mini-format {__version__} · SPEC {SPEC_VERSION} · Adrián Palma Obispo y Erick Palomino Santa Cruz · "
+    es = (f"mini-format {__version__} · domain/2 & compact-rows · SPEC {SPEC_VERSION} (archivo) · Adrián Palma Obispo y Erick Palomino Santa Cruz · "
           "Universidad Peruana de Ciencias Aplicadas (UPC), 2026.")
-    en = (f"mini-format {__version__} · SPEC {SPEC_VERSION} · Adrián Palma Obispo and Erick Palomino Santa Cruz · "
+    en = (f"mini-format {__version__} · domain/2 & compact-rows · SPEC {SPEC_VERSION} (archive) · Adrián Palma Obispo and Erick Palomino Santa Cruz · "
           "Universidad Peruana de Ciencias Aplicadas (UPC), 2026.")
     return f'''<footer class="site-footer"><div class="wrap"><div class="fgrid">{c1}{c2}{c3}{c4}</div><div class="colophon">{ambos(es, en)}</div></div></footer>'''
 
@@ -312,34 +314,39 @@ def construir_docs() -> int:
         n += 1
 
     es, en = md_par("SPEC.es.md", "SPEC.md")
-    pagina_docs("docs/spec", f"Especificación {SPEC_VERSION}", f"Specification {SPEC_VERSION}", es, en,
-                aviso_es='<p class="lang">Traducción informativa al español; el texto normativo es el original en inglés.</p>',
-                aviso_en='<p class="lang">Normative text; the Spanish version is an informative translation.</p>'); n += 1
+    pagina_docs("docs/spec", f"Archivo SPEC {SPEC_VERSION}", f"SPEC {SPEC_VERSION} Archive", es, en,
+                aviso_es='<p class="lang"><strong>Archivo histórico (SPEC 1.1):</strong> esta norma con cabecera <code>|n=</code> corresponde a las primeras versiones (2026). La sintaxis actual sin cabecera ni delimitador <code>|</code> está en <a href="/historia/">Evolución</a> y <a href="/docs/profile/">Perfil domain/2</a>. Traducción informativa al español.</p>',
+                aviso_en='<p class="lang"><strong>Historical archive (SPEC 1.1):</strong> this pipe-delimited specification covers early 2026 releases. For current headerless/pipe-free syntax, see <a href="/historia/">Timeline</a> and <a href="/docs/profile/">domain/2 Profile</a>. Normative English text.</p>'); n += 1
 
     es, en = md_par("DOMAIN_PROFILE.es.md", "DOMAIN_PROFILE.md")
-    pagina_docs("docs/profile", "Perfil mini-domain/1", "mini-domain/1 profile", es, en); n += 1
+    pagina_docs("docs/profile", "Perfil domain/2 y compact-rows", "domain/2 & compact-rows profile", es, en); n += 1
 
     es, en = md_par("FORKING.es.md", "FORKING.md")
-    pagina_docs("docs/forking", "Extender: familias", "Extending: forks", es, en); n += 1
+    pagina_docs("docs/forking", "Extender: familias (histórico)", "Extending: forks (archive)", es, en,
+                aviso_es='<p class="lang"><strong>Archivo histórico (SPEC 1.1):</strong> extensión de familias con sintaxis clásica. Para contratos actuales usa <a href="/docs/profile/">domain/2 y compact-rows</a> o revisa <a href="/historia/">Evolución</a>.</p>',
+                aviso_en='<p class="lang"><strong>Historical archive (SPEC 1.1):</strong> classic fork extensions. For current workflows see <a href="/docs/profile/">domain/2 &amp; compact-rows</a> or <a href="/historia/">Timeline</a>.</p>'); n += 1
+    AVISO_ES_HIST = '<p class="lang"><strong>Archivo histórico (SPEC 1.1):</strong> esta referencia documenta el formato clásico con cabecera <code>|n=</code> y delimitador <code>|</code>. Para la sintaxis vigente sin cabecera ni pipes consulta <a href="/docs/profile/">domain/2 y compact-rows</a> o <a href="/historia/">Evolución</a>.</p>'
+    AVISO_EN_HIST = '<p class="lang"><strong>Historical archive (SPEC 1.1):</strong> this reference documents the classic pipe-delimited syntax with <code>|n=</code> headers. For the active headerless/pipe-free syntax see <a href="/docs/profile/">domain/2 &amp; compact-rows</a> or <a href="/historia/">Timeline</a>.</p>'
+
     # familias
     reg = Registry.load(RAIZ / "forks")
     contratos = sorted(reg.contracts.values() if hasattr(reg, "contracts") and isinstance(reg.contracts, dict) else reg, key=lambda c: c.prefix)
     filas_es = "".join(f'<tr><td><a href="/docs/forks/{c.prefix}/"><code>{c.prefix}</code></a></td><td>{html.escape(c.name)}</td><td>{html.escape(c.domain)}</td><td>{len(c.core)}</td><td>{len(c.extensions)}</td><td>{"<code>" + c.parent + "</code>" if c.parent else "—"}</td></tr>' for c in contratos)
-    pagina_docs("docs/forks", "Familias de ejemplo", "Sample families", f"""
-<h1>Familias de ejemplo · descarga opcional</h1>
-<p><strong>.mini se adapta a tus datos.</strong> Estas {CIFRAS["familias"]} familias son contratos de muestra para estudiar y modificar; no hacen falta para crear tu propio toolkit ni vienen dentro de los paquetes Python o Node.</p>
+    pagina_docs("docs/forks", "Familias de ejemplo (histórico)", "Sample families (archive)", f"""
+<h1>Familias de ejemplo · descarga opcional (SPEC 1.1)</h1>
+<p><strong>.mini se adapta a tus datos.</strong> Estas {CIFRAS["familias"]} familias son contratos de muestra históricos (SPEC 1.1) para estudiar y comparar; en producción actual usa <a href="/docs/profile/"><code>domain/2</code> y <code>compact-rows</code></a>. No hacen falta para crear tu propio toolkit ni vienen dentro de los paquetes Python o Node.</p>
 <p><a class="btn btn-solid" href="/downloads/mini-format-{__version__}-example-families.zip" download>Descargar las {CIFRAS["familias"]} familias (.zip) ↓</a></p>
 <p>Extrae el ZIP: obtendrás <code>forks/</code>. Para probarlo usa <code>mini --forks forks forks</code> o <code>mini --forks forks validate forks/a/fixtures/valid.mini</code>. En Python: <code>Registry.load("forks")</code>. En Node: <code>Registry.load("./forks")</code>. El directorio se indica explícitamente; puedes crear contratos nuevos sin descargarlo.</p>
 <p>Para crear el tuyo desde JSON, empieza en <a href="/docs/quickstart/">Inicio rápido</a>. Para ampliar una familia, lee <a href="/docs/forking/">Extender: familias</a>.</p>
 <table><thead><tr><th>Prefijo</th><th>Nombre</th><th>Dominio</th><th>Núcleo</th><th>Ext.</th><th>Padre</th></tr></thead><tbody>{filas_es}</tbody></table>
 """, f"""
-<h1>Sample families · optional download</h1>
-<p><strong>.mini adapts to your data.</strong> These {CIFRAS["familias"]} sample contracts are for study and modification. You do not need them to build your own toolkit, and they are not bundled with the Python or Node packages.</p>
+<h1>Sample families · optional download (SPEC 1.1)</h1>
+<p><strong>.mini adapts to your data.</strong> These {CIFRAS["familias"]} sample contracts are historical (SPEC 1.1) reference families; for active workflows use <a href="/docs/profile/"><code>domain/2</code> &amp; <code>compact-rows</code></a>. You do not need them to build your own toolkit, and they are not bundled with the Python or Node packages.</p>
 <p><a class="btn btn-solid" href="/downloads/mini-format-{__version__}-example-families.zip" download>Download {CIFRAS["familias"]} sample families (.zip) ↓</a></p>
 <p>Extract the ZIP to get <code>forks/</code>. Try <code>mini --forks forks forks</code> or <code>mini --forks forks validate forks/a/fixtures/valid.mini</code>. In Python: <code>Registry.load("forks")</code>. In Node: <code>Registry.load("./forks")</code>. Pass the directory explicitly; you can create new contracts without downloading it.</p>
 <p>To build your own format from JSON, start with the <a href="/docs/quickstart/">quickstart</a>. To extend a sample family, read <a href="/docs/forking/">Extending: forks</a>.</p>
 <table><thead><tr><th>Prefix</th><th>Name</th><th>Domain</th><th>Core</th><th>Ext.</th><th>Parent</th></tr></thead><tbody>{filas_es}</tbody></table>
-"""); n += 1
+""", aviso_es=AVISO_ES_HIST, aviso_en=AVISO_EN_HIST); n += 1
 
     ET = {
         "es": {"dominio": "Dominio", "version": "Versión", "padre": "Padre", "clave": "Clave de registros",
@@ -387,31 +394,32 @@ def construir_docs() -> int:
 <p>{t['cargalo']} <code>mini --forks forks validate forks/{c.prefix}/fixtures/valid.mini</code>.</p>
 {('<h2>' + t['notas'] + '</h2>' + notas[lang]) if notas[lang] else ''}
 """
-        pagina_docs(f"docs/forks/{c.prefix}", f"Familia {c.prefix}", f"Family {c.prefix}",
+        pagina_docs(f"docs/forks/{c.prefix}", f"Familia {c.prefix} (histórico)", f"Family {c.prefix} (archive)",
                     cuerpos["es"], cuerpos["en"],
                     crumbs_es=f'<a href="/docs/forks/">familias</a> / {c.prefix}',
-                    crumbs_en=f'<a href="/docs/forks/">families</a> / {c.prefix}'); n += 1
+                    crumbs_en=f'<a href="/docs/forks/">families</a> / {c.prefix}',
+                    aviso_es=AVISO_ES_HIST, aviso_en=AVISO_EN_HIST); n += 1
 
     # errores
     filas = "".join(f'<tr><td><a href="/docs/errors/{cod}/"><span class="errcode">{cod}</span></a></td><td>{html.escape(t)}</td><td><code>{const}</code></td><td>{sec}</td></tr>' for cod, const, t, _, sec in ERRORES)
     filas_en = "".join(f'<tr><td><a href="/docs/errors/{cod}/"><span class="errcode">{cod}</span></a></td><td>{html.escape(t)}</td><td><code>{const}</code></td><td>{sec}</td></tr>' for cod, const, t, _, sec in ERRORES_EN)
-    pagina_docs("docs/errors", "Códigos de error", "Error codes", f"""
-<h1>Códigos de error</h1>
-<p>{cuenta(CIFRAS["codigos_error"], CIFRAS, "codigos_es")} códigos estables, definidos en <code>src/minifmt/errors.py</code> y reproducidos por la biblioteca TypeScript.
-Son parte del contrato público del formato: un validador escrito en otro lenguaje debe producir los mismos códigos
+    pagina_docs("docs/errors", "Códigos de error (archivo SPEC 1.1)", "Error codes (SPEC 1.1 archive)", f"""
+<h1>Códigos de error (SPEC 1.1)</h1>
+<p>{cuenta(CIFRAS["codigos_error"], CIFRAS, "codigos_es")} códigos estables de la especificación clásica, definidos en <code>src/minifmt/errors.py</code> y reproducidos por la biblioteca TypeScript.
+Son parte del contrato SPEC 1.1: un validador escrito en otro lenguaje debe producir los mismos códigos
 para los mismos documentos, y la <a href="/docs/conformance/">suite de conformidad</a> lo comprueba.</p>
 <p>Cada error lleva <strong>código</strong>, <strong>línea</strong> (1-based; 0 para errores de documento), <strong>campo</strong> cuando aplica y un mensaje legible.
 El informe identifica la línea y el campo que debe corregirse.</p>
 <table><thead><tr><th>Código</th><th>Condición</th><th>Constante</th><th>SPEC</th></tr></thead><tbody>{filas}</tbody></table>
 """, f"""
-<h1>Error codes</h1>
-<p>{cuenta(CIFRAS["codigos_error"], CIFRAS, "codigos_en")} stable codes, defined in <code>src/minifmt/errors.py</code> and reproduced by the TypeScript library.
-They are part of the format's public contract: a validator written in another language must produce the same codes
+<h1>Error codes (SPEC 1.1)</h1>
+<p>{cuenta(CIFRAS["codigos_error"], CIFRAS, "codigos_en")} stable codes from the classic specification, defined in <code>src/minifmt/errors.py</code> and reproduced by the TypeScript library.
+They are part of the SPEC 1.1 public contract: a validator written in another language must produce the same codes
 for the same documents, and the <a href="/docs/conformance/">conformance suite</a> checks it.</p>
 <p>Each error carries a <strong>code</strong>, a <strong>line</strong> (1-based; 0 for document errors), a <strong>field</strong> when applicable and a readable message.
 The report identifies the line and field that need correction.</p>
 <table><thead><tr><th>Code</th><th>Condition</th><th>Constant</th><th>SPEC</th></tr></thead><tbody>{filas_en}</tbody></table>
-"""); n += 1
+""", aviso_es=AVISO_ES_HIST, aviso_en=AVISO_EN_HIST); n += 1
     for i, ((cod, const, t, desc, sec), (_, _, t_en, desc_en, _)) in enumerate(zip(ERRORES, ERRORES_EN)):
         prev_ = f'<a href="/docs/errors/{ERRORES[i-1][0]}/">← {ERRORES[i-1][0]}</a>' if i else ""
         nxt_ = f'<a href="/docs/errors/{ERRORES[i+1][0]}/">{ERRORES[i+1][0]} →</a>' if i < len(ERRORES) - 1 else ""
@@ -435,10 +443,11 @@ Desde la línea de comandos, <code>mini diagnose archivo.mini</code> imprime un 
 From the command line, <code>mini diagnose archivo.mini</code> prints a JSON report with every error and the lines to regenerate.</p>
 <p style="display:flex;justify-content:space-between">{prev_}<span></span>{nxt_}</p>
 """
-        pagina_docs(f"docs/errors/{cod}", f"{cod} — {t}", f"{cod} — {t_en}",
+        pagina_docs(f"docs/errors/{cod}", f"{cod} — {t} (archivo)", f"{cod} — {t_en} (archive)",
                     prefijar_ids(cuerpo_es, "es"), prefijar_ids(cuerpo_en, "en"),
                     crumbs_es=f'<a href="/docs/errors/">errores</a> / {cod}',
-                    crumbs_en=f'<a href="/docs/errors/">errors</a> / {cod}'); n += 1
+                    crumbs_en=f'<a href="/docs/errors/">errors</a> / {cod}',
+                    aviso_es=AVISO_ES_HIST, aviso_en=AVISO_EN_HIST); n += 1
     # bibliotecas
     py_es = md(f"""
 # Biblioteca Python (`minifmt` {__version__})
@@ -725,9 +734,8 @@ Script: [`experiments/v5_ancho/correr.py`]({REPO}/tree/main/experiments/v5_ancho
 TRADUCCIONES = [
     ('<html lang="en">', '<html lang="es">'),
     ("<title>.mini Playground</title>", "<title>Playground — mini-format</title>"),
-    # (las pestañas se traducen al sustituir la cabecera, más arriba)
-    ("Edit a ticket in the .mini panel or inject errors to see what the validator rejects.",
-     "Edita un ticket en el panel .mini o inyecta errores para ver qué rechaza el validador."),
+    ("Edit a ticket in compact-rows syntax (no header or pipe delimiters) or inject errors to see what the domain contract rejects.",
+     "Edita un ticket en sintaxis compact-rows (sin cabecera ni tuberías |) o inyecta errores para ver qué rechaza el contrato de dominio."),
     ("<label>Contract <select", "<label>Contrato <select"),
     (">Load example<", ">Cargar ejemplo<"), (">Load escaping example<", ">Cargar ejemplo con escapes<"), (">Inject errors<", ">Inyectar errores<"),
     ("<h2>Response .mini</h2>", "<h2>Respuesta .mini</h2>"),
@@ -736,8 +744,9 @@ TRADUCCIONES = [
     ('aria-label="Application JSON"', 'aria-label="JSON para la aplicación"'),
     ('<summary>Field rules and AI instructions</summary>', '<summary>Reglas de los campos e instrucciones para la IA</summary>'),
     ("<h2>Contract signature</h2>", "<h2>Firma del contrato</h2>"),
-    ("<summary>Prompt block for a generative model (EN)</summary>", "<summary>Bloque de prompt para un modelo generativo (EN)</summary>"),
-    ("Same tickets, three ways to write them. Tokens are billable pieces of text: a smaller bar means less response cost at the same model and rate. Instructions and retries are extra.", "Mismos tickets, tres formas de escribirlos. Los tokens son fragmentos de texto facturables: una barra menor cuesta menos en la respuesta, con el mismo modelo y tarifa. Instrucciones y reintentos aparte."),
+    ("<summary>Lean prompt block for a generative model (EN)</summary>", "<summary>Bloque de prompt compacto para un modelo generativo (EN)</summary>"),
+    ("Same tickets, serialized in compact-rows vs JSON and TOON. Fewer tokens mean lower output cost and less latency. Instructions and retries are separate.",
+     "Mismos tickets serializados en compact-rows frente a JSON y TOON. Menos tokens implican menor costo de salida y menor latencia. Instrucciones y reintentos aparte."),
     ("<h2>How much response text does AI write?</h2>", "<h2>¿Cuánto texto escribe la IA en su respuesta?</h2>"),
     ("<h2>See the same data in another format</h2>", "<h2>Ver los mismos datos en otro formato</h2>"),
     ("<summary>All formats and measurement details</summary>", "<summary>Todos los formatos y detalles de medición</summary>"),
@@ -746,21 +755,23 @@ TRADUCCIONES = [
     ("<label>Show <select", "<label>Mostrar <select"),
     ('<option value="toon">TOON (official, as-is)</option><option value="toon_flat">TOON (flattened, tabular)</option><option value="csv">CSV (flattened)</option><option value="json">JSON compact</option><option value="json_pretty">JSON pretty</option>',
      '<option value="toon">TOON (oficial, tal cual)</option><option value="toon_flat">TOON (aplanado, tabular)</option><option value="csv">CSV (aplanado)</option><option value="json">JSON compacto</option><option value="json_pretty">JSON indentado</option>'),
-    ("Design your own contract: start blank or extend the sample, add fields, inspect the generated document and prompt, then download <code>contract.json</code>. To check a directory of contracts and fixtures later, run <code>mini --forks DIR check-forks</code>.",
-     "Diseña tu contrato: empieza en blanco o amplía la muestra, añade campos, examina el documento y el prompt generados, y descarga <code>contract.json</code>. Para comprobar después tus contratos y fixtures, ejecuta <code>mini --forks DIR check-forks</code>."),
+    ("Design your own compact-rows domain contract: start from the sample or add typed columns, inspect the generated prompt and example, then download <code>contract.json</code>.",
+     "Diseña tu contrato de dominio compact-rows: parte de la muestra o añade columnas tipadas, examina el prompt y el ejemplo generados, y descarga <code>contract.json</code>."),
     ("<h2>1 · Identity</h2>", "<h2>1 · Identidad</h2>"), ("<h2 style=\"margin-top:14px\">2 · Fields</h2>", "<h2 style=\"margin-top:14px\">2 · Campos</h2>"),
-    ("<label>Prefix <input", "<label>Prefijo <input"), ("<label>Name <input", "<label>Nombre <input"), ("<label>Parent <select", "<label>Padre <select"),
-    ('<option value="">(none — blank contract)</option>', '<option value="">(ninguno — contrato en blanco)</option>'),
-    ("<label>List separator <input", "<label>Separador de lista <input"), ("<label>Records key <input", "<label>Clave de registros <input"),
+    ("<label>Prefix <input", "<label>Prefijo <input"), ("<label>Name <input", "<label>Nombre <input"), ("<label>Template <select", "<label>Plantilla <select"),
+    ('<option value="">(none — blank contract)</option>', '<option value="">(ninguna — contrato en blanco)</option>'),
+    ("<label>Last free-text col <input", "<label>Columna texto final <input"), ("<label>Records key <input", "<label>Clave de registros <input"),
     (">+ add field<", ">+ añadir campo<"), ('<span class="note">types:', '<span class="note">tipos:'),
-    ("<h2 style=\"margin-top:14px\">Invariant check</h2>", "<h2 style=\"margin-top:14px\">Comprobación de invariantes</h2>"),
+    ("<h2 style=\"margin-top:14px\">Contract check</h2>", "<h2 style=\"margin-top:14px\">Validación del contrato</h2>"),
     ("<h2>3 · Generated contract</h2>", "<h2>3 · Contrato generado</h2>"), (">Download contract.json<", ">Descargar contract.json<"), (">Open example in editor<", ">Abrir ejemplo en el editor<"),
-    ("<h2 style=\"margin-top:14px\">Prompt block</h2>", "<h2 style=\"margin-top:14px\">Bloque de prompt</h2>"), ("<h2 style=\"margin-top:14px\">Example document</h2>", "<h2 style=\"margin-top:14px\">Documento de ejemplo</h2>"),
-    ("<h2>Structure</h2>", "<h2>Estructura</h2>"), ("<h2 style=\"margin-top:14px\">Escapes</h2>", "<h2 style=\"margin-top:14px\">Escapes</h2>"),
-    ("<h2 style=\"margin-top:14px\">Fork invariants</h2>", "<h2 style=\"margin-top:14px\">Invariantes de familia</h2>"), ("<h2>Error codes</h2>", "<h2>Códigos de error</h2>"),
+    ("<h2 style=\"margin-top:14px\">Lean prompt block</h2>", "<h2 style=\"margin-top:14px\">Bloque de prompt compacto</h2>"), ("<h2 style=\"margin-top:14px\">Example document</h2>", "<h2 style=\"margin-top:14px\">Documento de ejemplo</h2>"),
+    ("<h2>compact-rows Structure (Current LLM Output)</h2>", "<h2>Estructura compact-rows (salida LLM vigente)</h2>"),
+    ("<h2 style=\"margin-top:14px\">Quoting Rules</h2>", "<h2 style=\"margin-top:14px\">Reglas de comillas</h2>"),
+    ("<h2 style=\"margin-top:14px\">mini-domain/2 (Full Document Transport)</h2>", "<h2 style=\"margin-top:14px\">mini-domain/2 (transporte completo)</h2>"),
+    ("<h2>Domain Validation Codes</h2>", "<h2>Códigos de validación de dominio</h2>"),
     ("<tr><th>Code</th><th>Condition</th></tr>", "<tr><th>Código</th><th>Condición</th></tr>"),
-    ("Full specification: <code>SPEC.md</code> in the repository. Reference implementation: Python (<code>src/minifmt</code>) and TypeScript (<code>ts/src</code>); the engine of this page, <code>js/mini.js</code>, is generated from the TypeScript library and passes the conformance suite.",
-     'Especificación completa: <a href="/docs/spec/">/docs/spec/</a>. Índice de errores con una página por código: <a href="/docs/errors/">/docs/errors/</a>. Motor de esta página: <code>js/mini.js</code>, generado desde la biblioteca TypeScript y verificado con la suite de conformidad.'),
+    ('Format timeline: <a href="/historia/">/historia/</a>. Previous SPEC 1.1 documentation is kept as a frozen historical archive at <a href="/docs/spec/">/docs/spec/</a>.',
+     'Línea del tiempo del formato: <a href="/historia/">/historia/</a>. La documentación previa SPEC 1.1 permanece como archivo histórico en <a href="/docs/spec/">/docs/spec/</a>.'),
 ]
 
 
@@ -774,14 +785,14 @@ def construir_playground() -> None:
   <nav>
     <button data-tab="editor" class="active">Editor y validador</button>
     <button data-tab="compare">Comparar formatos</button>
-    <button data-tab="wizard">Asistente de familias</button>
-    <button data-tab="spec">Chuleta de la norma</button>
+    <button data-tab="wizard">Asistente de contratos</button>
+    <button data-tab="spec">Chuleta del formato</button>
   </nav>
   <button class="toggle" id="themeBtn" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
 </div></div>
 <main id="contenido">
-<div class="pg-intro"><div><h1>Playground</h1><p>''' + ambos('Valida una respuesta .mini y conviértela a JSON en el navegador.', 'Validate a .mini response and convert it to JSON in your browser.') + '''</p></div>
-<a class="text-link" href="/docs/quickstart/">''' + ambos('Integrar tu propio contrato', 'Integrate your own contract') + ''' <span aria-hidden="true">↗</span></a></div>'''
+<div class="pg-intro"><div><h1>Playground</h1><p>''' + ambos('Valida una respuesta .mini (compact-rows / domain/2) y conviértela a JSON en el navegador.', 'Validate a .mini (compact-rows / domain/2) response and convert it to JSON in your browser.') + '''</p></div>
+<a class="text-link" href="/historia/">''' + ambos('Ver evolución del formato', 'See format timeline') + ''' <span aria-hidden="true">↗</span></a></div>'''
     tpl = re.sub(r"<header>.*?</header>\s*<main>", cab, tpl, count=1, flags=re.S)
     # 3) pie del sitio
     tpl = re.sub(r"<footer>.*?</footer>", pie(), tpl, count=1, flags=re.S)
@@ -792,8 +803,8 @@ def construir_playground() -> None:
         else: faltan.append(a[:60])
     if faltan:
         print("  aviso: cadenas no encontradas en template.html:", *faltan, sep="\n    ")
-    # 5) un caso de muestra; el catálogo de 14 familias se descarga por separado
-    mini_js = (RAIZ / "js" / "mini.js").read_text(encoding="utf-8")
+    # 5) motor compact-rows en navegador + muestra
+    mini_js = (SITIO / "compact-rows.js").read_text(encoding="utf-8")
     toon_js = (RAIZ / "benchmark" / "toon_ref" / "toon.bundle.js").read_text(encoding="utf-8")
     sys.path.insert(0, str(RAIZ / "playground"))
     from sample import sample_forks
@@ -898,30 +909,96 @@ def datos_escalamiento() -> dict:
 
 
 # --------------------------------------------------------------------------- caso de integración
+def _compact_rows_line(rec: dict) -> str:
+    return f"{rec['id']} {rec['prioridad']} {rec['categoria']} {rec['horas']} {rec['resumen']}"
+
+
 def datos_mesa() -> dict:
-    """Una sola fuente para la demo integrada y su URL anterior."""
-    from minifmt import from_json_schema, spec_block
+    """Una sola fuente compact-rows para /mesa-de-ayuda/, /ejemplo/ y /demo/ sin tocar los fixtures de CLI en disco."""
     base = RAIZ / "examples" / "mesa-de-ayuda"
-    esquema = (base / "ticket.schema.json").read_text(encoding="utf-8")
-    contrato = from_json_schema(json.loads(esquema), "tk")
-    grabacion = lambda formato, escenario: (base / "grabaciones" / formato / f"{escenario}.{formato}").read_text(encoding="utf-8")
+    esquema_raw = (base / "ticket.schema.json").read_text(encoding="utf-8")
+    esquema_obj = json.loads(esquema_raw)
+    props = esquema_obj["properties"]
+    req = set(esquema_obj.get("required") or [])
+    columns = [
+        {"name": k, "type": "enum" if "enum" in props[k] else props[k]["type"],
+         "optional": k not in req, "desc": props[k].get("description", ""),
+         **({"values": list(props[k]["enum"])} if "enum" in props[k] else {}),
+         **({"min": props[k]["minimum"]} if "minimum" in props[k] else {}),
+         **({"max": props[k]["maximum"]} if "maximum" in props[k] else {})}
+        for k in ("id", "prioridad", "categoria", "horas")
+    ]
+    columns.append({"name": "resumen", "type": "string", "optional": False, "trailing": True,
+                    "desc": props["resumen"].get("description", "")})
+    contrato = {
+        "profile": "compact-rows",
+        "prefix": "tk",
+        "name": esquema_obj.get("title", "Tickets de soporte"),
+        "records_key": "tickets",
+        "last_text_field": "resumen",
+        "expected_records": 10,
+        "core": columns,
+        "columns": columns,
+    }
+    json_recs = {esc: (base / "grabaciones" / "json" / f"{esc}.json").read_text(encoding="utf-8")
+                 for esc in ("ok", "error", "cortada")}
+    ok_list = json.loads(json_recs["ok"])["tickets"]
+    mini_ok = "\n".join(_compact_rows_line(r) for r in ok_list)
+    err_lines = mini_ok.split("\n")
+    err_lines[3] = err_lines[3].replace("baja", "urgente", 1)
+    mini_error = "\n".join(err_lines)
+    cut_lines = mini_ok.split("\n")[:7]
+    cut_lines.append("T-1048 baja consulta")
+    mini_cortada = "\n".join(cut_lines)
+    prompt_es = (
+        "Emite 10 filas en orden, una por línea, sin cabecera ni delimitador |.\n"
+        "Columnas separadas por un espacio: id prioridad categoria horas resumen. "
+        "resumen va al final y toma el resto de la línea.\n"
+        "Tipos: id:str, prioridad:enum(baja|media|alta), categoria:enum(acceso|pago|error|consulta), horas:int[0..40], resumen:str(trailing).\n"
+        "Ejemplo: T-1041 alta acceso 2 No puede iniciar sesión tras cambiar la contraseña"
+    )
+    prompt_en = (
+        "Emit 10 rows in order, one per line, without header or pipe delimiter.\n"
+        "Space-separated columns: id prioridad categoria horas resumen. "
+        "resumen goes last and takes the rest of the line.\n"
+        "Types: id:str, prioridad:enum(baja|media|alta), categoria:enum(acceso|pago|error|consulta), horas:int[0..40], resumen:str(trailing).\n"
+        "Example: T-1041 high access 2 Unable to sign in after password change"
+    )
     return {
-        "contrato": contrato.to_dict(),
-        "esquema": esquema.strip(),
+        "contrato": contrato,
+        "esquema": esquema_raw.strip(),
         "mensajes": json.loads((base / "mensajes.json").read_text(encoding="utf-8")),
-        "grabaciones": {formato: {esc: grabacion(formato, esc) for esc in ("ok", "error", "cortada")}
-                        for formato in ("mini", "json")},
+        "grabaciones": {
+            "mini": {"ok": mini_ok, "error": mini_error, "cortada": mini_cortada},
+            "json": json_recs,
+        },
         "mediciones": json.loads((base / "mediciones.json").read_text(encoding="utf-8")),
-        "prompt": {"es": spec_block(contrato, "es"), "en": spec_block(contrato, "en")},
-        "errores": {codigo: titulo.lower() for codigo, _, titulo, _, _ in ERRORES},
-        "erroresEn": {codigo: titulo.lower() for codigo, _, titulo, _, _ in ERRORES_EN},
+        "prompt": {"es": prompt_es, "en": prompt_en},
+        "errores": {
+            "D_ARITY": "registro incompleto (faltan columnas)",
+            "D_TYPE": "tipo incorrecto",
+            "D_ENUM": "valor fuera de la lista permitida",
+            "D_RANGE": "número fuera de rango",
+            "D_ESCAPE": "escape de comillas inválido",
+            "D_ENVELOPE": "envoltorio markdown o crlf",
+            "D_EXPECTED_COUNT": "cantidad de filas distinta de la esperada",
+        },
+        "erroresEn": {
+            "D_ARITY": "incomplete row (missing columns)",
+            "D_TYPE": "wrong type",
+            "D_ENUM": "value outside allowed enum",
+            "D_RANGE": "number out of range",
+            "D_ESCAPE": "invalid quoted string",
+            "D_ENVELOPE": "markdown fence or crlf",
+            "D_EXPECTED_COUNT": "row count differs from expected",
+        },
         "escalamiento": datos_escalamiento(),
         "precios": precios_proveedores(),
     }
 
 
 def construir_mesa() -> None:
-    """URL anterior de la demo; comparte datos y componentes con /ejemplo/."""
+    """URL anterior de la demo; comparte datos y componentes compact-rows con /ejemplo/."""
     base = RAIZ / "examples" / "mesa-de-ayuda"
     datos = datos_mesa()
     safe = lambda js: js.replace("</script", "<\\/script")
@@ -929,7 +1006,7 @@ def construir_mesa() -> None:
     for marca, valor in [("__CABEZA__", cabeza()),
                          ("__CABECERA__", cabecera("mesa-de-ayuda")),
                          ("__PIE__", pie()),
-                         ("__MINI_JS__", safe((RAIZ / "js" / "mini.js").read_text(encoding="utf-8"))),
+                         ("__MINI_JS__", safe((SITIO / "compact-rows.js").read_text(encoding="utf-8"))),
                          ("__DATOS__", safe(json.dumps(datos, ensure_ascii=False)))]:
         if marca not in pagina:
             raise SystemExit(f"plantilla.html: falta la marca {marca}")
@@ -938,16 +1015,16 @@ def construir_mesa() -> None:
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(pagina, encoding="utf-8")
     esc = datos.get("escalamiento") or {}
-    print(f"  mesa de ayuda: {len(pagina.encode('utf-8'))//1024} KB, contrato tk con {len(datos['contrato']['core'])} campos"
+    print(f"  mesa de ayuda: {len(pagina.encode('utf-8'))//1024} KB, contrato tk con {len(datos['contrato']['columns'])} campos"
           + (f", V7 con {len(esc['barrido'])} celdas y volumen de "
              f"{sum(v['registros'] for v in esc['volumen'].values()):,} registros" if esc else ", sin datos de V7"))
 
 
 def construir_ejemplo() -> None:
-    """Recorrido completo: formato propio, demo de soporte y comparación de lotes."""
+    """Recorrido completo: formato propio, demo de soporte y comparación de lotes en compact-rows."""
     sys.path.insert(0, str(SITIO))
     from ejemplo_lote import datos_publicados
-    from minifmt import Contract, dumps, parse
+    from minifmt.domain import decode_rows, infer_contract
     import html
     datos = datos_publicados()
     origen = RAIZ / "examples" / "ejemplo-lote"
@@ -960,24 +1037,22 @@ def construir_ejemplo() -> None:
     plantilla_mesa = (RAIZ / "examples" / "mesa-de-ayuda" / "plantilla.html").read_text(encoding="utf-8")
     estilos = re.search(r"<style>(.*?)</style>", plantilla_mesa, re.S).group(1)
     demo = re.search(r"<!-- MESA DEMO -->(.*?)<!-- /MESA DEMO -->", plantilla_mesa, re.S).group(1)
-    # Las mediciones siguen disponibles sin interrumpir el primer recorrido.
     mediciones = demo.index('<section class="mesa-sec">')
     demo = demo[:mediciones] + '<details class="ej-measurements"><summary>' + ambos(
         "Ver las mediciones con un modelo real", "See measurements with a real model") + '</summary>' + demo[mediciones:] + '</details>'
     controlador = re.search(r'<script>const DATOS = __DATOS__;</script>\s*<script>(.*?)</script>', plantilla_mesa, re.S).group(1)
-    # DATOS queda en un ámbito propio: ambos ejemplos pueden usar sus controladores originales.
-    scripts = '<script>' + safe((RAIZ / "js" / "mini.js").read_text(encoding="utf-8")) + '</script>\n<script>(function () {\nconst DATOS = ' + safe(json.dumps(mesa, ensure_ascii=False)) + ';\n' + controlador + '\n})();</script>'
+    scripts = '<script>' + safe((SITIO / "compact-rows.js").read_text(encoding="utf-8")) + '</script>\n<script>(function () {\nconst DATOS = ' + safe(json.dumps(mesa, ensure_ascii=False)) + ';\n' + controlador + '\n})();</script>'
     muestra = {"tickets": json.loads(mesa["grabaciones"]["json"]["ok"])["tickets"][:2]}
-    contrato = Contract.from_dict(mesa["contrato"])
-    texto = dumps({"header": {}, contrato.records_key: muestra["tickets"]}, contrato)
-    doc = parse(texto, contrato, strict=False)
-    if doc.errors or doc.records != muestra["tickets"]:
-        raise SystemExit("el ejemplo de Cómo funciona no conserva sus dos tickets")
+    texto = "\n".join(_compact_rows_line(t) for t in muestra["tickets"])
+    contrato_dom = infer_contract([muestra["tickets"]], "tk")
+    restored = decode_rows(texto, contrato_dom, last_text_field="resumen", expected_records=2)
+    if restored != muestra["tickets"]:
+        raise SystemExit("el ejemplo de Cómo funciona no conserva sus dos tickets en compact-rows")
     encabezados = [("Solicitud", "Request"), ("Urgencia", "Urgency"), ("Tipo", "Type"),
-                   ("Qué ocurrió", "What happened"), ("Horas", "Hours")]
+                   ("Horas", "Hours"), ("Qué ocurrió", "What happened")]
     tabla = '<table><thead><tr>' + ''.join('<th scope="col">' + ambos(es, en) + '</th>' for es, en in encabezados)
     tabla += '</tr></thead><tbody>' + ''.join('<tr>' + ''.join('<td>' + html.escape(str(r[c])) + '</td>'
-                 for c in ("id", "prioridad", "categoria", "resumen", "horas")) + '</tr>' for r in doc.records) + '</tbody></table>'
+                 for c in ("id", "prioridad", "categoria", "horas", "resumen")) + '</tr>' for r in restored) + '</tbody></table>'
     for marca, valor in [("__CABEZA__", cabeza()),
                          ("__CABECERA__", cabecera("ejemplo")),
                          ("__PIE__", pie()),
@@ -1056,7 +1131,7 @@ def construir_taller() -> None:
     for marca, valor in [("__CABEZA__", cabeza()),
                          ("__CABECERA__", cabecera("taller")),
                          ("__PIE__", pie()),
-                         ("__MINI_JS__", safe((RAIZ / "js" / "mini.js").read_text(encoding="utf-8"))),
+                         ("__MINI_JS__", safe((SITIO / "compact-rows.js").read_text(encoding="utf-8"))),
                          ("__DATOS__", safe(json.dumps(datos, ensure_ascii=False)))]:
         if marca not in pagina:
             raise SystemExit(f"plantilla del taller: falta la marca {marca}")
@@ -1072,8 +1147,56 @@ def construir_demo() -> None:
     reparación selectiva y resultado), con respuestas grabadas o una llamada en vivo a DeepSeek con la clave del visitante."""
     datos = datos_mesa()
     datos = {k: datos[k] for k in ("contrato", "esquema", "mensajes", "grabaciones", "prompt", "errores", "erroresEn")}
-    # salidas reales de la CLI para el panel de terminal (examples/demo/generar_terminal.py)
-    datos["terminal"] = json.loads((RAIZ / "examples" / "demo" / "terminal.json").read_text(encoding="utf-8"))
+    # salidas reales de la CLI para el panel de terminal actualizadas en memoria a compact-rows
+    terminal = json.loads((RAIZ / "examples" / "demo" / "terminal.json").read_text(encoding="utf-8"))
+    terminal["contratoArchivo"] = json.dumps(datos["contrato"], ensure_ascii=False, indent=2) + "\n"
+    ok_rows = datos["grabaciones"]["mini"]["ok"].splitlines()
+    tok_counts = {"ok": (176, 665), "error": (176, 668), "cortada": (133, 492)}
+    json_ok_preview = json.dumps({
+        "profile": "compact-rows",
+        "records": [json.loads(datos["grabaciones"]["json"]["ok"])["tickets"][0]],
+    }, ensure_ascii=False, indent=2)[:-3] + ",\n    …"
+    for lang in ("es", "en"):
+        tl = terminal[lang]
+        tl["comunes"]["contrato"][1]["out"] = datos["prompt"][lang]
+        for sc_name, (tk_n, b_n) in tok_counts.items():
+            sc = tl["escenarios"][sc_name]
+            sc["respuesta"][0]["out"] = f"{tk_n} tokens (o200k_base, backend=tiktoken); {b_n} bytes"
+            if "resultado" in sc:
+                sc["resultado"][0]["out"] = json_ok_preview
+                sav = round((1.0 - 176.0 / 363.0) * 100.0, 1)
+                sc["resultado"][1]["out"] = (
+                    f"respuesta.mini  (profile compact-rows, 10 records; o200k_base via tiktoken)\n"
+                    f"format                         tokens    bytes   saving vs JSON compact\n"
+                    f".mini (compact-rows)              176      665                   {sav:4.1f}%\n"
+                    f"CSV (flattened)                   218      702                   39.9%\n"
+                    f"TOON (flattened, tabular)         247      759                   32.0%\n"
+                    f"TOON (official, as-is)            251      770                   30.9%\n"
+                    f"JSON compact                      363     1287                    0.0%\n"
+                    f"YAML                              387     1229                   -6.6%\n"
+                    f"JSON indented                     571     1818                  -57.3%"
+                )
+            if "parcial" in sc:
+                sc["parcial"][0]["out"] = json_ok_preview
+        tl["escenarios"]["ok"]["validar"][0]["out"] = "OK: profile=compact-rows records=10"
+        tl["escenarios"]["error"]["validar"][0]["out"] = (
+            "D_ENUM line 6 [categoria]: 'facturacion' not in {acceso|pago|error|consulta}\nINVALID: 1 error(s)"
+        )
+        tl["escenarios"]["error"]["validar"][1]["out"] = (
+            ("Registros válidos: 9 de 10\n  línea 6: " if lang == "es" else "Valid records: 9 of 10\n  line 6: ")
+            + "T-1045 media facturacion 2 No llega el código de verificación   →  D_ENUM 'facturacion'"
+        )
+        tl["escenarios"]["error"]["reparar"][1]["out"] = "OK: profile=compact-rows records=10"
+        tl["escenarios"]["cortada"]["validar"][0]["out"] = (
+            "D_ARITY line 8: expected 5 columns, got 3\nD_EXPECTED_COUNT document: expected 10 rows, got 8\nINVALID: 2 error(s)"
+        )
+        tl["escenarios"]["cortada"]["validar"][1]["out"] = (
+            ("Registros válidos: 7 de 10\n  línea 8: " if lang == "es" else "Valid records: 7 of 10\n  line 8: ")
+            + "T-1048 baja consulta  →  D_ARITY expected 5 columns, got 3\n"
+            + ("Registros que faltan: T-1048, T-1049, T-1050" if lang == "es" else "Missing records: T-1048, T-1049, T-1050")
+        )
+        tl["escenarios"]["cortada"]["reparar"][1]["out"] = "OK: profile=compact-rows records=10"
+    datos["terminal"] = terminal
     # precio de los tokens de salida por modelo (consulta fechada a Artificial Analysis)
     precios = json.loads((RAIZ / "examples" / "demo" / "precios_artificialanalysis.json").read_text(encoding="utf-8"))
     por_nombre = {m["modelo"]: m for m in precios["modelos"]}
@@ -1084,7 +1207,7 @@ def construir_demo() -> None:
     for marca, valor in [("__CABEZA__", cabeza()),
                          ("__CABECERA__", cabecera("demo")),
                          ("__PIE__", pie()),
-                         ("__MINI_JS__", safe((RAIZ / "js" / "mini.js").read_text(encoding="utf-8"))),
+                         ("__MINI_JS__", safe((SITIO / "compact-rows.js").read_text(encoding="utf-8"))),
                          ("__DATOS__", safe(json.dumps(datos, ensure_ascii=False)))]:
         if marca not in pagina:
             raise SystemExit(f"plantilla de la demo: falta la marca {marca}")

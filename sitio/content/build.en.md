@@ -81,4 +81,4 @@ python .mini/workflow.py response.mini --out result.json --expected-records 20
 
 Rebuild in a new directory for changing data: `mini build sample.json more.json --prefix ticket --out .mini-v2 --lang en`. Do not edit the contract by hand. Samples cannot prove unobserved rules.
 
-The generated mini-domain/1 profile uses its own Python parser. Base Python/TypeScript libraries implement SPEC 1.1. Families are optional. [Domain reference](/docs/profile/).
+The current profile for domain workflows is **`mini-domain/2` and `compact-rows`** (no header or `|` delimiter, with `prompt_style="lean"`). Earlier SPEC 1.1 revisions are archived on the [Timeline page](/historia/). [Domain reference](/docs/profile/).

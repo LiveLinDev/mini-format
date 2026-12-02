@@ -177,7 +177,7 @@ def test_camino_feliz_inyecta_en_la_portada_y_escribe_paginas(tmp_path):
     """)
     ctx = ctx_falso(tmp_path)
     estado = modulos.ejecutar(ctx, salida=lambda *_: None)
-    assert estado == {"comofunciona": "ok", "validacion": "ok", "economia": "omitido", "flujo": "omitido"}
+    assert estado == {"comofunciona": "ok", "validacion": "ok", "economia": "omitido", "flujo": "omitido", "historia": "omitido"}
     portada = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert '<section id="como-funciona">Hola|Hi</section>' in portada and "/comofunciona.css" in portada
     pagina = (tmp_path / "validacion" / "index.html").read_text(encoding="utf-8")

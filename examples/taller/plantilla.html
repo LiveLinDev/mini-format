@@ -216,12 +216,13 @@ __PIE__
   const t = (par) => par[es() ? 0 : 1];
   const CLAVE = "mini-taller";
   const EXPLICA = {
-    E01: ["no hay cabecera: la respuesta no trae ningún documento", "no header: the answer has no document"],
-    E04: ["la cabecera anuncia más registros de los que llegaron", "the header announces more records than arrived"],
-    E05: ["el registro tiene otra cantidad de campos (llegó cortado)", "the record has a different number of fields (it was cut)"],
-    E06: ["el valor no es del tipo que pide el contrato", "the value is not of the contract's type"],
-    E10: ["el valor no está entre los permitidos", "the value is not among the allowed ones"],
-    E13: ["el número está fuera del rango permitido", "the number is out of the allowed range"],
+    D_ENVELOPE: ["envoltorio Markdown o saltos CRLF que Repair limpia", "Markdown fence or CRLF endings cleaned by Repair"],
+    D_EXPECTED_COUNT: ["llegaron menos registros de los esperados", "fewer records arrived than expected"],
+    D_ARITY: ["la fila quedó incompleta (faltan columnas)", "the row is incomplete (missing columns)"],
+    D_TYPE: ["el valor no es del tipo que pide el contrato", "the value is not of the contract's type"],
+    D_ENUM: ["el valor no está entre los permitidos", "the value is not among the allowed ones"],
+    D_RANGE: ["el número está fuera del rango permitido", "the number is out of the allowed range"],
+    D_ESCAPE: ["cadena JSON mal formada", "malformed JSON string"],
   };
   const escapar = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const num = (v) => v.toLocaleString(es() ? "es" : "en");
@@ -278,7 +279,8 @@ __PIE__
     const caja = $("#res-contrato");
     estado.esquema = $("#esquema").value; estado.prefijo = $("#prefijo").value.trim() || "tk";
     try {
-      contrato = MINI.fromJsonSchema(JSON.parse(estado.esquema), { prefix: estado.prefijo });
+      contrato = MINI_ROWS.fromJsonSchema(JSON.parse(estado.esquema), { prefix: estado.prefijo });
+      contrato.expected_records = 10;
     } catch (e) {
       contrato = null;
       caja.innerHTML = '<p class="tl-aviso mal">' + escapar(t(["No se pudo generar el contrato: ", "The contract could not be generated: "]) + (e.message || e)) + "</p>";
@@ -286,15 +288,15 @@ __PIE__
     }
     correcto = muestra("ok");
     caja.innerHTML =
-      '<p class="tl-aviso bien">' + t(["Contrato generado: cada registro será una línea con estos ", "Contract generated: each record will be one line with these "]) +
-      contrato.core.length + t([" valores, en este orden.", " values, in this order."]) + "</p>" +
+      '<p class="tl-aviso bien">' + t(["Contrato compact-rows generado: cada fila llevará estos ", "compact-rows contract generated: each row will have these "]) +
+      contrato.columns.length + t([" campos separados por espacio, sin cabecera ni |.", " space-separated fields, without header or |."]) + "</p>" +
       '<div class="tabla"><table><thead><tr><th>#</th><th>' + t(["Campo", "Field"]) + "</th><th>" + t(["Tipo", "Type"]) + "</th><th>" +
       t(["Regla", "Rule"]) + "</th></tr></thead><tbody>" +
-      contrato.core.map((f, i) => "<tr><td>" + (i + 1) + "</td><td><code>" + escapar(f.name) + "</code></td><td>" + escapar(f.type) +
+      contrato.columns.map((f, i) => "<tr><td>" + (i + 1) + "</td><td><code>" + escapar(f.name) + "</code></td><td>" + escapar(f.type + (f.trailing ? " (trailing)" : "")) +
         "</td><td>" + escapar(describirCampo(f)) + "</td></tr>").join("") + "</tbody></table></div>" +
       '<div class="tl-fila"><button type="button" class="btn" id="descargar-contrato">' + t(["Descargar contract.json", "Download contract.json"]) +
       '</button><button type="button" class="btn" id="copiar-comando">' + t(["Copiar el comando equivalente", "Copy the equivalent command"]) + "</button></div>" +
-      '<p class="tl-nota">' + t(["Firma: ", "Signature: "]) + "<code>" + escapar(MINI.signature(MINI.normalizeContract(contrato))) + "</code></p>";
+      '<p class="tl-nota">' + t(["Firma: ", "Signature: "]) + "<code>" + escapar(MINI_ROWS.signature(contrato)) + "</code></p>";
     $("#descargar-contrato").addEventListener("click", () => descargar("contract.json", JSON.stringify(contrato, null, 2)));
     $("#copiar-comando").addEventListener("click", (ev) => copiar("mini from-schema esquema.json -p " + estado.prefijo + " --out contrato_" + estado.prefijo + ".json", ev.target));
     guardar(); pintarPasos();
@@ -315,16 +317,18 @@ __PIE__
     return TEXTOS[i % TEXTOS.length];
   }
   // campo que se rompe en los ejemplos con error: el primero con valores o rango verificables
-  const campoFragil = () => Math.max(0, contrato.core.findIndex((f) => ["enum", "int", "date"].includes(f.type)));
+  const campoFragil = () => Math.max(0, contrato.columns.findIndex((f) => ["enum", "integer", "date"].includes(f.type)));
   const valorInvalido = (f) => f.type === "enum" ? "valor_inventado" : f.type === "date" ? "2026-13-40" : "mucho";
 
   function valor(f, i) {
     const ok = (v) => Math.max(f.min ?? -Infinity, Math.min(f.max ?? Infinity, v));
     switch (f.type) {
       case "enum": return f.values[i % f.values.length];
+      case "integer":
       case "int": return ok(Math.round((f.min ?? 1) + ((i * 3) % Math.max(1, Math.min(40, (f.max ?? 40) - (f.min ?? 1) + 1)))));
+      case "number":
       case "float": return Number(ok((f.min ?? 0) + 9.9 + i * 7.25).toFixed(2));
-      case "decimal": return (19.9 + i * 5).toFixed(2);
+      case "boolean":
       case "bool": return i % 3 !== 0;
       case "date": return "2026-09-" + String((i % 28) + 1).padStart(2, "0");
       default: return texto(f, i);
@@ -332,15 +336,16 @@ __PIE__
   }
   function muestra(tipo) {
     const n = 10;
-    const objs = Array.from({ length: n }, (_, i) => Object.fromEntries(contrato.core.map((f) => [f.name, valor(f, i)])));
-    const texto = MINI.dumps({ header: {}, [contrato.records_key || "records"]: objs }, contrato);
+    const objs = Array.from({ length: n }, (_, i) => Object.fromEntries(contrato.columns.map((f) => [f.name, valor(f, i)])));
+    const texto = MINI_ROWS.dumps({ [contrato.records_key || "records"]: objs }, contrato);
     if (tipo === "ok") return texto;
     const lineas = texto.replace(/\n$/, "").split("\n");
     if (tipo === "error") {
       const k = campoFragil();
-      const partes = lineas[3].split("|");
-      partes[k] = valorInvalido(contrato.core[k]);
-      lineas[3] = partes.join("|");
+      const row = Object.assign({}, objs[2]);
+      const errObj = lineas[2].split(/\s+/);
+      if (k < errObj.length) errObj[k] = valorInvalido(contrato.columns[k]);
+      lineas[2] = errObj.join(" ");
       return lineas.join("\n") + "\n";
     }
     const corte = Math.floor(texto.length * 0.72);
@@ -349,25 +354,25 @@ __PIE__
 
   // ------------------------------------------------------------ 2 · instrucción
   function tareaGenerica() {
-    return es() ? "Genera 10 registros de ejemplo realistas para un sistema que use este contrato. Responde solo con el documento .mini."
-                : "Generate 10 realistic sample records for a system that uses this contract. Answer only with the .mini document.";
+    return es() ? "Genera 10 registros de ejemplo realistas para un sistema que use este contrato. Responde solo con compact-rows .mini."
+                : "Generate 10 realistic sample records for a system that uses this contract. Answer only with compact-rows .mini.";
   }
   function pintarInstruccion() {
     if (!$("#tarea").value.trim()) $("#tarea").value = estado.tarea || tareaGenerica();
-    $("#instruccion").textContent = MINI.specBlock(contrato, estado.idioma);
+    $("#instruccion").textContent = MINI_ROWS.specBlock(contrato, estado.idioma, null, 10);
     $$("[data-idioma]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.idioma === estado.idioma)));
   }
 
   // ------------------------------------------------------------ 3 · validación
   function leer(texto) {
-    // como la biblioteca: se ignora la prosa o el bloque de código que el modelo pone alrededor del documento
-    const doc = MINI.extractDocument(texto || "", contrato);
+    const doc = MINI_ROWS.extractDocument(texto || "");
     try {
-      const d = MINI.parse(doc, contrato, { strict: false });
+      const d = MINI_ROWS.parse(doc, contrato, { strict: false, expectedRecords: 10 });
       d.extraido = doc.trim() !== (texto || "").trim();
-      if (!doc.trim() || d.errors.some((e) => e.code === "E01")) d.vacio = true;
+      if (!doc.trim()) d.vacio = true;
+      d.header = { n: 10 };
       return d;
-    } catch (e) { return { vacio: true, errors: e.errors || [{ code: "E01", line: 0 }], records: [], header: {} }; }
+    } catch (e) { return { vacio: true, errors: e.errors || [{ code: "D_ARITY", line: 0 }], records: [], header: { n: 10 } }; }
   }
   // validar() parte de una respuesta nueva: descarta la reparación anterior. Al recargar la página o cambiar de idioma
   // solo se vuelve a pintar (pintarValidacion), para no perder la corrección ya fusionada.
@@ -378,14 +383,14 @@ __PIE__
   }
   function pintarValidacion() {
     const d = leer(estado.respuesta), caja = $("#res-validacion");
-    const anunciados = (d.header && d.header.n) || d.records.length;
+    const anunciados = 10;
     const invalidas = [...new Set(d.errors.filter((e) => e.line).map((e) => e.line))];
     const faltan = Math.max(0, anunciados - d.records.length - invalidas.length);
-    const cortada = /E05/.test(d.errors.map((e) => e.code).join()) && !estado.respuesta.endsWith("\n");
+    const cortada = /D_ARITY|D_EXPECTED_COUNT/.test(d.errors.map((e) => e.code).join()) && !estado.respuesta.endsWith("\n");
     const cifra = (v, k, c) => '<div class="tl-cifra ' + (c || "") + '"><span class="v">' + v + '</span><span class="k">' + k + "</span></div>";
     if (d.vacio) {
-      caja.innerHTML = '<p class="tl-aviso mal">' + t(["El modelo no devolvió ningún documento (E01): no hay registros que conservar. Hay que pedir la respuesta de nuevo.",
-        "The model returned no document (E01): there are no records to keep. The answer must be requested again."]) + "</p>";
+      caja.innerHTML = '<p class="tl-aviso mal">' + t(["El modelo no devolvió ningún registro: no hay datos que conservar. Hay que pedir la respuesta de nuevo.",
+        "The model returned no rows: there are no records to keep. The answer must be requested again."]) + "</p>";
       return;
     }
     let html = d.extraido ? '<p class="tl-aviso info">' + t(["Se ignoró el texto que el modelo escribió alrededor del documento.",
@@ -393,11 +398,11 @@ __PIE__
     html += d.errors.length === 0
       ? '<p class="tl-aviso bien">' + t(["Respuesta válida: ", "Valid answer: "]) + d.records.length + t([" registros cumplen el contrato.", " records meet the contract."]) + "</p>"
       : '<p class="tl-aviso mal">' + t(["La respuesta tiene problemas, pero no se pierde: los registros válidos se conservan.", "The answer has problems, but it is not lost: valid records are kept."]) + "</p>";
-    html += '<div class="tl-cifras">' + cifra(anunciados, t(["anunciados en la cabecera", "announced in the header"])) +
+    html += '<div class="tl-cifras">' + cifra(anunciados, t(["esperados por el contrato", "expected by contract"])) +
       cifra(d.records.length, t(["válidos", "valid"]), "bien") + cifra(invalidas.length, t(["líneas con error", "lines with errors"]), invalidas.length ? "mal" : "") +
       cifra(faltan, t(["registros que faltan", "missing records"]), faltan ? "mal" : "") + cifra(cortada ? t(["sí", "yes"]) : "no", t(["¿respuesta cortada?", "answer cut?"])) + "</div>";
     if (d.errors.length) {
-      const lineas = MINI.extractDocument(estado.respuesta, contrato).split("\n");
+      const lineas = MINI_ROWS.extractDocument(estado.respuesta).split("\n");
       html += '<div class="tabla"><table><thead><tr><th>' + t(["Línea", "Line"]) + "</th><th>" + t(["Código", "Code"]) + "</th><th>" +
         t(["Campo", "Field"]) + "</th><th>" + t(["Qué pasó", "What happened"]) + "</th><th>" + t(["Contenido", "Content"]) + "</th></tr></thead><tbody>" +
         d.errors.map((e) => "<tr><td>" + (e.line || "—") + '</td><td class="error-cod">' + e.code + "</td><td>" + escapar(e.field || "—") + "</td><td>" +
@@ -406,8 +411,8 @@ __PIE__
     }
     if (d.records.length) {
       html += "<h3 style='font-size:var(--fs-cap);margin:1.2rem 0 .4rem'>" + t(["Registros válidos (con sus tipos)", "Valid records (typed)"]) + "</h3>" +
-        '<div class="tabla"><table><thead><tr>' + contrato.core.map((f) => "<th>" + escapar(f.name) + "</th>").join("") + "</tr></thead><tbody>" +
-        d.records.slice(0, 12).map((r) => "<tr>" + contrato.core.map((f) => "<td>" + escapar(r[f.name]) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+        '<div class="tabla"><table><thead><tr>' + contrato.columns.map((f) => "<th>" + escapar(f.name) + "</th>").join("") + "</tr></thead><tbody>" +
+        d.records.slice(0, 12).map((r) => "<tr>" + contrato.columns.map((f) => "<td>" + escapar(r[f.name]) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
     }
     html += '<div class="tl-fila"><button type="button" class="btn btn-solid" id="ir-reparar">' +
       (d.errors.length ? t(["Reparar lo que falló →", "Repair what failed →"]) : t(["Ver el resultado →", "See the result →"])) + "</button></div>";
@@ -421,9 +426,9 @@ __PIE__
   function pintarSolicitud() {
     const texto = textoActual(), d = leer(texto), caja = $("#res-solicitud");
     solicitud = null;
-    if (d.vacio) { caja.innerHTML = '<p class="tl-aviso mal">' + t(["La respuesta no trae un documento: hay que pedirla de nuevo.", "The answer has no document: ask again."]) + "</p>"; $("#bloque-correccion").hidden = true; return; }
-    solicitud = MINI.repairRequest(texto, contrato, estado.idioma, { includeSpec: false });
-    const anunciados = d.header.n || d.records.length;
+    if (d.vacio) { caja.innerHTML = '<p class="tl-aviso mal">' + t(["La respuesta no trae filas: hay que pedirla de nuevo.", "The answer has no rows: ask again."]) + "</p>"; $("#bloque-correccion").hidden = true; return; }
+    solicitud = MINI_ROWS.repairRequest(texto, contrato, estado.idioma);
+    const anunciados = 10;
     const faltan = Math.max(0, anunciados - d.records.length - new Set(solicitud.lines).size);
     let html = "";
     if (solicitud.needed) {
@@ -451,13 +456,18 @@ __PIE__
   function correccionEjemplo(mala) {
     const ls = lineasCorrectas(solicitud.lines);
     const k = campoFragil();
-    const cuerpo = mala ? ls.map((l, i) => i === 0 ? l.split("|").map((v, j) => j === k ? valorInvalido(contrato.core[k]) : v).join("|") : l) : ls;
-    $("#correccion").value = estado.prefijo + "|n=" + cuerpo.length + "\n" + cuerpo.join("\n") + "\n";
+    const out = {};
+    solicitud.lines.forEach((lineNo, i) => {
+      const l = ls[i];
+      if (!l) return;
+      out[String(lineNo)] = (mala && i === 0) ? l.split(/\s+/).map((v, j) => j === k ? valorInvalido(contrato.columns[k]) : v).join(" ") : l;
+    });
+    $("#correccion").value = JSON.stringify(out, null, 2) + "\n";
   }
   function fusionar() {
     estado.correccion = $("#correccion").value;
     const antes = textoActual();
-    const r = MINI.mergeRepair(antes, estado.correccion, contrato, solicitud);
+    const r = MINI_ROWS.mergeRepair(antes, estado.correccion, contrato, solicitud);
     const aceptadas = r.replaced || [], pendientes = r.unresolved || [];
     if (aceptadas.length) { estado.fusionado = r.text; }
     guardar();
@@ -485,12 +495,12 @@ __PIE__
   function pedirFaltantes() {
     const d = leer(textoActual());
     const tienen = new Set(d.records.map((r) => JSON.stringify(r)));
-    const buenas = correcto.replace(/\n$/, "").split("\n").slice(1);
+    const buenas = correcto.replace(/\n$/, "").split("\n");
     const validos = d.records.map((r) => r);
-    const faltantes = buenas.filter((l) => !tienen.has(JSON.stringify(leer(estado.prefijo + "|n=1\n" + l + "\n").records[0] || {})));
-    const completos = MINI.dumps({ header: {}, [contrato.records_key || "records"]: validos }, contrato).replace(/\n$/, "").split("\n").slice(1);
+    const faltantes = buenas.filter((l) => !tienen.has(JSON.stringify(MINI_ROWS.parse(l, contrato, { strict: false }).records[0] || {})));
+    const completos = MINI_ROWS.dumps({ [contrato.records_key || "records"]: validos }, contrato).replace(/\n$/, "").split("\n").filter(Boolean);
     const todas = completos.concat(faltantes);
-    estado.fusionado = estado.prefijo + "|n=" + todas.length + "\n" + todas.join("\n") + "\n";
+    estado.fusionado = todas.join("\n") + "\n";
     estado.faltantesPedidos = true; guardar();
     ultimaFusion = { faltantes: faltantes.length, total: todas.length };
     pintarFusion();
@@ -505,7 +515,7 @@ __PIE__
     const registros = d.records || [];
     const json = JSON.stringify({ [contrato.records_key || "records"]: registros }, null, 2);
     $("#json-final").textContent = json;
-    const mini = MINI.dumps({ header: {}, [contrato.records_key || "records"]: registros }, contrato);
+    const mini = MINI_ROWS.dumps({ [contrato.records_key || "records"]: registros }, contrato);
     const compacto = JSON.stringify({ [contrato.records_key || "records"]: registros });
     const tm = contar(mini), tc = contar(compacto), ti = contar(json);
     const exacto = !!(window.GPTTokenizer_o200k_base && window.GPTTokenizer_o200k_base.encode);
@@ -545,7 +555,7 @@ __PIE__
   $("#correccion-mala").addEventListener("click", () => correccionEjemplo(true));
   $("#tarea").addEventListener("input", () => { estado.tarea = $("#tarea").value; guardar(); });
   $("#copiar-prompt").addEventListener("click", (ev) =>
-    copiar(MINI.specBlock(contrato, estado.idioma) + "\n\n" + ($("#tarea").value.trim() || tareaGenerica()), ev.currentTarget));
+    copiar(MINI_ROWS.specBlock(contrato, estado.idioma, null, 10) + "\n\n" + ($("#tarea").value.trim() || tareaGenerica()), ev.currentTarget));
   $("#fusionar").addEventListener("click", fusionar);
   $("#descargar-json").addEventListener("click", () => descargar("resultado.json", $("#json-final").textContent));
   $("#copiar-json").addEventListener("click", (ev) => copiar($("#json-final").textContent, ev.currentTarget));
@@ -560,8 +570,8 @@ __PIE__
   // Cambio de idioma: todo lo que se pinta desde JavaScript (avisos, contadores, tablas, nota del motor) se vuelve a pintar
   // con el idioma nuevo, a partir del estado guardado y sin repetir la validación ni la reparación.
   function pintarNota() {
-    $("#nota").textContent = t(["Motor: js/mini.js " + MINI.VERSION + " (SPEC " + MINI.SPEC_VERSION + "), el mismo de la biblioteca TypeScript. Nada sale de tu navegador.",
-                                "Engine: js/mini.js " + MINI.VERSION + " (SPEC " + MINI.SPEC_VERSION + "), the same as the TypeScript library. Nothing leaves your browser."]);
+    $("#nota").textContent = t(["Motor: compact-rows.js " + MINI_ROWS.VERSION + " (domain/2). Nada sale de tu navegador.",
+                                "Engine: compact-rows.js " + MINI_ROWS.VERSION + " (domain/2). Nothing leaves your browser."]);
   }
   function repintar() {
     pintarNota();

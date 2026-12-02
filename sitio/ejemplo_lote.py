@@ -34,13 +34,17 @@ def _ticket(mensaje: Dict[str, str], i: int) -> Dict[str, Any]:
     if len(resumen) > 74:
         resumen = resumen[:71].rstrip() + "..."
     return {"id": mensaje["id"], "prioridad": PRIORIDADES[(i * 7 + len(asunto)) % 3],
-            "categoria": mensaje["categoria"], "resumen": resumen, "horas": 1 + (i * 3 + len(asunto)) % 8}
+            "categoria": mensaje["categoria"], "horas": 1 + (i * 3 + len(asunto)) % 8, "resumen": resumen}
 
 
 def _completos_mini(texto: str) -> int:
-    """Registros completos en un documento .mini truncado: las líneas terminadas tras la cabecera."""
+    """Registros completos en un documento compact-rows truncado: líneas terminadas válidas."""
+    if not texto:
+        return 0
     lineas = texto.split("\n")
-    return max(0, len(lineas) - 2) if not texto.endswith("\n") else max(0, len(lineas) - 2)
+    if not texto.endswith("\n"):
+        lineas = lineas[:-1]
+    return sum(1 for l in lineas if l.strip())
 
 
 def _completos_json(texto: str) -> int:
@@ -73,20 +77,23 @@ def _legible_json(texto: str) -> bool:
 
 def datos_ejemplo(precios: Dict[str, Any] | None = None) -> Dict[str, Any]:
     import entrada
-    from minifmt import dumps, from_json_schema
+    from minifmt import from_json_schema
+    from minifmt.domain import encode_rows, infer_contract
     from minifmt.tokens import get_tokenizer
 
     tk = get_tokenizer("o200k_base")
     precio = (precios or {}).get("groq") or {"salida": 0.3, "modelo_precio": "GPT OSS 20B", "fecha": "2026-09-15"}
     esquema = json.loads((RAIZ / "examples" / "mesa-de-ayuda" / "ticket.schema.json").read_text(encoding="utf-8"))
     contrato = from_json_schema(esquema, "tk")
-
     lotes: List[Dict[str, Any]] = []
+    contrato_rows = None
     for n in TAMANOS:
         mensajes = entrada.mensajes(n)
         tickets = [_ticket(m, i) for i, m in enumerate(mensajes)]
+        if contrato_rows is None:
+            contrato_rows = infer_contract([tickets[:min(20, len(tickets))]], "tk")
         textos = {
-            "mini": dumps({"header": {}, contrato.records_key: tickets}, contrato),
+            "mini": encode_rows(tickets, contrato_rows, last_text_field="resumen"),
             "json": json.dumps({"tickets": tickets}, ensure_ascii=False, separators=(",", ":")),
             "json_indentado": json.dumps({"tickets": tickets}, ensure_ascii=False, indent=2),
         }
@@ -118,7 +125,7 @@ def datos_ejemplo(precios: Dict[str, Any] | None = None) -> Dict[str, Any]:
             "ahorro": {k: round(100 * (tokens[k] - tokens["mini"]) / tokens[k], 1) for k in ("json", "json_indentado")},
             "costo": {k: round(v * precio["salida"] / 1_000_000, 4) for k, v in tokens.items()},
             "muestra": {
-                "mini": "\n".join(lineas_mini[:MUESTRA + 1]),
+                "mini": "\n".join(lineas_mini[:MUESTRA]),
                 "json": json.dumps({"tickets": tickets[:MUESTRA]}, ensure_ascii=False, indent=2),
             },
             "cortes": cortes,

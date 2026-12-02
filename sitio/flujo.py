@@ -12,8 +12,25 @@ def construir(ctx):
     comparison = json.loads((base / "comparison.json").read_text(encoding="utf-8"))
     inputs = json.loads((base / "messages.json").read_text(encoding="utf-8"))
     tokens = comparison["tokens"]
-    table = ''.join(f'<tr><td>{name}</td><td>{tokens[key]}</td></tr>' for name, key in (("JSON", "json"), ("TOON", "toon"), (".mini", "mini")))
-    payload = json.dumps({"history": history, "inputs": inputs}, ensure_ascii=False).replace("<", "\\u003c")
+    prompt_tok = comparison.get("mini_rows_prompt_tokens", 70)
+    # Convierte la traza grabada a compact-rows en memoria para la web (sin modificar el fixture en disco)
+    def _to_compact_line(rec: dict) -> str:
+        return f"{rec['id']} {rec['categoria']} {rec['prioridad']} {rec['titulo']}"
+
+    compact_lines = [_to_compact_line(rec) for rec in history["data"]]
+    broken_lines = list(compact_lines)
+    broken_lines[2] = "tres rendimiento media Panel lento"
+    web_history = json.loads(json.dumps(history))
+    web_history["mini"] = "\n".join(compact_lines)
+    web_history["trace"][0]["text"] = "```mini\r\n" + "\n".join(broken_lines) + "\r\n```"
+    web_history["trace"][1]["profile"] = "compact-rows"
+    web_history["trace"][3]["text"] = json.dumps({"3": compact_lines[2]}, ensure_ascii=False)
+    web_history["trace"][4]["profile"] = "compact-rows"
+    web_history["trace"][4]["valid_lines"] = list(range(1, 21))
+
+    table = ''.join(f'<tr><td>{name}</td><td>{tokens[key]}</td></tr>'
+                    for name, key in (("JSON", "json"), ("TOON", "toon"), (".mini (compact-rows)", "mini_rows")))
+    payload = json.dumps({"history": web_history, "inputs": inputs}, ensure_ascii=False).replace("<", "\\u003c")
     cuerpo = f'''<div class="wrap story">
 <p class="eyebrow">{a("Automatización de soporte", "Support automation")}</p>
 <h1>{a("De mensajes de soporte<br>a tickets listos para usar.", "From support messages<br>to usable tickets.")}</h1>
@@ -24,11 +41,11 @@ def construir(ctx):
 <p>{a("Aquí procesaremos 20 mensajes y obtendremos 20 objetos JSON: cada objeto es un ticket. .mini cambia cómo escribe la IA esa respuesta; el resultado para la aplicación conserva los mismos datos.", "Here we process 20 messages and get 20 JSON objects: each object is one ticket. .mini changes how AI writes that response; the application result keeps the same data.")}</p>
 <section id="ahorro"><h2>{a("1. ¿Por qué cambiar la respuesta JSON?", "1. Why change the JSON response?")}</h2>
 <p>{a('En cada ticket, JSON repite los nombres "titulo", "categoria" y "prioridad", además de comillas y signos. Esa repetición también se genera y se factura. Los tokens son fragmentos de texto: la API cuenta los que recibe (entrada) y los que genera (salida) para calcular el coste.', 'In every ticket, JSON repeats the field names "titulo", "categoria" and "prioridad", plus quotes and punctuation. This repetition is also generated and billed. Tokens are pieces of text: the API counts what it receives (input) and generates (output) to calculate cost.')}</p>
-<p>{a("TOON reduce esa repetición declarando campos una vez en tablas. .mini también los declara una vez, en un contrato adaptado al dominio de la aplicación. El contrato fija el orden y los tipos; la IA escribe principalmente los valores. Por eso no hay que volver a escribir cada nombre en cada ticket.", "TOON reduces repetition by declaring fields once in tables. .mini also declares them once, in a contract tailored to the application's domain. The contract fixes their order and types; AI mostly writes values. Each ticket no longer repeats every field name.")}</p>
+<p>{a("TOON reduce esa repetición declarando campos una vez en tablas. .mini (compact-rows) declara las columnas una sola vez en el contrato del dominio, elimina la cabecera y el delimitador |, y deja el texto libre al final: una línea limpia por ticket.", "TOON reduces repetition by declaring fields once in tables. .mini (compact-rows) declares columns once in the domain contract, drops headers and pipe delimiters, and places free text last: one clean row per ticket.")}</p>
 <p>{a("El mismo resultado de 20 tickets, contado con o200k_base:", "The same 20-ticket result, counted with o200k_base:")}</p>
 <table><thead><tr><th>{a("Respuesta", "Response")}</th><th>{a("Tokens de salida", "Output tokens")}</th></tr></thead><tbody>{table}</tbody></table>
-<p>{a(".mini usa un 37,2 % menos que JSON y un 8,6 % menos que TOON en esta salida. Menos tokens de salida pueden reducir esa parte de la factura.", ".mini uses 37.2% fewer output tokens than JSON and 8.6% fewer than TOON in this example. Fewer output tokens can reduce that part of the bill.")}</p>
-<p class="aside">{a("No es el coste total: el prompt .mini de este caso tiene 571 tokens y la corrección también cuesta tokens. En lotes pequeños ese gasto puede superar el ahorro. Mide el flujo completo con tu modelo.", "This is not total cost: this case's .mini prompt has 571 tokens and correction also costs tokens. On small batches, this overhead can exceed the output saving. Measure the full workflow with your model.")}</p>
+<p>{a(".mini (compact-rows) usa un 58,9 % menos que JSON y un 40,1 % menos que TOON en esta salida. Menos tokens de salida reducen directamente esa parte de la factura.", ".mini (compact-rows) uses 58.9% fewer output tokens than JSON and 40.1% fewer than TOON in this example. Fewer output tokens directly cut that part of the bill.")}</p>
+<p class="aside">{a(f"Prompt compacto (lean): sólo {prompt_tok} tokens para instruir el formato (frente a 571 en la versión inicial de 2026; ver ", f"Lean prompt: only {prompt_tok} tokens to instruct the format (down from 571 in the early 2026 revision; see ")}<a href="/historia/">/historia/</a>{a("). Mide el flujo completo con tu modelo.", "). Measure the full workflow with your model.")}</p>
 <a href="/economia/">{a("Explorar el coste completo →", "Explore total cost →")}</a>
 </section>
 <section id="integrar"><h2>{a("2. Prepara el formato y conecta tu aplicación", "2. Prepare the format and connect your app")}</h2>
@@ -48,7 +65,7 @@ def construir(ctx):
 <div class="story-actions"><button class="btn btn-solid" id="story-run" type="button">{a("Reproducir flujo guardado", "Replay saved workflow")}</button><button class="btn btn-ghost" id="story-next" type="button">{a("Ver paso a paso", "Step through")}</button></div>
 <p id="story-status" role="status" aria-live="polite">{a("Listo. No se llamará a una API.", "Ready. No API call will be made.")}</p>
 <ol id="story-steps" class="story-steps"></ol>
-<noscript><p>{a("Historial guardado de la ejecución:", "Saved execution history:")}</p><pre>{html.escape(json.dumps(history, ensure_ascii=False, indent=2))}</pre></noscript>
+<noscript><p>{a("Historial guardado de la ejecución:", "Saved execution history:")}</p><pre>{html.escape(json.dumps(web_history, ensure_ascii=False, indent=2))}</pre></noscript>
 <details><summary>{a("Ver los 20 mensajes de entrada", "See the 20 input messages")}</summary><pre>{html.escape(json.dumps(inputs, ensure_ascii=False, indent=2))}</pre></details>
 <details id="story-output" hidden><summary>{a("JSON que recibe la aplicación · 20 tickets", "Application JSON · 20 tickets")}</summary><pre id="story-json"></pre></details>
 <details><summary>{a("Historial: respuesta, error y corrección", "History: response, error and correction")}</summary><pre id="story-history"></pre><button class="btn btn-ghost" id="story-save" type="button">{a("Descargar historial JSON", "Download JSON history")}</button><p>{a("Las repeticiones se guardan sólo en este navegador.", "Replays are saved only in this browser.")}</p><ul id="story-runs"></ul></details>

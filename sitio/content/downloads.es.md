@@ -67,7 +67,7 @@ Descarga el `.tgz` o extráelo del toolkit y ejecuta:
 npm install ./mini-format-core-1.3.4.tgz
 ```
 
-Importa la biblioteca con `import { Registry, parse } from '@mini-format/core'`. El toolkit generado de dominio utiliza Python; esta biblioteca implementa el perfil base SPEC 1.1.
+Importa la biblioteca con `import { Registry, parse } from '@mini-format/core'` (soporte de archivo SPEC 1.1; el perfil vigente de salida LLM y transporte es `compact-rows` / `mini-domain/2`). El flujo de dominio de Node (`Workflow`) se conecta mediante `workflow.mjs`.
 
 ## Verificar la descarga
 

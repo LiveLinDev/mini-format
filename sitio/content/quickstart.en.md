@@ -103,12 +103,12 @@ tickets = doc.to_canonical()["records"]               # the JSON your applicatio
 
 **Tokens** are pieces of text counted for API billing. At the same model and rate, fewer response tokens mean lower output cost. Total cost also includes instructions and corrections.
 
-The same 20-ticket output takes 443 JSON tokens, 304 TOON tokens and 278 .mini tokens with `o200k_base`. The .mini prompt has 571 tokens; retries are extra. Fewer output tokens alone do not prove lower total cost, especially for small batches. [Explore costs](/economia/).
+The same 20-ticket output takes 443 JSON tokens, 304 TOON tokens, and **182 `.mini` (`compact-rows`) tokens (−58.9%)** with `o200k_base`. The lean `.mini` prompt is just **70 tokens**; retries are extra. At real scale (`12,500` USGS events), `.mini` (`domain/2`) averages `115.6` tokens/event vs `252.1` compact JSON and `170.7` CSV + schema. [Explore scale validation](/validacion/) and [Timeline](/historia/).
 
 <details><summary>Already familiar with .mini: commands and references</summary>
 
-`mini build sample.json --prefix ticket --out .mini --lang en` creates the same toolkit without the wizard. Multiple sample files are accepted. For JSON Schema, see `mini from-schema --help` and the [base profile](/docs/spec/).
+`mini build sample.json --prefix ticket --out .mini --lang en` creates the same toolkit without the wizard. Multiple sample files are accepted. For JSON Schema, see `mini from-schema --help` and the [`domain/2` & `compact-rows` profile](/docs/profile/).
 
-The [14 sample families](/docs/forks/) are optional. The [playground](/playground/) is for base-format practice. Generated toolkits use Python; [Node/TypeScript](/docs/typescript/) implements base SPEC 1.1.
+The [14 historical sample families (SPEC 1.1)](/docs/forks/) are optional. The [playground](/playground/) teaches the current `compact-rows` syntax. Generated toolkits use Python; [Node/TypeScript](/docs/typescript/) and the [format timeline](/historia/) document the transition from SPEC 1.1 to `domain/2`.
 
 </details>

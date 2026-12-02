@@ -1,20 +1,18 @@
 # Versiones y compatibilidad
 
-mini-format **1.3.4** distribuye el perfil base **SPEC 1.1**, que mantiene válido todo documento SPEC 1.0, y el toolkit de dominio generado **`mini-domain/1`**. La versión del paquete identifica las herramientas; la versión del contrato identifica los datos que puede leer cada parser.
+mini-format **1.3.4** emplea actualmente el perfil **`mini-domain/2`** y la notación **`compact-rows`** (sin cabecera ni tuberías `|`), validados con **12 500 eventos reales del USGS** y **14/14 dominios** en los tres tokenizadores. Para reproducción histórica conserva también el archivo congelado `SPEC 1.1` / `SPEC 1.0` en el núcleo ([Evolución](/historia/)).
 
-## Campos añadidos al final
+## compact-rows y mini-domain/2 (vigente)
 
-En el perfil base, un lector acepta campos finales desconocidos únicamente cuando el prefijo coincide y la cabecera declara `v` mayor que la versión del contrato. Valida los campos conocidos y descarta la cola desconocida del objeto canónico. Los escapes de la línea siguen teniendo que ser válidos.
+En salidas generadas por LLM, **`compact-rows`** coloca una fila por línea separada por un espacio y deja la columna de texto libre al final para evitar comillas y escapes. En transporte y documentos completos o anidados, **`mini-domain/2`** aplica factorización constante (`d=`), diccionarios locales (`e=`), prefijos comunes (`p=`), codificación delta (`dt=`) y selector de delimitador adaptado a BPE (`s=sp`).
 
-Con la misma versión, demasiados campos producen `E05`. Un cambio del núcleo o un prefijo diferente requiere otro contrato. La compatibilidad no sustituye a una migración entre dominios.
+## Diagnósticos de dominio (`D_*`)
 
-## Diagnósticos
+Los errores del contrato exponen código estable `D_*` (`D_ARITY`, `D_TYPE`, `D_ENUM`, `D_RANGE`, `D_UNIQUE`, `D_ESCAPE`, `D_EXPECTED_COUNT`), línea y ruta JSON. Esto permite conservar las filas válidas y dirigir la reparación solo a la línea rechazada.
 
-Los errores del perfil base incluyen código, línea, campo y mensaje. Estos identificadores permiten conservar los registros válidos y dirigir el reintento al dato rechazado.
+## Archivo histórico SPEC 1.1 / 1.0
 
-## Toolkit generado
-
-El contrato, el prompt y las herramientas generadas forman una unidad. Reutiliza esa unidad y controla sus versiones junto con tu aplicación. Cuando cambies las muestras, genera y verifica una versión nueva antes de incorporarla al flujo. La [guía del toolkit](/docs/build/) distingue sus capacidades de las del perfil base.
+Las bibliotecas base conservan compatibilidad retroactiva con documentos `SPEC 1.1` / `SPEC 1.0` (cabecera `prefijo|n=` y delimitador `|`, códigos `E01–E21`) para reproducir las corridas archivadas de 2026. Puedes ver la comparativa completa en la [línea del tiempo](/historia/).
 
 ## Distribución
 

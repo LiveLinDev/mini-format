@@ -71,7 +71,7 @@ def test_recorrido_se_navega_con_teclado_y_conserva_la_muestra(page, base_url):
     pw.expect(page.locator("#como-contrato")).to_be_visible()
     pw.expect(page.locator("#como-datos")).to_be_hidden()
     page.locator("#paso-contrato").press("ArrowRight")
-    pw.expect(page.locator("#como-respuesta pre").first).to_contain_text("tk|n=2")
+    pw.expect(page.locator("#como-respuesta pre").first).to_contain_text("T-1041 alta acceso 2")
     page.locator('[data-token="horas"]').click()
     pw.expect(page.locator('[data-token-description]')).to_contain_text("número entero")
     assert page.locator(".ej-wire-path").get_attribute("d")

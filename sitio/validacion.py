@@ -632,11 +632,104 @@ def construir(ctx) -> None:
             f'<td>{b_tot:,}</td><td>{save:+.1f}%</td><td>{a("100% Exacto", "100% Exact")}</td></tr>'
         )
 
+    scale_path = ctx.root / "benchmark" / "public" / "scale_12k_results.json"
+    escala_12k = ""
+    if scale_path.is_file():
+        sc = ctx.leer_json("benchmark/public/scale_12k_results.json")
+        eq = sc["earthquakes_12k"]
+        n_eq = eq["source"]["records"]
+        tim = eq["timings"]
+        eq_order = [
+            ("mini_v2", ".mini (domain/2)"),
+            ("mini_v2_no_fact", a(".mini (domain/2 sin fact.)", ".mini (domain/2 unfactored)")),
+            ("csv", a("CSV + esquema", "CSV + schema")),
+            ("toon_flat", a("TOON plano + esquema", "TOON flat + schema")),
+            ("mini_v1", a(".mini (SPEC 1.1 histórico)", ".mini (SPEC 1.1 archive)")),
+            ("json_positional", a("JSON posicional + esquema", "Positional JSON + schema")),
+            ("json_compact", a("JSON compacto", "Compact JSON")),
+            ("toon", "TOON"),
+            ("yaml", "YAML"),
+            ("json_pretty", a("JSON con sangría", "Pretty JSON")),
+            ("xml", "XML"),
+        ]
+        by_tok = eq["by_tokenizer"]
+        eq_rows = []
+        for fmt_key, label in eq_order:
+            o = by_tok["o200k_base"]["formats"][fmt_key]
+            c = by_tok["cl100k_base"]["formats"][fmt_key]
+            r5 = by_tok["r50k_base"]["formats"][fmt_key]
+            hl = ' style="font-weight:700"' if fmt_key == "mini_v2" else ""
+            eq_rows.append(
+                f'<tr{hl}><th scope="row">{label}</th>'
+                f'<td>{o["payload_plus_schema_tokens"]:,} ({o["payload_plus_schema_tokens"]/n_eq:.1f})</td>'
+                f'<td>{c["payload_plus_schema_tokens"]:,} ({c["payload_plus_schema_tokens"]/n_eq:.1f})</td>'
+                f'<td>{r5["payload_plus_schema_tokens"]:,} ({r5["payload_plus_schema_tokens"]/n_eq:.1f})</td>'
+                f'<td>{o["savings_vs_json_compact_pct"]:+.1f}%</td></tr>'
+            )
+        dom1k = sc["domains_scale"]["n_1000"]
+        dom_rows = []
+        for enc in ("o200k_base", "cl100k_base", "r50k_base"):
+            s = dom1k[enc]["summary"]
+            dom_rows.append(
+                f'<tr><th scope="row"><code>{enc}</code></th>'
+                f'<td><strong>{s["domains_ge_30pct_plus_schema"]}/14</strong></td>'
+                f'<td>{s["mean_saving_plus_schema_pct"]:.1f}%</td>'
+                f'<td>{s["weighted_saving_plus_schema_pct"]:.1f}%</td>'
+                f'<td>{s["min_domain_plus_schema"]} ({s["min_saving_plus_schema_pct"]:.1f}%)</td>'
+                f'<td>{s["max_domain_plus_schema"]} ({s["max_saving_plus_schema_pct"]:.1f}%)</td></tr>'
+            )
+        o2_v2 = by_tok["o200k_base"]["formats"]["mini_v2"]
+        r5_v2 = by_tok["r50k_base"]["formats"]["mini_v2"]
+        escala_12k = f'''<section class="val-native" id="escala-real-12k" aria-labelledby="escala-real-titulo">
+    <div class="val-body prose" style="padding:1.4rem 1.6rem">
+      <p class="eyebrow" style="margin:0 0 .35rem">{a("Escala real verificada · > 12.000 elementos", "Verified real scale · > 12,000 items")}</p>
+      <h2 id="escala-real-titulo" style="margin-top:0">{a(f"{n_eq:,} sismos reales del USGS y 14.000 registros de dominio".replace(",", "."), f"{n_eq:,} real USGS earthquakes and 14,000 domain records")}</h2>
+      <p>{a(
+          f"Medido sobre {n_eq:,} eventos únicos GeoJSON del USGS (incluyendo esquema y 100 % equivalencia sin pérdida tras decodificar): "
+          f".mini (domain/2) usa {o2_v2['payload_plus_schema_tokens']/n_eq:.1f} tokens/evento en o200k_base (-{o2_v2['savings_vs_json_compact_pct']:.1f} % vs JSON compacto y -{o2_v2['savings_vs_csv_schema_pct']:.1f} % vs CSV + esquema) "
+          f"y {r5_v2['payload_plus_schema_tokens']/n_eq:.1f} en r50k_base (-{r5_v2['savings_vs_json_compact_pct']:.1f} % vs JSON; -{r5_v2['savings_vs_csv_schema_pct']:.1f} % vs CSV). "
+          f"Rendimiento en Python estándar: {tim['encode_rows_per_sec']:,.0f} filas/s al codificar y {tim['decode_rows_per_sec']:,.0f} filas/s al decodificar.".replace(",", " "),
+          f"Measured on {n_eq:,} unique USGS GeoJSON observations (schema included and 100% lossless round-trip verified): "
+          f".mini (domain/2) takes {o2_v2['payload_plus_schema_tokens']/n_eq:.1f} tokens/event in o200k_base (-{o2_v2['savings_vs_json_compact_pct']:.1f}% vs compact JSON and -{o2_v2['savings_vs_csv_schema_pct']:.1f}% vs CSV + schema) "
+          f"and {r5_v2['payload_plus_schema_tokens']/n_eq:.1f} in r50k_base (-{r5_v2['savings_vs_json_compact_pct']:.1f}% vs JSON; -{r5_v2['savings_vs_csv_schema_pct']:.1f}% vs CSV). "
+          f"Standard-library Python throughput: {tim['encode_rows_per_sec']:,.0f} rows/sec encode and {tim['decode_rows_per_sec']:,.0f} rows/sec decode."
+      )}</p>
+      <div class="tablewrap val-result-table" tabindex="0">
+        <table class="t">
+          <thead><tr>
+            <th scope="col">{a("Formato (documento + esquema)", "Format (document + schema)")}</th>
+            <th scope="col">o200k_base (tok/ev)</th>
+            <th scope="col">cl100k_base (tok/ev)</th>
+            <th scope="col">r50k_base (tok/ev)</th>
+            <th scope="col">{a("vs JSON (o200k)", "vs JSON (o200k)")}</th>
+          </tr></thead>
+          <tbody>{"".join(eq_rows)}</tbody>
+        </table>
+      </div>
+      <h3>{a("14 dominios a escala (1.000 registros por dominio = 14.000 registros, esquema incluido)", "14 domains at scale (1,000 records per domain = 14,000 records, schema included)")}</h3>
+      <div class="tablewrap val-result-table" tabindex="0">
+        <table class="t">
+          <thead><tr>
+            <th scope="col">{a("Tokenizador", "Tokenizer")}</th>
+            <th scope="col">{a("Dominios >= 30%", "Domains >= 30%")}</th>
+            <th scope="col">{a("Ahorro medio", "Mean saving")}</th>
+            <th scope="col">{a("Ahorro ponderado", "Weighted saving")}</th>
+            <th scope="col">{a("Mínimo", "Minimum")}</th>
+            <th scope="col">{a("Máximo", "Maximum")}</th>
+          </tr></thead>
+          <tbody>{"".join(dom_rows)}</tbody>
+        </table>
+      </div>
+      <p class="val-method"><a href="/source/benchmark/public/scale_12k_results.json">{a("Datos completos y SHA-256 del corpus USGS > 12k (JSON)", "Full data and SHA-256 of the >12k USGS corpus (JSON)")}</a> · <a href="/historia/">{a("Línea del tiempo de versiones", "Version timeline")}</a></p>
+    </div>
+  </section>'''
+
     nativo, cloud, transport = resultados_nube(ctx)
     cuerpo = f'''<div class="wrap val-wrap">
   <header class="val-heading">
     <h1>{a("Resultados de .mini", ".mini benchmark results")}</h1>
   </header>
+  {escala_12k}
   {nativo}
 
   <details class="disclosure val-explore" id="otras-pruebas">

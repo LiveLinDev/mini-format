@@ -16,7 +16,7 @@ from sample import sample_forks  # noqa: E402
 
 def main() -> None:
     tpl = (ROOT / "playground" / "template.html").read_text(encoding="utf-8")
-    mini_js = (ROOT / "js" / "mini.js").read_text(encoding="utf-8")
+    mini_js = (ROOT / "sitio" / "compact-rows.js").read_text(encoding="utf-8")
     toon_js = (ROOT / "benchmark" / "toon_ref" / "toon.bundle.js").read_text(encoding="utf-8")
     forks = sample_forks(ROOT)
 

@@ -134,6 +134,18 @@
       scopeEn: "Complete document with schema (208 DummyJSON users).",
       jsonHtml: '<span class="xn">{"</span><span class="xk">id</span><span class="xn">":</span>1<span class="xn">,"</span><span class="xk">country</span><span class="xn">":"</span>United States<span class="xn">","</span><span class="xk">coin</span><span class="xn">":"</span>Bitcoin<span class="xn">","</span><span class="xk">role</span><span class="xn">":"</span>admin<span class="xn">"}</span>',
       miniHtml: '<span class="xm-key">users|v=2.0|n=208|s=sp|d=[[26,"United States"],[48,"Bitcoin"]]</span>\n<span class="xm-val">1</span> <span class="xm-enum">admin</span> ...'
+    },
+    earthquakes12k: {
+      json: 3151154,
+      mini: 1444726,
+      saveEs: "-54,2 % tokens",
+      saveEn: "-54.2% tokens",
+      noiseEs: "30 claves repetidas ×12.500",
+      noiseEn: "30 repeated keys ×12,500",
+      scopeEs: "12.500 sismos reales USGS + esquema (115,6 vs 252,1 tok/evento).",
+      scopeEn: "12,500 real USGS quakes + schema (115.6 vs 252.1 tok/event).",
+      jsonHtml: '<span class="xn">{"</span><span class="xk">type</span><span class="xn">":"</span>Feature<span class="xn">","</span><span class="xk">properties</span><span class="xn">":{"</span><span class="xk">mag</span><span class="xn">":</span>1.2<span class="xn">,"</span><span class="xk">place</span><span class="xn">":"</span>38 km SSE of Goldfield, NV<span class="xn">"}}</span>',
+      miniHtml: '<span class="xm-key">earthquakes|v=2.0|n=12500|s=sp|z=1|dt=[2,3]|e=[...]</span>\n<span class="xm-val">0</span> <span class="xm-enum">1.2</span> ... 38 km SSE of Goldfield, NV'
     }
   };
 
@@ -359,20 +371,19 @@
     {
       "titulo": "01 · AI emits .mini",
       "dur": 6000,
-      "cap": "1 · Your prompt sends the .mini contract. The AI writes compact pipe-separated lines.",
+      "cap": "1 · Lean prompt requests space-separated compact-rows with no header or pipe delimiters.",
       "lineas": [
-        { "tag": "Header", "tone": "info", "code": "ticket|v=1|n=20|h=79a88ccdd100", "hl": "n=20", "hint": "Declares record type (ticket), expected count (n=20) and contract hash." },
-        { "tag": "Valid rows", "tone": "ok", "code": "1|Error al iniciar sesión|acceso|alta\n2|Cobro duplicado|facturacion|alta", "hl": "|", "hint": "No repeated JSON keys — each '|' separates one field." },
-        { "tag": "Typo in row 3", "tone": "err", "code": "tres|Panel lento|rendimiento|media", "hl": "tres", "hint": "ID must be an integer, but the model wrote \"tres\"." }
+        { "tag": "Valid rows", "tone": "ok", "code": "1 acceso alta Error al iniciar sesión\n2 facturacion alta Cobro duplicado", "hl": "1 acceso alta", "hint": "No header line, no pipes and zero repeated JSON keys — trailing text stays unquoted." },
+        { "tag": "Typo in row 3", "tone": "err", "code": "tres rendimiento media Panel lento", "hl": "tres", "hint": "ID must be an integer, but the model wrote \"tres\"." }
       ]
     },
     {
       "titulo": "02 · Validator inspects",
       "dur": 6000,
-      "cap": "2 · Before touching your DB, .mini checks markdown wrappers and field types.",
+      "cap": "2 · Before touching your DB, .mini checks markdown wrappers and domain contract types.",
       "lineas": [
-        { "tag": "What happened", "tone": "err", "code": "Markdown wrapper detected: ```mini ... ```", "hl": "```mini", "hint": "The AI wrapped its reply in markdown code fences — not valid data by itself." },
-        { "tag": "App safety", "tone": "info", "code": "0 unverified records passed to your app", "hl": "0 unverified", "hint": "Nothing is saved until structure, count and field types match the contract." }
+        { "tag": "What happened", "tone": "err", "code": "Markdown wrapper detected: ```mini ... ```", "hl": "```mini", "hint": "The AI wrapped its reply in markdown code fences — normalized safely by Repair." },
+        { "tag": "App safety", "tone": "info", "code": "0 unverified records passed to your app", "hl": "0 unverified", "hint": "Nothing is saved until row count and every field type match contract.json." }
       ]
     },
     {
@@ -381,7 +392,7 @@
       "cap": "3 · Local rules strip formatting noise cleanly with zero extra API calls.",
       "lineas": [
         { "tag": "Local cleanup", "tone": "fix", "code": "Strip ```mini / ``` fences + normalize line endings", "hl": "```mini / ```", "hint": "Mechanical cleanup runs locally in <1ms without inventing values." },
-        { "tag": "Pinned fault", "tone": "err", "code": "Line 3 field `id`: \"tres\" is not int", "hl": "\"tres\"", "hint": "19 rows pass immediately. Only row 3 needs the AI to clarify." }
+        { "tag": "Pinned fault", "tone": "err", "code": "Line 3 [D_TYPE] field `id`: \"tres\" is not integer", "hl": "\"tres\"", "hint": "19 rows pass immediately. Only row 3 needs the AI to clarify." }
       ]
     },
     {
@@ -389,7 +400,7 @@
       "dur": 6000,
       "cap": "4 · Instead of regenerating all 20 items, the model replaces only line 3.",
       "lineas": [
-        { "tag": "Corrected row", "tone": "ok", "code": "3|Panel lento|rendimiento|media", "hl": "3|", "hint": "Replaced \"tres\" with integer 3; category & priority match allowed enums." },
+        { "tag": "Corrected row", "tone": "ok", "code": "3 rendimiento media Panel lento", "hl": "3 rendimiento", "hint": "Replaced \"tres\" with integer 3; category & priority match allowed enums." },
         { "tag": "Batch diff", "tone": "info", "code": "19 unchanged tickets kept · 1 ticket patched", "hl": "1 ticket patched", "hint": "Minimizes latency and avoids introducing new errors in rows that already passed." }
       ]
     },
@@ -398,7 +409,7 @@
       "dur": 6000,
       "cap": "5 · Second validation confirms schema, enum values, and expected count (20/20).",
       "lineas": [
-        { "tag": "Contract passed", "tone": "ok", "code": "20 / 20 valid tickets · 0 schema errors", "hl": "20 / 20", "hint": "Exact match on header version, row count and every field type." }
+        { "tag": "Contract passed", "tone": "ok", "code": "20 / 20 valid tickets · 0 contract errors", "hl": "20 / 20", "hint": "Exact match on domain contract rules, row count and every field type." }
       ]
     },
     {
@@ -413,20 +424,19 @@
     {
       "titulo": "01 · La IA genera .mini",
       "dur": 6000,
-      "cap": "1 · El contrato pide filas separadas por '|', sin repetir nombres de campo.",
+      "cap": "1 · El contrato pide filas compact-rows separadas por espacios, sin cabecera ni '|'.",
       "lineas": [
-        { "tag": "Cabecera", "tone": "info", "code": "ticket|v=1|n=20|h=79a88ccdd100", "hl": "n=20", "hint": "Declara el tipo (ticket), cuántos registros esperan (n=20) y la huella del contrato." },
-        { "tag": "Filas válidas", "tone": "ok", "code": "1|Error al iniciar sesión|acceso|alta\n2|Cobro duplicado|facturacion|alta", "hl": "|", "hint": "Cada '|' separa un campo: id, título, categoría y prioridad." },
-        { "tag": "Fallo en fila 3", "tone": "err", "code": "tres|Panel lento|rendimiento|media", "hl": "tres", "hint": "El campo id exige número entero, pero la IA escribió \"tres\"." }
+        { "tag": "Filas válidas", "tone": "ok", "code": "1 acceso alta Error al iniciar sesión\n2 facturacion alta Cobro duplicado", "hl": "1 acceso alta", "hint": "Sin cabecera, sin tuberías ni claves JSON repetidas; el título al final va sin comillas." },
+        { "tag": "Fallo en fila 3", "tone": "err", "code": "tres rendimiento media Panel lento", "hl": "tres", "hint": "El campo id exige número entero, pero la IA escribió \"tres\"." }
       ]
     },
     {
       "titulo": "02 · Validar",
       "dur": 6000,
-      "cap": "2 · El validador revisa formato, cantidad y tipos antes de pasar datos a tu app.",
+      "cap": "2 · El validador revisa formato, cantidad esperada y tipos antes de pasar datos a tu app.",
       "lineas": [
-        { "tag": "Envoltorio Markdown", "tone": "err", "code": "Las marcas ```mini y ``` envuelven los datos", "hl": "```mini", "hint": "Muchas IA responden dentro de bloques Markdown; no forman parte del contrato." },
-        { "tag": "App protegida", "tone": "info", "code": "0 registros sin validar entregados a tu app", "hl": "0 registros", "hint": "Tu base de datos no recibe nada hasta que los 20 tickets cumplan las reglas." }
+        { "tag": "Envoltorio Markdown", "tone": "err", "code": "Las marcas ```mini y ``` envuelven los datos", "hl": "```mini", "hint": "Muchas IA responden dentro de bloques Markdown; Repair los limpia en local." },
+        { "tag": "App protegida", "tone": "info", "code": "0 registros sin validar entregados a tu app", "hl": "0 registros", "hint": "Tu base de datos no recibe nada hasta que los 20 tickets cumplan contract.json." }
       ]
     },
     {
@@ -435,7 +445,7 @@
       "cap": "3 · Repair limpia envoltorios mecánicos al instante, sin gastar otra llamada ni inventar datos.",
       "lineas": [
         { "tag": "Limpieza local", "tone": "fix", "code": "Quita ```mini / ``` y normaliza saltos de línea", "hl": "```mini / ```", "hint": "Solo retira ruido sintáctico determinista; nunca rellena campos faltantes." },
-        { "tag": "Error aislado", "tone": "err", "code": "Línea 3 · campo `id`: \"tres\" no es entero", "hl": "\"tres\"", "hint": "19 filas ya pasaron; solo se señala la línea exacta que falla." }
+        { "tag": "Error aislado", "tone": "err", "code": "Línea 3 [D_TYPE] · campo `id`: \"tres\" no es entero", "hl": "\"tres\"", "hint": "19 filas ya pasaron; solo se señala la línea exacta que falla." }
       ]
     },
     {
@@ -443,16 +453,16 @@
       "dur": 6000,
       "cap": "4 · En vez de rehacer los 20 tickets, la IA corrige únicamente la línea rechazada.",
       "lineas": [
-        { "tag": "Línea corregida", "tone": "ok", "code": "3|Panel lento|rendimiento|media", "hl": "3|", "hint": "Sustituye \"tres\" por 3 y mantiene válidos categoría y prioridad." },
+        { "tag": "Línea corregida", "tone": "ok", "code": "3 rendimiento media Panel lento", "hl": "3 rendimiento", "hint": "Sustituye \"tres\" por 3 y mantiene válidos categoría y prioridad." },
         { "tag": "Resultado parcial", "tone": "info", "code": "19 tickets conservados · 1 ticket corregido", "hl": "1 ticket corregido", "hint": "Menos tokens de corrección y cero riesgo de romper lo que ya estaba bien." }
       ]
     },
     {
       "titulo": "05 · Volver a validar",
       "dur": 6000,
-      "cap": "5 · Segunda validación: los 20 registros cumplen tipo, lista cerrada y conteo n=20.",
+      "cap": "5 · Segunda validación: los 20 registros cumplen tipo, enum y recuento esperado (20/20).",
       "lineas": [
-        { "tag": "Contrato cumplido", "tone": "ok", "code": "20 tickets válidos · 0 errores", "hl": "20 tickets válidos", "hint": "Verifica versión, cantidad esperada (n=20) y cada columna." }
+        { "tag": "Contrato cumplido", "tone": "ok", "code": "20 tickets válidos · 0 errores", "hl": "20 tickets válidos", "hint": "Verifica tipos, enumeraciones, cantidad esperada (20) y texto final." }
       ]
     },
     {
